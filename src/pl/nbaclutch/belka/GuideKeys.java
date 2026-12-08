@@ -21,7 +21,15 @@ public class GuideKeys extends AccessibilityService {
     @Override public void onInterrupt() { }
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
-        if (e.getKeyCode() != KeyEvent.KEYCODE_GUIDE) return false;
+        if (e.getKeyCode() != KeyEvent.KEYCODE_GUIDE) {
+            // każdy inny klawisz: zapamiętaj, że używasz pilota (NBA Belka wtedy nie otwiera panelu)
+            long now = SystemClock.elapsedRealtime();
+            if (e.getAction() == KeyEvent.ACTION_DOWN && now - Keys.lastPressT > 4000) {
+                Keys.lastUserKeyT = now;
+                Recorder.log("key", "code", e.getKeyCode());
+            }
+            return false; // klawisz działa normalnie
+        }
         // tylko gdy w League Pass trwa mecz – poza tym Guide działa normalnie (przewodnik Sony)
         if (!Belka.get(this).sessionAlive()) return false;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {

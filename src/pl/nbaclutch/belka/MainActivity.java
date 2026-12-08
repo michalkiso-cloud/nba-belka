@@ -21,7 +21,7 @@ import java.time.LocalDate;
 
 public class MainActivity extends Activity {
     private TextView status;
-    private Button bEnabled, bMode, bSize, bSpeed, bPos, bSplit, bFeedPos, bAlign, bLive, bOffset, bAnchor, bPts, bSkip, bTWeight, bTSize, bBoard, bMiss, bBright;
+    private Button bEnabled, bMode, bSize, bSpeed, bPos, bSplit, bFeedPos, bAlign, bLive, bOffset, bAnchor, bPts, bSkip, bTWeight, bTSize, bBoard, bMiss, bBright, bRec;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override public void run() { refresh(); handler.postDelayed(this, 1500); }
@@ -76,20 +76,12 @@ public class MainActivity extends Activity {
         bTSize = button(v -> { Prefs.cycle(this, "tSize2", Prefs.TSIZE_LABELS.length); refresh(); });
         bTWeight = button(v -> { Prefs.cycle(this, "tWeight", Prefs.TWEIGHT_LABELS.length); refresh(); });
         bSkip = button(v -> { Prefs.setSkipStudio(this, !Prefs.skipStudio(this)); refresh(); });
-        Button seekTest = button(v -> {
-            ((Button) v).setText("Wróć do meczu – przewinę za 8 s");
-            final android.content.Context app = getApplicationContext();
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                String r = BelkaService.seekBy(60000);
-                android.widget.Toast.makeText(app, "NBA Belka: " + r, android.widget.Toast.LENGTH_LONG).show();
-            }, 8000);
-        });
-        seekTest.setText("Test przewijania (+60 s)");
+        bRec = button(v -> { Prefs.setRecord(this, !Prefs.record(this)); if (!Prefs.record(this)) Recorder.stop(); refresh(); });
         Button keyTest = button(v -> Keys.press(this, 19));
         keyTest.setText("Test Termux (zaznaczenie skoczy w górę)");
         Button preview = button(v -> Belka.get(this).openPicker(LocalDate.now(), true));
         preview.setText("Podgląd belki / wybierz mecz…");
-        for (View v : new View[]{bEnabled, bLive, bBright, bMiss, bBoard, bTSize, bTWeight, bOffset, bAnchor, bPts, bSkip, keyTest, seekTest, bMode, bPos, bFeedPos, bAlign, bSplit, bSize, bSpeed, preview}) left.addView(v);
+        for (View v : new View[]{bEnabled, bLive, bBright, bMiss, bBoard, bTSize, bTWeight, bOffset, bAnchor, bPts, bSkip, bRec, keyTest, bMode, bPos, bFeedPos, bAlign, bSplit, bSize, bSpeed, preview}) left.addView(v);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.setFillViewport(true);
         sv.setVerticalScrollBarEnabled(true);
@@ -126,6 +118,7 @@ public class MainActivity extends Activity {
         bBoard.setText("Statystyki zespołów na przerwie: " + (Prefs.breakStats(this) ? "tak" : "nie"));
         bTSize.setText("Pasek punktów – rozmiar: " + Prefs.TSIZE_LABELS[Prefs.tSize(this)]);
         bTWeight.setText("Pasek punktów – czcionka: " + Prefs.TWEIGHT_LABELS[Prefs.tWeight(this)]);
+        bRec.setText("Zapisuj przebieg (nagrania do analizy): " + (Prefs.record(this) ? "tak" : "nie"));
         bSkip.setText("Szukaj rzutu sędziowskiego na starcie: " + (Prefs.skipStudio(this) ? "tak" : "nie"));
         bAnchor.setText("Synchronizacja po: " + Prefs.ANCHOR_N[Prefs.anchorN(this)] + ". akcji");
         bMode.setText("Pokazuj: " + Prefs.MODE_LABELS[Prefs.mode(this)]);
@@ -154,6 +147,7 @@ public class MainActivity extends Activity {
         if (!Live.get(this).guideStatus().isEmpty()) sb.append(" – ").append(Live.get(this).guideStatus());
         sb.append('\n');
         sb.append("Na żywo: ").append(Live.get(this).status());
+        if (Prefs.record(this)) sb.append("\nNagranie: ").append(Recorder.active() ? Recorder.fileName() : "zacznie się przy meczu");
         if (Keys.lastError != null) sb.append("\nTermux: ").append(Keys.lastError);
         sb.append("\n\n");
         if (!listener || !overlay) {

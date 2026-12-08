@@ -31,9 +31,9 @@ final class Pbp {
     final Map<String, List<String>> lineScore = new HashMap<>(); // punkty zawodników na koniec meczu (do pobrania rekordów)
     /** Statystyki zespołów po akcji: [akcja][drużyna*TS + k]; drużyna 0/1 wg teamIds. */
     static final int TS = 17; // FGM FGA 3PM 3PA FTM FTA REB AST STL BLK TOV PF OREB DREB PAINT TOVPTS BENCH
-    static final String[] TS_LABELS = {"FG", "3P", "FT", "REB", "AST", "STL", "BLK", "TOV", "PF"};
     final String[] teamIds = new String[2];
     int[][] tstat;
+    final String[] playId; // identyfikator akcji ESPN (do nagrań)
     final boolean[] ft; // rzut wolny (godziny w ESPN niepewne – nie nadaje się na punkt odniesienia)
     final long[] wall;           // prawdziwa godzina akcji (ms)
     final int[][] stats;         // [akcja][gracz*4 + 0..3] = PTS, REB, AST, PF (narastająco)
@@ -58,6 +58,7 @@ final class Pbp {
         pShort = new String[nPlayers]; pLast = new String[nPlayers]; pFull = new String[nPlayers];
         events = new List[nPlays];
         ft = new boolean[nPlays];
+        playId = new String[nPlays];
         tstat = new int[nPlays][];
         wall = new long[nPlays];
         stats = new int[nPlays][nPlayers * 4];
@@ -252,6 +253,7 @@ final class Pbp {
                 curPlayed[who.get(0)] = true;
             }
             b.wall[i] = parseWall(p.optString("wallclock"), i > 0 ? b.wall[i - 1] : 0);
+            b.playId[i] = p.optString("id");
             isFt[i] = type.startsWith("Free Throw");
             isFoulPlay[i] = foul;
             b.stats[i] = cur.clone();
@@ -269,27 +271,6 @@ final class Pbp {
         for (int i = 1; i < b.nPlays; i++) if (b.wall[i] < b.wall[i - 1]) b.wall[i] = b.wall[i - 1]; // czas nie cofa się
         for (int i = 0; i + 1 < b.nPlays; i++) if (b.wall[i + 1] - b.wall[i] >= LONG_GAP_MS) b.gaps.add(i);
         return b;
-    }
-
-    /**
-     * ESPN często daje rzutom wolnym godzinę faulu (np. faul i 1. rzut z tą samą sekundą),
-     * choć rzut pada kilkanaście sekund później. Szacujemy: 1. rzut ~25 s po faulu, kolejne co ~10 s,
-     * ale zawsze przed następną akcją z późniejszą godziną.
-     */
-    private static void fixFreeThrows(long[] wall, boolean[] ft, boolean[] foul) {
-        long foulWall = Long.MIN_VALUE;
-        int k = 0;
-        for (int i = 0; i < wall.length; i++) {
-            if (foul[i]) { foulWall = wall[i]; k = 0; continue; }
-            if (!ft[i]) continue;
-            k++;
-            if (foulWall == Long.MIN_VALUE || wall[i] - foulWall > 1500) continue; // godzina wygląda na prawdziwą
-            long est = foulWall + 25000 + (k - 1) * 10000L;
-            for (int j = i + 1; j < wall.length; j++) {
-                if (wall[j] > wall[i] + 1500) { est = Math.min(est, Math.max(foulWall + 2000, wall[j] - 3000)); break; }
-            }
-            wall[i] = Math.max(wall[i], est);
-        }
     }
 
     int tIdx(String teamId) {
@@ -498,8 +479,4 @@ final class Pbp {
         return null;
     }
 
-    /** Czy odczyt drużyny różni się od stanu po akcji i (do wykrycia wznowienia gry). */
-    boolean differs(int i, TeamSnap s) {
-        return error(i, s) > 0;
-    }
 }

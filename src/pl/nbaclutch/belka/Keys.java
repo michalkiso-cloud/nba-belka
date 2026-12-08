@@ -15,8 +15,11 @@ final class Keys {
     static final String ADB = "/data/data/com.termux/files/usr/bin/adb";
     static String lastError;
     static volatile long lastPressT; // kiedy NBA Belka ostatnio „nacisnęła” klawisz
+    /** Kiedy użytkownik ostatnio nacisnął klawisz pilota (zgłasza GuideKeys; naciśnięcia NBA Belki pomijane). */
+    static volatile long lastUserKeyT;
 
     static boolean press(Context c, int keyCode) {
+        Recorder.log("press", "code", keyCode);
         return shell(c, "input keyevent " + keyCode);
     }
 

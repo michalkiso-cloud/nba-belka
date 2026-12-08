@@ -26,15 +26,6 @@ public class PanelA11y extends AccessibilityService {
     }
     @Override public void onInterrupt() { }
 
-    /** Kiedy użytkownik ostatnio nacisnął klawisz pilota (naciśnięcia NBA Belki są pomijane). */
-    static volatile long lastUserKeyT;
-
-    @Override protected boolean onKeyEvent(android.view.KeyEvent e) {
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (now - Keys.lastPressT > 2500) lastUserKeyT = now; // to nie nasze „naciśnięcie”
-        return false; // nie przechwytujemy – klawisz działa normalnie
-    }
-
     private List<AccessibilityNodeInfo> roots() {
         List<AccessibilityNodeInfo> out = new ArrayList<>();
         try {

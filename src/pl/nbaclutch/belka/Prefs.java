@@ -66,6 +66,8 @@ final class Prefs {
     static final String[] UNI_BRIGHT_LABELS = {"−20%", "−10%", "0", "+15%", "+30%", "+50%"};
     static final float[] UNI_BRIGHT = {0.8f, 0.9f, 1f, 1.15f, 1.3f, 1.5f};
     static int uniBright(Context c) { return Math.min(sp(c).getInt("uniBright", 2), UNI_BRIGHT.length - 1); }
+    static boolean record(Context c) { return sp(c).getBoolean("record", false); }
+    static void setRecord(Context c, boolean v) { sp(c).edit().putBoolean("record", v).apply(); }
     static boolean skipStudio(Context c) { return sp(c).getBoolean("skipStudio", true); }
     static void setSkipStudio(Context c, boolean v) { sp(c).edit().putBoolean("skipStudio", v).apply(); }
     static boolean live(Context c) { return sp(c).getBoolean("live", true); }

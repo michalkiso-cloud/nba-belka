@@ -46,23 +46,6 @@ public class BelkaService extends NotificationListenerService
         return true;
     }
 
-    static String seekBy(long deltaMs) {
-        MediaController c = live;
-        if (c == null && inst != null && inst.msm != null) {
-            try {
-                for (MediaController m : inst.msm.getActiveSessions(inst.me()))
-                    if (NBA.equals(m.getPackageName())) { c = m; break; }
-            } catch (Throwable ignored) { }
-        }
-        if (c == null) return "brak odtwarzacza NBA";
-        PlaybackState s = c.getPlaybackState();
-        long actions = s == null ? 0 : s.getActions();
-        long p = positionMs();
-        if (p < 0) return "brak pozycji";
-        c.getTransportControls().seekTo(Math.max(0, p + deltaMs));
-        return "seekTo " + (p + deltaMs) / 1000 + " s, SEEK_TO " + ((actions & PlaybackState.ACTION_SEEK_TO) != 0 ? "TAK" : "NIE");
-    }
-
     static boolean isPlaying() {
         MediaController c = live;
         PlaybackState s = c == null ? null : c.getPlaybackState();

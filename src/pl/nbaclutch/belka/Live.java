@@ -42,7 +42,7 @@ final class Live {
     private boolean lastPosJump;
     private boolean userAbort;
 
-    private static boolean userBusy() { return SystemClock.elapsedRealtime() - PanelA11y.lastUserKeyT < 1500; }
+    private static boolean userBusy() { return SystemClock.elapsedRealtime() - Keys.lastUserKeyT < 1500; }
     private long stableSince; // od kiedy nagranie leci spokojnie (bez przewijania, pauzy i pilota)
     static final long STABLE_MS = 10000;
     private long liveCheckAt;
@@ -87,7 +87,7 @@ final class Live {
         Belka b = Belka.get(ctx);
         if (!Prefs.live(ctx)) { if (!"wyłączony".equals(status)) { status = "wyłączony"; reset(); } return; }
         Espn.Lineup lineup = b.lineup();
-        if (lineup == null || !b.sessionAlive()) { status = "czekam na mecz"; if (anchorPos >= 0 || pbp != null) reset(); return; }
+        if (lineup == null || !b.sessionAlive()) { if (Recorder.active()) { Recorder.log("sessionEnd"); Recorder.stop(); } status = "czekam na mecz"; if (anchorPos >= 0 || pbp != null) reset(); return; }
         if (pbp == null || !pbp.gameId.equals(lineup.game.id)) {
             if (!lineup.game.id.equals(loadingFor)) {
                 loadingFor = lineup.game.id;
@@ -102,7 +102,12 @@ final class Live {
                         final Espn.Lineup lu = Belka.get(ctx).lineup();
                         if (p.completed && p.finalPts != null && lu != null)
                             for (int q = 0; q < p.nPlayers; q++) if (p.finalPts[q] >= 20) Records.prefetch(gid, p.pid[q], lu.game.startMs);
-                        h.post(() -> { if (gid.equals(loadingFor)) { pbp = p; status = "przebieg meczu: " + p.nPlays + " akcji"; } });
+                        h.post(() -> {
+                            if (!gid.equals(loadingFor)) return;
+                            pbp = p;
+                            status = "przebieg meczu: " + p.nPlays + " akcji";
+                            startRecording();
+                        });
                     } catch (Exception e) {
                         h.post(() -> { status = "brak przebiegu meczu: " + e.getMessage(); loadingFor = null; nextSyncAt = SystemClock.elapsedRealtime() + 60000; });
                     }
@@ -134,6 +139,7 @@ final class Live {
                 // to przewinięcie zrobiła NBA Belka – nie reaguj
             } else if (Math.abs(jump) > 4000) {
                 lastPosJump = true;
+                Recorder.log("jump", "ms", jump, "mode", String.valueOf(mode));
                 if (mode == Mode.SYNC && !preGame) {
                     // trwa otwieranie panelu – dokończy się samo, potem ewentualnie ponowimy
                 } else if (mode == Mode.BREAK || mode == Mode.SYNC) {
@@ -173,9 +179,15 @@ final class Live {
         // widoczne, a nie wywołała ich NBA Belka) – dopiero wtedy wolno otwierać panel
         if (lastPosJump || !playing) stableSince = now;
         lastPosJump = false;
-        if (now - PanelA11y.lastUserKeyT < 1000) stableSince = now; // używasz pilota
+        if (now - Keys.lastUserKeyT < 1000) stableSince = now; // używasz pilota
         if (mode == Mode.TRACK && a.controlsVisible() && now - Keys.lastPressT > 6000) stableSince = now;
         boolean stable = now - stableSince >= STABLE_MS;
+        if (!status.equals(lastLoggedStatus) || now - lastTickLog >= 5000) {
+            lastTickLog = now;
+            lastLoggedStatus = status;
+            Recorder.log("tick", "playing", playing, "mode", String.valueOf(mode), "status", status, "stable", stable,
+                    "shown", shownIdx, "anchorIdx", anchorPos >= 0 ? anchorIdx : -1);
+        }
 
         if (mode != Mode.TRACK) return; // trwa synchronizacja/przerwa (kroki w osobnych zadaniach)
 
@@ -229,6 +241,7 @@ final class Live {
     // ---------------- wyświetlanie ----------------
 
     private void show(int idx) {
+        if (idx != shownIdx) Recorder.log("show", "idx", idx, "playId", idx >= 0 && pbp != null ? pbp.playId[idx] : null);
         if (idx == shownIdx) return;
         int prev = shownIdx;
         shownIdx = idx;
@@ -410,6 +423,7 @@ final class Live {
     }
 
     private void closePanel() {
+        if (openedByUs) Recorder.log("panelClose");
         PanelA11y a = PanelA11y.instance;
         if (a != null && openedByUs && a.isPanelOpen()) a.click("CLOSE");
         openedByUs = false;
@@ -454,7 +468,27 @@ final class Live {
     // ---------------- synchronizacja ----------------
 
     /** gap = −1: pełna synchronizacja; inaczej szukamy tylko za przerwą gap. */
+    private String lastLoggedStatus = "";
+    private long lastTickLog;
+
+    private void startRecording() {
+        try {
+            Espn.Lineup l = Belka.get(ctx).lineup();
+            org.json.JSONObject hd = new org.json.JSONObject();
+            hd.put("gameId", pbp.gameId);
+            hd.put("game", l == null ? "" : l.game.label());
+            hd.put("plays", pbp.nPlays);
+            hd.put("offsetS", Prefs.OFFSET_S[Prefs.offset(ctx)]);
+            hd.put("anchorN", Prefs.ANCHOR_N[Prefs.anchorN(ctx)]);
+            hd.put("ptsOnly", Prefs.anchorPtsOnly(ctx));
+            hd.put("skipStudio", Prefs.skipStudio(ctx));
+            try { hd.put("version", ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName); } catch (Exception ignored) { }
+            Recorder.start(ctx, pbp.gameId, hd);
+        } catch (Exception ignored) { }
+    }
+
     private void startSync(int gap) {
+        Recorder.log("syncStart", "gap", gap);
         mode = Mode.SYNC;
         status = "synchronizacja z panelem statystyk…";
         openPanel(0, ok -> {
@@ -522,6 +556,7 @@ final class Live {
                 PanelA11y a = PanelA11y.instance;
                 Pbp.TeamSnap s = a == null ? null : a.read();
                 boolean full = s != null && s.onJerseys.size() >= 5;
+                Recorder.log("probe", "seekTo", pos, "full", full, "rechecked", rechecked[0]);
                 if (!full && !rechecked[0]) {
                     // pusto – sprawdź jeszcze raz za chwilę, panel czasem wczytuje się dłużej
                     rechecked[0] = true;
@@ -618,6 +653,8 @@ final class Live {
     }
 
     private void anchor(int idx, long pos) {
+        Recorder.log("anchor", "idx", idx, "playId", pbp.playId[idx], "wall", pbp.wall[idx], "atPos", pos, "mode", String.valueOf(mode),
+                "refining", refining, "status", status);
         fails = 0;
         anchorIdx = idx;
         anchorWall = pbp.wall[idx];
@@ -628,6 +665,7 @@ final class Live {
     }
 
     private void failSync() {
+        Recorder.log("syncFail", "status", status, "userAbort", userAbort);
         if (userAbort) {
             // przerwane, bo używasz pilota – to nie błąd; spróbujemy po 10 s spokoju
             userAbort = false;
@@ -651,6 +689,7 @@ final class Live {
     // ---------------- przerwa ----------------
 
     private void startBreak(int g) {
+        Recorder.log("breakStart", "gap", g, "playId", pbp.playId[g]);
         mode = Mode.BREAK;
         breakIdx = g;
         breakStartT = SystemClock.elapsedRealtime();
@@ -749,6 +788,7 @@ final class Live {
                 if (age > 8000) prev = null; // za stary odczyt – nie wiadomo, kiedy zaszła zmiana
                 boolean confirmed = false;
                 long detectPos = BelkaService.positionMs();
+                Recorder.log("read", "team", key, "sig", now, "partial", partial, "changed", prev != null && !prev.equals(now));
                 if (partial) {
                     // panel jeszcze się rysuje po przełączeniu – pomiń ten odczyt
                 } else if (prev == null || prev.equals(now)) {
@@ -768,6 +808,7 @@ final class Live {
                     }
                 }
                 if (confirmed) {
+                    Recorder.log("change", "team", key, "detectPos", detectPos, "ageMs", age, "n", changes + 1);
                     changes++;
                     int need = Prefs.ANCHOR_N[Prefs.anchorN(ctx)];
                     if (changes < need) {
@@ -891,6 +932,7 @@ final class Live {
 
     /** Krótkie naciśnięcie Guide: gra właśnie ruszyła – zamknij panel i przestań czekać do końca tej przerwy. */
     void guideShort() {
+        Recorder.log("guideShort", "mode", String.valueOf(mode));
         h.post(() -> {
             if (pbp == null || anchorPos < 0 && mode != Mode.BREAK) { guideMsg = "Guide: brak przerwy do zakończenia"; return; }
             long now = SystemClock.elapsedRealtime();
@@ -907,7 +949,6 @@ final class Live {
             int r = -1;
             for (int i = g + 1; i < pbp.nPlays; i++) {
                 if (pbp.events[i] != null || pbp.ft[i]) { r = i; break; }
-                String per = pbp.period[i];
                 if (i > g + 1 && pbp.wall[i] - pbp.wall[g + 1] > 20000) { r = i; break; }
             }
             if (r < 0) r = Math.min(g + 1, pbp.nPlays - 1);
@@ -947,6 +988,7 @@ final class Live {
 
     /** Przytrzymanie Guide: cofnij przypadkowe zgłoszenie – panel wraca i czeka na wznowienie. */
     void guideLong() {
+        Recorder.log("guideLong");
         h.post(() -> {
             if (undoIdx == null || pbp == null || SystemClock.elapsedRealtime() - undoPos[2] > 5 * 60000) {
                 guideMsg = "Guide: nie ma czego cofać"; return;
@@ -964,6 +1006,7 @@ final class Live {
     }
 
     private void endRefine() {
+        Recorder.log("refineEnd");
         refining = false;
         closePanel();
         mode = Mode.TRACK;

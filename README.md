@@ -31,8 +31,10 @@ z ESPN (`site.api.espn.com … /summary`) i dalej prowadzi mecz według godzin a
 | `Espn.java` | terminarz i składy z ESPN |
 | `Records.java` | rekordy sezonu/kariery z dziennika meczów ESPN |
 | `Uniforms.java` + `assets/uniforms.txt` | kolory strojów w każdym meczu |
+| `Recorder.java` | zapis przebiegu do nagrań (tryb do analizy) |
 | `Keys.java` | „naciskanie” pilota przez Termux (RUN_COMMAND → adb) |
 | `A11yFix.java`, `BootReceiver.java` | przywracanie usług po restarcie TV |
+| `tools/analiza/odtworz.py` | odtwarzanie nagrań na tle przebiegu ESPN |
 | `tools/stroje/` | rozpiska strojów, kolory z grafik i skrypt `generuj_stroje.py` |
 | `tools/sondy/` | wcześniejsze aplikacje testowe (Media Test, M3 Probe, A11y Probe) |
 
@@ -55,6 +57,20 @@ adb -s 192.168.1.46:5555 shell settings put secure accessibility_enabled 1
 ```
 
 Na TV w Termuxie: `allow-external-apps=true` w `~/.termux/termux.properties`.
+
+## Nagrania do analizy
+
+W aplikacji: „Zapisuj przebieg: tak”. Każdy mecz zapisuje się do
+`/sdcard/Android/data/pl.nbaclutch.belka/files/nagrania/<idMeczu>_<data>.jsonl`
+(pozycja nagrania, odczyty panelu, synchronizacje, przerwy, Guide, pasek – bez obrazu i bez wyniku).
+
+Pobranie na telefon:
+
+```
+adb -s 192.168.1.46:5555 pull /sdcard/Android/data/pl.nbaclutch.belka/files/nagrania /sdcard/Download/
+```
+
+Analiza: `python3 tools/analiza/odtworz.py nagranie.jsonl` – oś czasu i rozjazdy przy każdym ponownym zaczepieniu.
 
 ## Aktualizacja strojów
 

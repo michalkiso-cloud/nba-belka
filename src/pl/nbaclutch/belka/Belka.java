@@ -112,6 +112,7 @@ final class Belka {
     private final Runnable nextEv = this::nextEvent;
 
     void event(Espn.Team t, String text) {
+        Recorder.log("ticker", "team", t.abbr, "text", text);
         main.post(() -> {
             if (!sessionAlive || !canOverlay()) return;
             while (events.size() > 4) events.poll(); // nie zalegaj – liczy się bieżąca akcja
@@ -202,6 +203,7 @@ final class Belka {
     /** Tablica statystyk; lineA/lineH = wynik kwartami (tylko na koniec meczu), compact = mniejsze wiersze. */
     void showBoard(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows,
                    java.util.List<String> lineA, java.util.List<String> lineH, long ms, boolean compact) {
+        Recorder.log("board", "title", title);
         main.post(() -> {
             if (!sessionAlive || !canOverlay()) return;
             hideBreakStats();
