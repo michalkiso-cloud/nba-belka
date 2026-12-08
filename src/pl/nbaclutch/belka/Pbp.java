@@ -519,13 +519,29 @@ final class Pbp {
      * Zwraca {indeks, błąd} albo null.
      */
     int[] match(List<TeamSnap> snaps, int from, int to) {
-        int best = Integer.MAX_VALUE, bestI = -1;
+        // Punkty decydują: zbiórki, asysty i faule bywają po meczu poprawiane w ESPN (inny zawodnik,
+        // dopisana asysta), więc panel z transmisji może się od nich różnić przez resztę meczu.
+        // Wybór: najmniejszy błąd punktów, potem pozostałych statystyk. Zwracany błąd:
+        // 3 × błąd punktów + min(pozostałe, 2) → zgodne punkty i inne drobne różnice = 1–2 (akceptowalne),
+        // 0 tylko przy pełnej zgodności.
+        long bestKey = Long.MAX_VALUE;
+        int bestI = -1, bestErr = 0;
         for (int i = Math.max(0, from); i <= Math.min(to, nPlays - 1); i++) {
-            int err = 0;
-            for (TeamSnap s : snaps) err += error(i, s);
-            if (err < best) { best = err; bestI = i; }
+            int pe = 0, oe = 0;
+            for (TeamSnap s : snaps) {
+                for (Map.Entry<String, int[]> e : s.stats.entrySet()) {
+                    int p = find(s.teamId, e.getKey(), s.names.get(e.getKey()));
+                    if (p < 0) continue;
+                    int[] v = e.getValue();
+                    pe += Math.abs(stats[i][p * 4] - v[0]);
+                    for (int k = 1; k < 4; k++) oe += Math.abs(stats[i][p * 4 + k] - v[k]);
+                    if (on[i][p] != s.onJerseys.contains(e.getKey())) oe += 2;
+                }
+            }
+            long key = pe * 1000L + oe;
+            if (key < bestKey) { bestKey = key; bestI = i; bestErr = pe * 3 + Math.min(oe, 2); }
         }
-        return bestI < 0 ? null : new int[]{bestI, best};
+        return bestI < 0 ? null : new int[]{bestI, bestErr};
     }
 
     /** Drużyna, której statystyki/skład zmienią się najpierw po akcji idx (null gdy brak). */
