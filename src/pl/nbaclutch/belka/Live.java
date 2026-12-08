@@ -507,7 +507,9 @@ final class Live {
             hd.put("ptsOnly", Prefs.anchorPtsOnly(ctx));
             hd.put("skipStudio", Prefs.skipStudio(ctx));
             try { hd.put("version", ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName); } catch (Exception ignored) { }
-            Recorder.start(ctx, pbp.gameId, hd);
+            String nm = l == null ? null
+                    : (l.game.away.abbr + "_" + l.game.home.abbr).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "");
+            Recorder.start(ctx, pbp.gameId, nm, hd);
         } catch (Exception ignored) { }
     }
 

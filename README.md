@@ -61,7 +61,7 @@ Na TV w Termuxie: `allow-external-apps=true` w `~/.termux/termux.properties`.
 ## Nagrania do analizy
 
 W aplikacji: „Zapisuj przebieg: tak”. Każdy mecz zapisuje się do
-`/sdcard/Android/data/pl.nbaclutch.belka/files/nagrania/<idMeczu>_<data>.jsonl`
+`/sdcard/Android/data/pl.nbaclutch.belka/files/nagrania/<gość>_<gospodarz>_<RRRRMMDD>_<GGMM>.jsonl` (np. `lal_okc_20261208_1906.jsonl`; numer meczu ESPN w pierwszej linii)
 (pozycja nagrania, odczyty panelu, synchronizacje, przerwy, Guide, pasek – bez obrazu i bez wyniku).
 
 Pobranie na telefon:

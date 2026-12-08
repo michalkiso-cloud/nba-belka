@@ -33,15 +33,19 @@ final class Recorder {
     static boolean active() { return out != null; }
 
     /** Nowe nagranie dla meczu (zamyka poprzednie). */
-    static void start(Context c, String gid, JSONObject header) {
+    static void start(Context c, String gid, String name, JSONObject header) {
         if (!Prefs.record(c)) { stop(); return; }
         if (gid.equals(gameId) && out != null) return;
         stop();
         try {
             File dir = new File(c.getExternalFilesDir(null), "nagrania");
             if (!dir.exists()) dir.mkdirs();
-            String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
-            File f = new File(dir, gid + "_" + stamp + ".jsonl");
+            // np. lal_okc_20261208_1906.jsonl (numer meczu ESPN jest w pierwszej linii pliku)
+            Date d = new Date();
+            String base = (name == null || name.isEmpty() ? gid : name) + "_"
+                    + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(d);
+            File f = new File(dir, base + ".jsonl");
+            if (f.exists()) f = new File(dir, base + new SimpleDateFormat("ss", Locale.ROOT).format(d) + ".jsonl");
             out = new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8);
             gameId = gid;
             fileName = f.getName();
