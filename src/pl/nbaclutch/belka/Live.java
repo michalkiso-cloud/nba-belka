@@ -111,10 +111,16 @@ final class Live {
                         h.post(() -> {
                             if (!gid.equals(loadingFor)) return;
                             pbp = p;
-                            liveSession = !p.completed;
+                            // bez wyciętych przerw: mecz trwa albo odtwarzacz ma pełną transmisję (dostępną
+                            // do ok. 30 min po meczu, zanim pojawi się „Full game” z wyciętymi przerwami)
+                            long dur = BelkaService.durationMs();
+                            long span = p.nPlays > 1 ? p.wall[p.nPlays - 1] - p.wall[0] : 0;
+                            boolean uncut = p.completed && dur > 0 && span > 0 && dur >= span - 5 * 60000;
+                            liveSession = !p.completed || uncut;
                             liveRefreshAt = SystemClock.elapsedRealtime() + LIVE_REFRESH_MS;
                             status = (liveSession ? "mecz trwa – oglądanie z opóźnieniem, " : "przebieg meczu: ") + p.nPlays + " akcji";
                             startRecording();
+                            Recorder.log("streamKind", "durationMs", dur, "gameSpanMs", span, "completed", p.completed, "uncut", liveSession);
                         });
                     } catch (Exception e) {
                         h.post(() -> { status = "brak przebiegu meczu: " + e.getMessage(); loadingFor = null; nextSyncAt = SystemClock.elapsedRealtime() + 60000; });
@@ -276,7 +282,7 @@ final class Live {
     /** Pobierz świeży przebieg meczu i podmień go, zachowując punkt odniesienia (po numerze akcji ESPN). */
     private void liveRefresh() {
         long t = SystemClock.elapsedRealtime();
-        if (liveLoading || t < liveRefreshAt || pbp == null) return;
+        if (liveLoading || t < liveRefreshAt || pbp == null || pbp.completed) return;
         liveLoading = true;
         liveRefreshAt = t + LIVE_REFRESH_MS;
         final String gid = pbp.gameId;

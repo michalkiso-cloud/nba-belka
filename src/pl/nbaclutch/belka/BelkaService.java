@@ -35,6 +35,14 @@ public class BelkaService extends NotificationListenerService
         return p;
     }
 
+    /** Długość nagrania (ms) z odtwarzacza; ≤0 gdy nieznana (np. transmisja na żywo). */
+    static long durationMs() {
+        MediaController c = live;
+        if (c == null) return -1;
+        MediaMetadata md = c.getMetadata();
+        return md == null ? -1 : md.getLong(MediaMetadata.METADATA_KEY_DURATION);
+    }
+
     /** Przewinięcie nagrania przez sesję odtwarzacza (bez pilota). */
     static volatile BelkaService inst;
 
