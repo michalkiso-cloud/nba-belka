@@ -18,23 +18,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NBA2ESPN = {'GSW': 'GS', 'NOP': 'NO', 'NYK': 'NY', 'SAS': 'SA', 'UTA': 'UTAH', 'WAS': 'WSH'}
 
 
-def extract(img_dir):
-    """Kolor tułowia koszulki (mediana) i kolor numeru (piksele różne od tła)."""
+def colors_from_image(path):
+    """Kolor tułowia koszulki (mediana) i kolor numeru (piksele różne od tła) z jednej grafiki."""
     from PIL import Image
     def med(px):
         n = len(px) // 2
         return tuple(sorted(p[i] for p in px)[n] for i in range(3))
     def dist(a, b):
         return sum((x - y) ** 2 for x, y in zip(a, b)) ** .5
+    im = Image.open(path).convert('RGB'); W, H = im.size
+    body = im.crop((int(W * .45), int(H * .40), int(W * .55), int(H * .46))).resize((40, 24))
+    c = med(list(body.getdata()))
+    num = im.crop((int(W * .43), int(H * .30), int(W * .57), int(H * .37))).resize((56, 28))
+    px = [p for p in num.getdata() if dist(p, c) > 90]
+    acc = med(px) if len(px) > 30 else None
+    return {'bg': '%02x%02x%02x' % c, 'fg': ('%02x%02x%02x' % acc) if acc else None}
+
+
+def extract(img_dir):
     out = {}
     for f in sorted(glob.glob(os.path.join(img_dir, '*', '*.jpg'))):
-        im = Image.open(f).convert('RGB'); W, H = im.size
-        body = im.crop((int(W * .45), int(H * .40), int(W * .55), int(H * .46))).resize((40, 24))
-        c = med(list(body.getdata()))
-        num = im.crop((int(W * .43), int(H * .30), int(W * .57), int(H * .37))).resize((56, 28))
-        px = [p for p in num.getdata() if dist(p, c) > 90]
-        acc = med(px) if len(px) > 30 else None
-        out[os.path.basename(f)[:-4]] = {'bg': '%02x%02x%02x' % c, 'fg': ('%02x%02x%02x' % acc) if acc else None}
+        out[os.path.basename(f)[:-4]] = colors_from_image(f)
     return out
 
 
