@@ -193,7 +193,7 @@ final class Live {
 
         // bezpiecznik: panel Stats otwarty ręcznie (nie przez NBA Belkę) = wymuszona synchronizacja.
         // Dwa kolejne odczyty, żeby nie złapać panelu, który właśnie zamykamy.
-        // Jedna synchronizacja na jedno otwarcie – kolejna dopiero po zamknięciu panelu.
+        // Jedna synchronizacja na jedno otwarcie; po niej panel zamyka się sam jak przy automacie.
         boolean open = a.isPanelOpen();
         if (!open) manualLatched = false;
         if (!openedByUs && !manualLatched && now - closedByUsT > 3000 && open) {
@@ -201,6 +201,7 @@ final class Live {
                 manualSeen = 0;
                 manualLatched = true;
                 Recorder.log("manualSync");
+                openedByUs = true; // po synchronizacji zamknij go jak własny
                 fails = 0; nextSyncAt = 0;
                 startSync(-1);
                 return;
