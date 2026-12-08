@@ -55,8 +55,8 @@ final class Live {
     /** Po nieudanej próbie: coraz dłuższa przerwa, po 3 porażkach stop do przewinięcia/nowego meczu. */
     private long retryDelay() {
         fails++;
-        if (fails >= 3) return Long.MAX_VALUE / 4;
-        return fails == 1 ? 60000 : 180000;
+        if (fails >= 4) return Long.MAX_VALUE / 4;
+        return fails == 1 ? 15000 : fails == 2 ? 60000 : 180000; // szybka 1. ponowna próba (przerwa trwa)
     }
 
     private Live(Context c) { ctx = c; }
@@ -711,7 +711,7 @@ final class Live {
         anchorPos = -1;
         long d = retryDelay();
         nextSyncAt = SystemClock.elapsedRealtime() + d;
-        status = status + (fails >= 3 ? " – wstrzymane (przewiń nagranie, by spróbować znowu)" : " – ponowię za " + d / 60000 + " min");
+        status = status + (fails >= 4 ? " – wstrzymane (przewiń nagranie, by spróbować znowu)" : " – ponowię za " + (d < 60000 ? d / 1000 + " s" : d / 60000 + " min"));
     }
 
     // ---------------- przerwa ----------------
@@ -859,6 +859,19 @@ final class Live {
                                 status = "rzut wolny – czekam na kolejną akcję";
                                 pollBreak();
                                 return;
+                            }
+                            if (m == null || m[1] > 0) {
+                                // Zmiana pasuje dokładnie do stanu SPRZED przerwy: korekta statystyk albo akcja,
+                                // którą ESPN zapisał przed wpisem przerwy (np. faul przy czasie na żądanie).
+                                // To nie jest wznowienie gry – przyjmij nowy stan i czekaj dalej.
+                                int[] back = pbp.match(snaps, Math.max(0, startIdx - 40), startIdx);
+                                if (back != null && back[1] == 0) {
+                                    Recorder.log("correction", "idx", back[0]);
+                                    changes = 0;
+                                    status = "korekta statystyk w przerwie – czekam dalej";
+                                    pollBreak();
+                                    return;
+                                }
                             }
                             closePanel();
                             boolean wasRefining = refining;
