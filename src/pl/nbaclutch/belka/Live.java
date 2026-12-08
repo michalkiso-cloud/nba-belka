@@ -229,6 +229,19 @@ final class Live {
         }
         // przesunięcie z ustawień nie dotyczy synchronizacji na rzucie sędziowskim (składy pojawiają się od razu)
         long pred = anchorWall + (pos - anchorPos) - (tipAnchor ? 0 : Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L);
+        // mecz w trakcie: pilnuj zapasu względem transmisji na żywo (ESPN wpisuje akcje z opóźnieniem,
+        // analizy wideo nawet 1–3 min) – za blisko → cofnij nagranie
+        if (liveSession && !pbp.completed && stable && now - ownSeekT > 15000) {
+            long lag = System.currentTimeMillis() - pred; // ile jesteś za rzeczywistym przebiegiem meczu
+            if (lag < LIVE_MIN_LAG_MS) {
+                long back = LIVE_TARGET_LAG_MS - lag;
+                ownSeekT = now;
+                BelkaService.seekTo(pos - back);
+                Recorder.log("liveBuffer", "lagMs", lag, "backMs", back);
+                status = "za blisko transmisji na żywo – cofnięto o " + Math.round(back / 1000.0) + " s";
+                return;
+            }
+        }
         // na żywo przerwy nie są wycięte: kolejna przerwa liczona od bieżącej akcji, bez panelu
         int g = pbp.nextGap(liveSession ? Math.max(anchorIdx, shownIdx) : anchorIdx);
         if (g >= 0 && pred >= pbp.wall[g] + 3000 && boardShownFor != g && Prefs.breakStats(ctx)) {
@@ -276,6 +289,8 @@ final class Live {
     // ---------------- mecz w trakcie (oglądanie z opóźnieniem) ----------------
 
     static final long LIVE_REFRESH_MS = 15000;
+    static final long LIVE_MIN_LAG_MS = 60_000;     // bliżej niż minuta za meczem → cofnięcie
+    static final long LIVE_TARGET_LAG_MS = 180_000; // …do 3 minut za meczem
     private boolean liveSession, liveLoading;
     private long liveRefreshAt;
 
