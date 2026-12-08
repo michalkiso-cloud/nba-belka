@@ -173,6 +173,7 @@ final class Pbp {
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
+        int[] blkN = new int[b.nPlayers], stlN = new int[b.nPlayers];
         b.teamIds[0] = teamOrder[0]; b.teamIds[1] = teamOrder[1];
         int[] ts = new int[2 * TS];
         java.util.Set<Integer> starterIdx = new java.util.HashSet<>();
@@ -283,6 +284,17 @@ final class Pbp {
                     line += "  |  TEAM: " + tf;
                 }
                 ev.add(new String[]{tid, line});
+            }
+            // blok / przechwyt – osobny pasek w chwili akcji (tylko licznik BLK / STL z ESPN)
+            if (text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0) {
+                int bl = who.get(1);
+                blkN[bl]++;
+                ev.add(new String[]{b.pTeam[bl], b.pShort[bl] + "  BLOCK  |  " + blkN[bl] + " BLK"});
+            }
+            if ((type.contains("Turnover") || text.contains("turnover")) && text.contains("steals") && who.size() > 1 && who.get(1) >= 0) {
+                int st = who.get(1);
+                stlN[st]++;
+                ev.add(new String[]{b.pTeam[st], b.pShort[st] + "  STEAL  |  " + stlN[st] + " STL"});
             }
             if (!ev.isEmpty()) b.events[i] = ev;
             if ("Substitution".equals(type) && who.size() > 1 && who.get(0) >= 0 && who.get(1) >= 0) {
