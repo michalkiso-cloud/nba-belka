@@ -951,17 +951,25 @@ final class Live {
 
     String guideStatus() { return guideMsg; }
 
-    /** Krótkie naciśnięcie Guide: gra właśnie ruszyła – zamknij panel i przestań czekać do końca tej przerwy. */
+    /** Krótkie naciśnięcie Guide: w przerwie = gra właśnie ruszyła; poza przerwą = otwórz panel i zsynchronizuj. */
     void guideShort() {
         Recorder.log("guideShort", "mode", String.valueOf(mode));
         h.post(() -> {
-            if (pbp == null || anchorPos < 0 && mode != Mode.BREAK) { guideMsg = "Guide: brak przerwy do zakończenia"; return; }
+            if (pbp == null) { guideMsg = "Guide: brak danych meczu"; return; }
             long now = SystemClock.elapsedRealtime();
+            if (mode == Mode.SYNC) { guideMsg = "Guide: synchronizacja już trwa"; return; }
+            // bez przerwy (panel nie czeka na wznowienie) – Guide otwiera panel Stats i synchronizuje
+            if (mode == Mode.TRACK && now >= boardUntil) {
+                Recorder.log("guideSync");
+                fails = 0; nextSyncAt = 0;
+                guideMsg = "Guide: synchronizacja z panelem";
+                startSync(-1);
+                return;
+            }
             int g;
             if (mode == Mode.BREAK && refining) { endRefine(); guideMsg = "Guide: zamknięto synchronizację na starcie"; return; }
             if (mode == Mode.BREAK) g = startIdx;
-            else if (now < boardUntil) g = boardShownFor;        // jeszcze wisi tablica statystyk
-            else { guideMsg = "Guide: teraz nie ma przerwy"; return; }
+            else g = boardShownFor;                              // jeszcze wisi tablica statystyk
             long pos = BelkaService.positionMs();
             if (pos < 0 || g < 0) return;
             undoIdx = new int[]{anchorIdx, g};
