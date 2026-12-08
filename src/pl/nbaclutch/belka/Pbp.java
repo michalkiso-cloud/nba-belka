@@ -16,7 +16,12 @@ import java.util.Set;
  * kto jest na boisku oraz PTS/REB/AST/PF każdego zawodnika.
  */
 final class Pbp {
-    static final long LONG_GAP_MS = 120_000; // przerwy reklamowe / końce kwart
+    // Długa przerwa (wycięta w nagraniu League Pass, trzeba złapać wznowienie z panelu):
+    // bloki reklamowe (1. i 2. przerwa w kwarcie) trwają w ESPN zwykle 3:05–4:00, zwykłe przerwy na żądanie
+    // (3. i kolejne, końcówki) do ok. 2:40 i NIE są wycinane – próg 2:55 (186 meczów, XI–XII 2026).
+    // Końce kwart (zwykle 2:30–3:05) zawsze traktujemy jako długą przerwę.
+    static final long LONG_GAP_MS = 175_000;
+    static final long PERIOD_GAP_MS = 90_000;
 
     final String gameId;
     boolean completed = true; // mecz zakończony (nagranie); false = trwa (na żywo)
@@ -164,7 +169,7 @@ final class Pbp {
         boolean[] curOn = new boolean[b.nPlayers];
         boolean[] curPlayed = new boolean[b.nPlayers];
         for (String s : starters) { Integer i = b.idx.get(s); if (i != null) { curOn[i] = true; curPlayed[i] = true; } }
-        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()];
+        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()], isEnd = new boolean[plays.length()];
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
@@ -290,6 +295,7 @@ final class Pbp {
             isFt[i] = type.startsWith("Free Throw");
             isFoulPlay[i] = foul;
             isReview[i] = type.contains("Challenge") || type.contains("Review");
+            isEnd[i] = type.startsWith("End Period") || type.startsWith("End of");
             b.stats[i] = cur.clone();
             b.on[i] = curOn.clone();
             b.played[i] = curPlayed.clone();
@@ -304,7 +310,11 @@ final class Pbp {
         for (int q = 0; q < b.nPlayers; q++) b.finalPts[q] = cur[q * 4];
         for (int i = 1; i < b.nPlays; i++) if (b.wall[i] < b.wall[i - 1]) b.wall[i] = b.wall[i - 1]; // czas nie cofa się
         holdForReviews(b, isReview);
-        for (int i = 0; i + 1 < b.nPlays; i++) if (b.wall[i + 1] - b.wall[i] >= LONG_GAP_MS) b.gaps.add(i);
+        for (int i = 0; i + 1 < b.nPlays; i++) {
+            long d = b.wall[i + 1] - b.wall[i];
+            boolean periodEnd = isEnd[i] || i > 0 && isEnd[i - 1] || i > 1 && isEnd[i - 2];
+            if (d >= LONG_GAP_MS || periodEnd && d >= PERIOD_GAP_MS) b.gaps.add(i);
+        }
         return b;
     }
 
