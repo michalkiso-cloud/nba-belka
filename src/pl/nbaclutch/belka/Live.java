@@ -215,7 +215,8 @@ final class Live {
             else if (!stable && now >= nextSyncAt) status = "czekam, aż nagranie poleci bez przewijania…";
             return;
         }
-        long pred = anchorWall + (pos - anchorPos) - Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L;
+        // przesunięcie z ustawień nie dotyczy synchronizacji na rzucie sędziowskim (składy pojawiają się od razu)
+        long pred = anchorWall + (pos - anchorPos) - (tipAnchor ? 0 : Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L);
         int g = pbp.nextGap(anchorIdx);
         if (g >= 0 && pred >= pbp.wall[g] + 3000 && boardShownFor != g && Prefs.breakStats(ctx)) {
             // początek przerwy: tablica statystyk zespołów na 20 s, potem panel
@@ -663,6 +664,7 @@ final class Live {
                 mode = Mode.TRACK;
                 if (!zero) { anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
                 anchor(0, pos - 350);
+                tipAnchor = true;
                 status = "zsynchronizowano na rzucie sędziowskim";
             }
         };
@@ -675,10 +677,13 @@ final class Live {
         return true;
     }
 
+    private boolean tipAnchor;
+
     private void anchor(int idx, long pos) {
         Recorder.log("anchor", "idx", idx, "playId", pbp.playId[idx], "wall", pbp.wall[idx], "atPos", pos, "mode", String.valueOf(mode),
                 "refining", refining, "status", status);
         fails = 0;
+        tipAnchor = false; // każda inna synchronizacja – przesunięcie z ustawień działa
         anchorIdx = idx;
         anchorWall = pbp.wall[idx];
         anchorPos = pos;
