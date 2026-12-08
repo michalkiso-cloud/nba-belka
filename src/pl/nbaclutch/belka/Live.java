@@ -1,0 +1,998 @@
+package pl.nbaclutch.belka;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Tryb na żywo: synchronizacja z panelem statystyk League Pass + prowadzenie meczu według ESPN.
+ * Belka nigdy nie wyprzedza nagrania – w razie wątpliwości zostaje w tyle.
+ */
+final class Live {
+    private static Live inst;
+    static synchronized Live get(Context c) { if (inst == null) inst = new Live(c.getApplicationContext()); return inst; }
+
+    private final Context ctx;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+
+    private enum Mode { TRACK, SYNC, BREAK }
+    private Mode mode = Mode.TRACK;
+    private Pbp pbp;
+    private String loadingFor;
+    private long anchorPos = -1, anchorWall;
+    private int anchorIdx;
+    private long lastPos = -1, lastPosT;
+    private long nextSyncAt;
+    private int shownIdx = -2;
+    private int breakIdx = -1;
+    private boolean openedByUs;
+    private long breakStartT;
+    private int polls;
+    private String status = "wyłączony";
+    private boolean running;
+    private boolean preGame;
+    private boolean lastPosJump;
+    private boolean userAbort;
+
+    private static boolean userBusy() { return SystemClock.elapsedRealtime() - PanelA11y.lastUserKeyT < 1500; }
+    private long stableSince; // od kiedy nagranie leci spokojnie (bez przewijania, pauzy i pilota)
+    static final long STABLE_MS = 10000;
+    private long liveCheckAt;
+    private boolean refining; // dokładna synchronizacja po pierwszym odczycie
+    private long lastTabClick;
+    private int predictedFor = -9;
+    private long holdUntil;
+    private int fails;
+
+    /** Po nieudanej próbie: coraz dłuższa przerwa, po 3 porażkach stop do przewinięcia/nowego meczu. */
+    private long retryDelay() {
+        fails++;
+        if (fails >= 3) return Long.MAX_VALUE / 4;
+        return fails == 1 ? 60000 : 180000;
+    }
+
+    private Live(Context c) { ctx = c; }
+
+    String status() { return status; }
+
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            try { step(); } catch (Throwable t) { status = "błąd: " + t; }
+            h.postDelayed(this, 1000);
+        }
+    };
+
+    void start() { if (!running) { running = true; h.post(tick); } }
+
+    /** Koniec sesji / zmiana meczu. */
+    void reset() {
+        anchorPos = -1; mode = Mode.TRACK; shownIdx = -2; breakIdx = -1; lastPos = -1;
+        nextSyncAt = 0;
+        fails = 0;
+        refining = false;
+        finalShown = false;
+        stableSince = SystemClock.elapsedRealtime();
+        Belka.get(ctx).setLive(null);
+    }
+
+    private void step() {
+        Belka b = Belka.get(ctx);
+        if (!Prefs.live(ctx)) { if (!"wyłączony".equals(status)) { status = "wyłączony"; reset(); } return; }
+        Espn.Lineup lineup = b.lineup();
+        if (lineup == null || !b.sessionAlive()) { status = "czekam na mecz"; if (anchorPos >= 0 || pbp != null) reset(); return; }
+        if (pbp == null || !pbp.gameId.equals(lineup.game.id)) {
+            if (!lineup.game.id.equals(loadingFor)) {
+                loadingFor = lineup.game.id;
+                pbp = null;
+                reset();
+                status = "pobieram przebieg meczu z ESPN…";
+                final String gid = lineup.game.id;
+                io.execute(() -> {
+                    try {
+                        Pbp p = Pbp.load(gid);
+                        // rekordy pobieramy tylko dla zawodników, którzy w tym meczu zdobędą 20+ pkt (nic nie widać na ekranie)
+                        final Espn.Lineup lu = Belka.get(ctx).lineup();
+                        if (p.completed && p.finalPts != null && lu != null)
+                            for (int q = 0; q < p.nPlayers; q++) if (p.finalPts[q] >= 20) Records.prefetch(gid, p.pid[q], lu.game.startMs);
+                        h.post(() -> { if (gid.equals(loadingFor)) { pbp = p; status = "przebieg meczu: " + p.nPlays + " akcji"; } });
+                    } catch (Exception e) {
+                        h.post(() -> { status = "brak przebiegu meczu: " + e.getMessage(); loadingFor = null; nextSyncAt = SystemClock.elapsedRealtime() + 60000; });
+                    }
+                });
+            }
+            return;
+        }
+        if (!pbp.completed) {
+            // mecz trwa = oglądanie na żywo → zwykłe składy; sprawdzaj co 5 min, czy się skończył
+            status = "mecz trwa (na żywo) – zwykłe składy";
+            long t = SystemClock.elapsedRealtime();
+            if (liveCheckAt == 0) liveCheckAt = t + 5 * 60000;
+            else if (t >= liveCheckAt) { liveCheckAt = 0; loadingFor = null; pbp = null; }
+            return;
+        }
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { A11yFix.ensure(ctx); status = "brak usługi ułatwień dostępu – " + A11yFix.last; return; }
+
+        long now = SystemClock.elapsedRealtime();
+        long pos = BelkaService.positionMs();
+        boolean playing = BelkaService.isPlaying();
+        if (pos < 0) return;
+
+        // wykrycie przewinięcia
+        if (lastPos >= 0) {
+            long expected = lastPos + (playing ? now - lastPosT : 0);
+            long jump = pos - expected;
+            if (Math.abs(jump) > 4000 && now - ownSeekT < 6000) {
+                // to przewinięcie zrobiła NBA Belka – nie reaguj
+            } else if (Math.abs(jump) > 4000) {
+                lastPosJump = true;
+                if (mode == Mode.SYNC && !preGame) {
+                    // trwa otwieranie panelu – dokończy się samo, potem ewentualnie ponowimy
+                } else if (mode == Mode.BREAK || mode == Mode.SYNC) {
+                    // przewinięto w trakcie przerwy/synchronizacji/czekania na rzut sędziowski – od nowa
+                    preGame = false;
+                    refining = false;
+                    pending.clear();
+                    closePanel();
+                    mode = Mode.TRACK;
+                    anchorPos = -1;
+                    fails = 0;
+                    nextSyncAt = now + 2500;
+                    status = "przewinięto – ponowna synchronizacja";
+                } else if (anchorPos >= 0) {
+                    // w obrębie tego samego fragmentu meczu (bez wyciętej przerwy) wystarczy przeliczyć czas
+                    long np = anchorWall + (pos - anchorPos);
+                    int g0 = pbp.nextGap(anchorIdx);
+                    int seg = segmentStart(anchorIdx);
+                    boolean inside = np >= pbp.wall[seg] - 3000 && (g0 < 0 || np < pbp.wall[g0] + 5000);
+                    if (!inside) {
+                        anchorPos = -1;
+                        fails = 0;
+                        nextSyncAt = now + 2500;
+                        status = "przewinięto – ponowna synchronizacja";
+                    } else {
+                        status = "przewinięto o " + Math.round(jump / 1000.0) + " s";
+                    }
+                } else if (preGame || fails > 0) {
+                    fails = 0;
+                    nextSyncAt = now + 2500;
+                }
+            }
+        }
+        lastPos = pos; lastPosT = now;
+
+        // „spokój”: nagranie gra, nikt nie przewija i nie używa pilota (przyciski odtwarzacza
+        // widoczne, a nie wywołała ich NBA Belka) – dopiero wtedy wolno otwierać panel
+        if (lastPosJump || !playing) stableSince = now;
+        lastPosJump = false;
+        if (now - PanelA11y.lastUserKeyT < 1000) stableSince = now; // używasz pilota
+        if (mode == Mode.TRACK && a.controlsVisible() && now - Keys.lastPressT > 6000) stableSince = now;
+        boolean stable = now - stableSince >= STABLE_MS;
+
+        if (mode != Mode.TRACK) return; // trwa synchronizacja/przerwa (kroki w osobnych zadaniach)
+
+        if (anchorPos < 0) {
+            if (now >= nextSyncAt && stable) startSync(-1);
+            else if (!stable && now >= nextSyncAt) status = "czekam, aż nagranie poleci bez przewijania…";
+            return;
+        }
+        long pred = anchorWall + (pos - anchorPos) - Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L;
+        int g = pbp.nextGap(anchorIdx);
+        if (g >= 0 && pred >= pbp.wall[g] + 3000 && boardShownFor != g && Prefs.breakStats(ctx)) {
+            // początek przerwy: tablica statystyk zespołów na 20 s, potem panel
+            boardShownFor = g;
+            show(g);
+            Espn.Lineup bl = Belka.get(ctx).lineup();
+            if (bl != null) {
+                Belka.get(ctx).showBreakStats(breakTitle(g), bl.game.away, bl.game.home,
+                        pbp.boardRows(g, bl.game.away.id, bl.game.home.id), BOARD_MS);
+                boardUntil = now + BOARD_MS;
+            }
+        }
+        if (now < boardUntil) { status = "przerwa – statystyki zespołów"; return; }
+        if (g >= 0 && pred >= pbp.wall[g] + 15000) {
+            show(g);
+            if (stable) startBreak(g);
+            else status = "przerwa – czekam, aż skończysz przewijać";
+            return;
+        }
+        // dolna granica: ostatnia akcja przed fragmentem (stan z chwili przerwy) – inaczej pierwsza akcja
+        // po przerwie pokazywałaby się od razu po zaczepieniu (np. po naciśnięciu Guide)
+        int idx = Math.max(segmentStart(anchorIdx) - 1, pbp.indexAt(pred)); // cofnięcie też działa
+        if (g >= 0) idx = Math.min(idx, g);
+        show(idx);
+        // koniec meczu: pełne statystyki ESPN do końca transmisji
+        int last = pbp.nPlays - 1;
+        // zapas: ESPN potrafi wpisać koniec meczu zanim w nagraniu padnie syrena, a synchronizacja
+        // w 4. kwarcie mogła się trochę rozjechać – tablica dopiero FINAL_DELAY po wpisie „End Game”
+        if (idx == last && pred >= pbp.wall[last] + FINAL_DELAY && !finalShown) {
+            finalShown = true;
+            Espn.Lineup fl = Belka.get(ctx).lineup();
+            if (fl != null) Belka.get(ctx).showBoard("KONIEC MECZU", fl.game.away, fl.game.home,
+                    pbp.finalRows(fl.game.away.id, fl.game.home.id),
+                    pbp.lineScore.get(fl.game.away.id), pbp.lineScore.get(fl.game.home.id), 0, true);
+        } else if (finalShown && idx < last) {
+            finalShown = false; // cofnięto nagranie przed koniec
+            Belka.get(ctx).hideBreakStats();
+        }
+        status = "na żywo: " + pbp.period[Math.max(0, idx)];
+    }
+
+    // ---------------- wyświetlanie ----------------
+
+    private void show(int idx) {
+        if (idx == shownIdx) return;
+        int prev = shownIdx;
+        shownIdx = idx;
+        Belka b = Belka.get(ctx);
+        Espn.Lineup base = b.lineup();
+        if (base == null || idx < 0) return;
+        // pasek zdarzeń: tylko przy zwykłym biegu meczu (nie po synchronizacji/przeskoku)
+        if (prev >= 0 && idx > prev && idx - prev <= 12) {
+            for (int i = prev + 1; i <= idx; i++) {
+                if (pbp.events[i] == null) continue;
+                for (String[] e : pbp.events[i]) {
+                    if (e.length == 3 && "M".equals(e[2]) && !Prefs.showMisses(ctx)) continue; // pudła – opcja
+                    Espn.Team t = base.game.away.id.equals(e[0]) ? base.game.away : base.game.home;
+                    String txt = e[1];
+                    if (e.length >= 4) txt += Records.suffix(pbp.gameId, e[2], Integer.parseInt(e[3]));
+                    b.event(t, txt);
+                }
+            }
+        }
+        Espn.Lineup l = new Espn.Lineup();
+        l.game = base.game;
+        l.live = true;
+        l.away = players(idx, base.game.away.id, base.away);
+        l.home = players(idx, base.game.home.id, base.home);
+        b.setLive(l);
+    }
+
+    /** Skład jak dotąd, ale w górnej części aktualna piątka na boisku (bez statystyk). */
+    private List<Espn.Player> players(int idx, String teamId, List<Espn.Player> baseList) {
+        List<Espn.Player> out = new ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (Espn.Player bp : baseList) {
+            Espn.Player pl = new Espn.Player();
+            pl.jersey = bp.jersey; pl.name = bp.name; pl.shortName = bp.shortName;
+            int p = pbp.find(teamId, bp.jersey == null ? "" : bp.jersey, bp.shortName == null ? bp.name : bp.shortName);
+            if (p >= 0) seen.add(p);
+            pl.starter = p >= 0 && pbp.on[idx][p];
+            if (pl.starter) out.add(pl); // tylko aktualna piątka
+        }
+        // ktoś na boisku, kogo nie było w składzie (rzadkie)
+        for (int p = 0; p < pbp.nPlayers; p++) {
+            if (!teamId.equals(pbp.pTeam[p]) || seen.contains(p) || !pbp.on[idx][p]) continue;
+            Espn.Player pl = new Espn.Player();
+            pl.jersey = pbp.pJersey[p];
+            String sn = pbp.pShort[p];
+            int dot = sn.indexOf(". ");
+            pl.name = dot >= 0 ? sn.substring(dot + 2) : sn;
+            pl.shortName = sn;
+            pl.starter = true;
+            out.add(pl);
+        }
+        Collections.sort(out, (x, y) -> Integer.compare(Espn.num(x.jersey), Espn.num(y.jersey)));
+        return out;
+    }
+
+    // ---------------- otwieranie panelu ----------------
+
+    private interface Done { void run(boolean ok); }
+
+    // kolejność sposobów kliknięcia „Stats” (najpierw ten, który zadziałał ostatnio)
+    // 7 = jak człowiek: strzałkami na „Stats” i OK
+    private static final int[] VARIANTS = {7, 2, 1, 3, 0, 4, 5, 6};
+
+    private void openPanel(int attempt, Done done) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { done.run(false); return; }
+        if (userBusy()) { userAbort = true; done.run(false); return; }
+        if (a.isPanelOpen()) { done.run(true); return; }
+        if (a.controlsVisible()) { tryVariants(0, attempt, done); return; }
+        if (!Keys.press(ctx, 19)) { status = "Termux nie przyjął polecenia: " + Keys.lastError; done.run(false); return; }
+        waitControls(0, attempt, done);
+    }
+
+    private void waitControls(int n, int attempt, Done done) {
+        h.postDelayed(() -> {
+            PanelA11y b = PanelA11y.instance;
+            if (b != null && b.controlsVisible()) tryVariants(0, attempt, done);
+            else if (n < 6) waitControls(n + 1, attempt, done);
+            else if (attempt < 2) openPanel(attempt + 1, done);
+            else { status = "przyciski odtwarzacza widoczne na ekranie, ale nie widzę „Stats”"; done.run(false); }
+        }, 500);
+    }
+
+    private void tryVariants(int k, int attempt, Done done) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { done.run(false); return; }
+        if (userBusy()) { userAbort = true; done.run(false); return; }
+        int best = Prefs.clickVariant(ctx);
+        // kolejność: najpierw ostatnio skuteczny sposób, potem wszystkie pozostałe
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (best >= 0) order.add(best);
+        for (int x : VARIANTS) if (x != best) order.add(x);
+        if (k >= order.size()) { status = "nie udało się otworzyć „Stats” żadnym sposobem"; done.run(false); return; }
+        int v = order.get(k);
+        if (!a.controlsVisible()) {
+            // przyciski schowały się – pokaż je ponownie i kontynuuj od tego samego sposobu
+            Keys.press(ctx, 19);
+            h.postDelayed(() -> tryVariants(k, attempt, done), 1500);
+            return;
+        }
+        if (v == 7) {
+            final int vv7 = v;
+            status = "otwieram panel (pilotem)";
+            navigate(0, ok -> {
+                if (!ok) { tryVariants(k + 1, attempt, done); return; }
+                openedByUs = true;
+                waitOpen(0, () -> { Prefs.setClickVariant(ctx, vv7); done.run(true); },
+                        () -> tryVariants(k + 1, attempt, done));
+            });
+            return;
+        }
+        boolean sent = a.clickVariant("Stats", v);
+        status = "otwieram panel (sposób " + v + (sent ? "" : ", odrzucony") + ")";
+        openedByUs = true;
+        final int vv = v;
+        waitOpen(0, () -> { Prefs.setClickVariant(ctx, vv); done.run(true); },
+                () -> tryVariants(k + 1, attempt, done));
+    }
+
+    /** Przesuwa fokus strzałkami na „Stats” i naciska OK (tylko gdy fokus jest dokładnie na „Stats”). */
+    private void navigate(int step, Done done) { navigateTo("Stats", step, done); }
+
+    /** Przesuwa fokus strzałkami na element z napisem label i naciska OK (tylko gdy fokus jest dokładnie na nim). */
+    private void navigateTo(String label, int step, Done done) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null || step > 12) { done.run(false); return; }
+        if (userBusy()) { userAbort = true; done.run(false); return; } // nie walczymy z pilotem
+        android.graphics.Rect st = a.rectOf(label), f = a.focusedRect();
+        if (st == null) { done.run(false); return; }
+        if (f == null) { Keys.press(ctx, 19); h.postDelayed(() -> navigateTo(label, step + 1, done), 900); return; }
+        boolean small = f.width() < 900 && f.height() < 500; // nie cały ekran / cały panel
+        if (small && f.contains(st.centerX(), st.centerY())) {
+            Keys.press(ctx, 23);
+            done.run(true);
+            return;
+        }
+        int key;
+        if (!small) key = 19;                         // fokus na dużym obszarze – spróbuj wejść w elementy
+        else if (f.bottom <= st.top) key = 20;        // fokus wyżej → w dół
+        else if (f.top >= st.bottom) key = 19;        // fokus niżej → w górę
+        else if (f.centerX() < st.centerX()) key = 22; // w prawo
+        else key = 21;                                // w lewo
+        Keys.press(ctx, key);
+        h.postDelayed(() -> navigateTo(label, step + 1, done), 900);
+    }
+
+    /** Przełącza zakładkę drużyny: najpierw kliknięciem, a gdy nie zadziała – pilotem. Sprawdza efekt. */
+    private void switchTab(String tab, String fromTeam, Done done) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { done.run(false); return; }
+        a.click(tab);
+        h.postDelayed(() -> {
+            if (switched(fromTeam)) { done.run(true); return; }
+            h.postDelayed(() -> {
+            if (switched(fromTeam)) { done.run(true); return; }
+            navigateTo(tab, 0, ok -> {
+                if (!ok) { done.run(false); return; }
+                h.postDelayed(() -> done.run(switched(fromTeam)), 1200);
+            });
+            }, 700);
+        }, 600);
+    }
+
+    private boolean switched(String fromTeam) {
+        PanelA11y a = PanelA11y.instance;
+        Pbp.TeamSnap s = a == null ? null : a.read();
+        if (s == null) return false;
+        String t = pbp.resolveTeam(s);
+        return t != null && !t.equals(fromTeam);
+    }
+
+    private void waitOpen(int n, Runnable ok, Runnable fail) {
+        h.postDelayed(() -> {
+            PanelA11y a = PanelA11y.instance;
+            if (a != null && a.isPanelOpen()) ok.run(); // pusty panel (przed meczem) też się liczy
+            else if (n < 5) waitOpen(n + 1, ok, fail);
+            else fail.run();
+        }, 500);
+    }
+
+    private void closePanel() {
+        PanelA11y a = PanelA11y.instance;
+        if (a != null && openedByUs && a.isPanelOpen()) a.click("CLOSE");
+        openedByUs = false;
+    }
+
+    /** Odczyt obu drużyn: bieżąca zakładka, przełączenie, druga zakładka. */
+    private void readBoth(Done done, List<Pbp.TeamSnap> out) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { done.run(false); return; }
+        Pbp.TeamSnap s1 = a.read();
+        if (s1 == null) { done.run(false); return; }
+        s1.teamId = pbp.resolveTeam(s1);
+        out.add(s1);
+        List<String> tabs = a.tabs();
+        if (tabs.size() < 2) { done.run(true); return; }
+        String other = null;
+        for (String t : tabs) {
+            String tid = teamIdForTab(t);
+            if (tid != null && !tid.equals(s1.teamId)) other = t;
+        }
+        if (other == null) other = tabs.get(1);
+        switchTab(other, s1.teamId, sw -> {
+            PanelA11y b = PanelA11y.instance;
+            Pbp.TeamSnap s2 = b == null ? null : b.read();
+            if (s2 != null) {
+                s2.teamId = pbp.resolveTeam(s2);
+                if (s2.teamId != null && !s2.teamId.equals(s1.teamId)) out.add(s2);
+            }
+            done.run(true);
+        });
+    }
+
+    private String teamIdForTab(String tab) {
+        Espn.Lineup l = Belka.get(ctx).lineup();
+        if (l == null) return null;
+        for (Espn.Team t : new Espn.Team[]{l.game.away, l.game.home}) {
+            if (Espn.teamMatches(t, tab)) return t.id;
+        }
+        return null;
+    }
+
+    // ---------------- synchronizacja ----------------
+
+    /** gap = −1: pełna synchronizacja; inaczej szukamy tylko za przerwą gap. */
+    private void startSync(int gap) {
+        mode = Mode.SYNC;
+        status = "synchronizacja z panelem statystyk…";
+        openPanel(0, ok -> {
+            if (!ok) { failSync(); return; }
+            PanelA11y pa = PanelA11y.instance;
+            if (gap < 0 && pa != null && pa.read() == null) {
+                // pusty panel = przed meczem; skład pojawia się tuż po rzucie sędziowskim
+                if (Prefs.skipStudio(ctx) && !pbp.gameId.equals(searchedFor)) {
+                    searchedFor = pbp.gameId;
+                    searchStart = BelkaService.positionMs();
+                    lastEmpty = searchStart;
+                    firstFull = -1;
+                    status = "szukam rzutu sędziowskiego…";
+                    h.postDelayed(() -> probe(searchStart + SEARCH_STEP), 1500);
+                    return;
+                }
+                waitTipoff();
+                return;
+            }
+            final long posAtRead = BelkaService.positionMs();
+            final List<Pbp.TeamSnap> snaps = new ArrayList<>();
+            readBoth(ok2 -> {
+                if (!ok2 || snaps.isEmpty()) { failSync(); return; }
+                int from = gap < 0 ? 0 : gap + 1;
+                int to = pbp.nPlays - 1;
+                if (gap >= 0) { int ng = pbp.nextGap(gap + 1); if (ng >= 0) to = ng; }
+                int[] m = pbp.match(snaps, from, to);
+                if (m == null || m[1] > 3 * snaps.size()) { failSync(); return; }
+                preGame = false;
+                // zgrubnie: stan z panelu obowiązuje od akcji m[0] do następnej – nie wiemy, ile minęło.
+                // Panel zostaje otwarty do najbliższej zmiany statystyk – wtedy wiemy dokładnie.
+                anchor(m[0], posAtRead);
+                show(m[0]);
+                status = "synchronizacja dokładna – czekam na najbliższą akcję";
+                mode = Mode.BREAK;
+                refining = true;
+                breakIdx = m[0];
+                breakStartT = SystemClock.elapsedRealtime();
+                polls = 0;
+                beginWatch();
+                pollBreak();
+            }, snaps);
+        });
+    }
+
+    // ---------------- szukanie rzutu sędziowskiego (przeskok przez studio) ----------------
+
+    static final long SEARCH_STEP = 90000;
+    private String searchedFor;
+    private long searchStart, lastEmpty, firstFull = -1, ownSeekT;
+
+    /** Przewija do pos, otwiera panel i sprawdza, czy są już składy. */
+    private void probe(long pos) {
+        if (mode != Mode.SYNC) return;
+        if (firstFull < 0 && pos - searchStart > 45 * 60000) { endSearch(searchStart, "nie znalazłem rzutu sędziowskiego"); return; }
+        ownSeekT = SystemClock.elapsedRealtime();
+        if (!BelkaService.seekTo(pos)) { endSearch(searchStart, "nie mogę przewinąć nagrania"); return; }
+        status = "szukam rzutu sędziowskiego… (" + pos / 60000 + " min)";
+        // panel zostaje otwarty – przewijanie przez odtwarzacz działa także przy nim
+        h.postDelayed(() -> {
+            PanelA11y a0 = PanelA11y.instance;
+            final boolean[] rechecked = {false};
+            final Runnable[] self = new Runnable[1];
+            self[0] = () -> {
+                PanelA11y a = PanelA11y.instance;
+                Pbp.TeamSnap s = a == null ? null : a.read();
+                boolean full = s != null && s.onJerseys.size() >= 5;
+                if (!full && !rechecked[0]) {
+                    // pusto – sprawdź jeszcze raz za chwilę, panel czasem wczytuje się dłużej
+                    rechecked[0] = true;
+                    h.postDelayed(self[0], 1500);
+                    return;
+                }
+                if (firstFull < 0) {
+                    // faza 1: do przodu, aż pojawią się składy
+                    if (!full) { lastEmpty = pos; probe(pos + SEARCH_STEP); return; }
+                    firstFull = pos;
+                    // składy już są – wróć o ten sam krok do ostatniego pustego panelu i tam czekaj
+                    endSearch(lastEmpty, "wracam przed rzut sędziowski");
+                    return;
+                }
+                if (!full) {
+                    // faza 2: cofanie – pierwszy pusty panel = jesteśmy tuż przed rzutem sędziowskim; zostajemy
+                    status = "jestem przed rzutem sędziowskim – czekam";
+                    waitTipoff();
+                    return;
+                }
+                long back = pos - 30000;
+                if (back <= lastEmpty) {
+                    // dalej już było pusto – wróć tam i czekaj
+                    endSearch(lastEmpty, "wracam przed rzut sędziowski");
+                } else {
+                    probe(back);
+                }
+            };
+            Runnable check = () -> h.postDelayed(self[0], 3000); // panel potrzebuje chwili na wczytanie po przewinięciu
+            if (a0 != null && a0.isPanelOpen()) check.run();
+            else openPanel(0, ok -> { if (ok) h.postDelayed(check, 2000); else endSearch(lastEmpty, "nie udało się otworzyć panelu"); });
+        }, 3000);
+    }
+
+    /** Wraca do pos; panel zostaje otwarty i czeka na pojawienie się składów (rzut sędziowski). */
+    private void endSearch(long pos, String msg) {
+        ownSeekT = SystemClock.elapsedRealtime();
+        BelkaService.seekTo(pos);
+        status = msg;
+        h.postDelayed(() -> {
+            PanelA11y a = PanelA11y.instance;
+            if (a != null && a.isPanelOpen()) { waitTipoff(); return; }
+            closePanel();
+            mode = Mode.TRACK;
+            anchorPos = -1;
+            fails = 0;
+            nextSyncAt = SystemClock.elapsedRealtime();
+            stableSince = SystemClock.elapsedRealtime() - STABLE_MS; // nasze przewinięcie – nie czekaj 10 s
+        }, 2500);
+    }
+
+    /** Czeka z otwartym panelem na pojawienie się składów = rzut sędziowski (pierwszy wpis ESPN). */
+    private void waitTipoff() {
+        mode = Mode.SYNC;
+        preGame = true;
+        final long start = SystemClock.elapsedRealtime();
+        final boolean[] sawEmpty = {false};
+        status = "przed meczem – panel czeka na rzut sędziowski";
+        Runnable r = new Runnable() {
+            @Override public void run() {
+                if (mode != Mode.SYNC) return;
+                PanelA11y a = PanelA11y.instance;
+                if (a == null || !a.isPanelOpen()) { preGame = false; failSync(); return; }
+                Pbp.TeamSnap s = a.read();
+                if (s != null && !sawEmpty[0]) {
+                    // składy widoczne od razu – to nie jest moment rzutu; zwykła synchronizacja
+                    closePanel(); preGame = false; mode = Mode.TRACK; anchorPos = -1;
+                    nextSyncAt = SystemClock.elapsedRealtime(); return;
+                }
+                if (s == null) sawEmpty[0] = true;
+                if (s == null) {
+                    if (SystemClock.elapsedRealtime() - start > 20 * 60000) { closePanel(); mode = Mode.TRACK; anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 60000; return; }
+                    h.postDelayed(this, 700);
+                    return;
+                }
+                long pos = BelkaService.positionMs();
+                boolean zero = true;
+                for (int[] v : s.stats.values()) for (int x : v) if (x != 0) zero = false;
+                closePanel();
+                preGame = false;
+                mode = Mode.TRACK;
+                if (!zero) { anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
+                anchor(0, pos - 350);
+                status = "zsynchronizowano na rzucie sędziowskim";
+            }
+        };
+        h.postDelayed(r, 700);
+    }
+
+    /** Czy po akcji idx nikt nie ma jeszcze żadnej statystyki (początek meczu). */
+    private boolean noStatsYet(int idx) {
+        for (int v : pbp.stats[idx]) if (v != 0) return false;
+        return true;
+    }
+
+    private void anchor(int idx, long pos) {
+        fails = 0;
+        anchorIdx = idx;
+        anchorWall = pbp.wall[idx];
+        anchorPos = pos;
+        lastPos = BelkaService.positionMs();
+        lastPosT = SystemClock.elapsedRealtime();
+        shownIdx = -2;
+    }
+
+    private void failSync() {
+        if (userAbort) {
+            // przerwane, bo używasz pilota – to nie błąd; spróbujemy po 10 s spokoju
+            userAbort = false;
+            closePanel();
+            mode = Mode.TRACK;
+            refining = false;
+            preGame = false;
+            if (anchorPos < 0) nextSyncAt = SystemClock.elapsedRealtime();
+            stableSince = SystemClock.elapsedRealtime();
+            status = "przerwane – używasz pilota";
+            return;
+        }
+        closePanel();
+        mode = Mode.TRACK;
+        anchorPos = -1;
+        long d = retryDelay();
+        nextSyncAt = SystemClock.elapsedRealtime() + d;
+        status = status + (fails >= 3 ? " – wstrzymane (przewiń nagranie, by spróbować znowu)" : " – ponowię za " + d / 60000 + " min");
+    }
+
+    // ---------------- przerwa ----------------
+
+    private void startBreak(int g) {
+        mode = Mode.BREAK;
+        breakIdx = g;
+        breakStartT = SystemClock.elapsedRealtime();
+        polls = 0;
+        status = "przerwa – czekam na wznowienie gry";
+        openPanel(0, ok -> {
+            if (!ok) { failSync(); return; }
+            fails = 0;
+            beginWatch();
+            pollBreak();
+        });
+    }
+
+    // porównanie panel–panel: zmiana = inny odczyt tej samej drużyny niż sekundę wcześniej
+    private final java.util.Map<String, String> prevSig = new java.util.HashMap<>();
+    private final java.util.Map<String, Long> prevT = new java.util.HashMap<>();
+    private final java.util.Map<String, Integer> prevCount = new java.util.HashMap<>();
+    private final java.util.Map<String, Object[]> pending = new java.util.HashMap<>();
+    private int changes;
+    private int startIdx;
+
+    private void beginWatch() {
+        switching = false;
+        PTS_ONLY[0] = Prefs.anchorPtsOnly(ctx);
+        prevSig.clear();
+        prevT.clear();
+        prevCount.clear();
+        pending.clear();
+        predictedFor = -9;
+        holdUntil = 0;
+        lastTabClick = SystemClock.elapsedRealtime();
+        changes = 0;
+        startIdx = breakIdx;
+    }
+
+    static final boolean[] PTS_ONLY = {false};
+
+    private static String sig(Pbp.TeamSnap s) {
+        java.util.TreeMap<String, String> t = new java.util.TreeMap<>();
+        for (java.util.Map.Entry<String, int[]> e : s.stats.entrySet())
+            t.put(e.getKey(), PTS_ONLY[0] ? String.valueOf(e.getValue()[0]) // tylko punkty
+                    : java.util.Arrays.toString(e.getValue())); // PTS, REB, AST, PF; bez składu: zmiany zawodników się nie liczą
+        return t.toString();
+    }
+
+    private Runnable pollR;
+    private long lastKick, nextPollAt, panelGoneSince;
+    private boolean switching;
+
+    /** Panel się zmienił (zdarzenie ułatwień dostępu) – odczytaj go od razu zamiast czekać do pełnej sekundy. */
+    void kick() {
+        h.post(() -> {
+            if (mode != Mode.BREAK || pollR == null || switching) return;
+            long now = SystemClock.elapsedRealtime();
+            // tylko PRZYSPIESZA odczyt: gdy najbliższy jest już za chwilę, nic nie zmieniaj
+            // (zdarzenia z aplikacji NBA przychodzą bez przerwy – przesuwanie odczytu by go zagłodziło)
+            if (now - lastKick < 300 || nextPollAt - now <= 200) return;
+            lastKick = now;
+            h.removeCallbacks(pollR);
+            nextPollAt = now + 120;
+            h.postDelayed(pollR, 120); // chwila na dorysowanie panelu
+        });
+    }
+
+    private void pollBreak() {
+        h.removeCallbacks(pollR);
+        pollR = () -> {
+            if (mode != Mode.BREAK) return;
+            PanelA11y a = PanelA11y.instance;
+            if (a != null && !a.isPanelOpen()) {
+                // panel chwilowo niewidoczny (np. przerysowuje się po przełączeniu) – uznaj za zamknięty
+                // dopiero, gdy nie ma go przez co najmniej 2 s
+                long t0 = SystemClock.elapsedRealtime();
+                if (panelGoneSince == 0) panelGoneSince = t0;
+                if (t0 - panelGoneSince < 2000) { pollBreak(); return; }
+            }
+            if (a == null || !a.isPanelOpen()) {
+                // panel nadal zamknięty przy drugim sprawdzeniu (np. zamknięty ręcznie)
+                if (refining) { endRefine(); return; }
+                endBreakFail();
+                return;
+            }
+            if (refining && SystemClock.elapsedRealtime() - breakStartT > 90000) { endRefine(); return; }
+            panelGoneSince = 0;
+            Pbp.TeamSnap s = a.read();
+            if (s != null) {
+                s.teamId = pbp.resolveTeam(s);
+                String key = s.teamId == null ? "?" : s.teamId;
+                long nowT = SystemClock.elapsedRealtime();
+                String now = sig(s);
+                boolean partial = s.onJerseys.size() < 5
+                        || (prevCount.containsKey(key) && s.stats.size() < prevCount.get(key));
+                String prev = prevSig.get(key);
+                Long pt = prevT.get(key);
+                long age = pt == null ? 0 : nowT - pt;
+                if (age > 8000) prev = null; // za stary odczyt – nie wiadomo, kiedy zaszła zmiana
+                boolean confirmed = false;
+                long detectPos = BelkaService.positionMs();
+                if (partial) {
+                    // panel jeszcze się rysuje po przełączeniu – pomiń ten odczyt
+                } else if (prev == null || prev.equals(now)) {
+                    prevSig.put(key, now); prevT.put(key, nowT); prevCount.put(key, s.stats.size());
+                    pending.remove(key);
+                } else {
+                    Object[] pd = pending.get(key);
+                    if (pd != null && now.equals(pd[0])) {
+                        // ten sam nowy stan w dwóch odczytach z rzędu = prawdziwa zmiana
+                        confirmed = true;
+                        detectPos = (Long) pd[1];
+                        age = (Long) pd[2];
+                        pending.remove(key);
+                        prevSig.put(key, now); prevT.put(key, nowT); prevCount.put(key, s.stats.size());
+                    } else {
+                        pending.put(key, new Object[]{now, detectPos, age});
+                    }
+                }
+                if (confirmed) {
+                    changes++;
+                    int need = Prefs.ANCHOR_N[Prefs.anchorN(ctx)];
+                    if (changes < need) {
+                        // wcześniejsze zmiany mogą być korektą statystyk; punktem odniesienia jest N-ta
+                        status = (refining ? "synchronizacja: " : "po przerwie: ") + changes + ". akcja, czekam na " + need + ".";
+                        List<Pbp.TeamSnap> one = new ArrayList<>();
+                        one.add(s);
+                        int[] m1 = pbp.match(one, startIdx + 1, endOfRange(startIdx));
+                        if (m1 != null && m1[1] <= 2) breakIdx = m1[0]; // tylko do wyboru zakładki
+                    } else {
+                        final long posAtRead = detectPos;
+                        final long ageAtDetect = age;
+                        final List<Pbp.TeamSnap> snaps = new ArrayList<>();
+                        snaps.add(s);
+                        Done finish = ok -> {
+                            int[] m = pbp.match(snaps, startIdx + 1, endOfRange(startIdx));
+                            if (m != null && m[1] <= 3 * snaps.size() && pbp.ft[m[0]]) {
+                                // rzut wolny ma w ESPN niepewną godzinę – czekaj na następną akcję
+                                breakIdx = m[0];
+                                status = "rzut wolny – czekam na kolejną akcję";
+                                pollBreak();
+                                return;
+                            }
+                            closePanel();
+                            boolean wasRefining = refining;
+                            refining = false;
+                            if (m == null || m[1] > 3 * snaps.size()) {
+                                if (wasRefining) { mode = Mode.TRACK; status = "na żywo (synchronizacja zgrubna)"; return; }
+                                endBreakFail(); return;
+                            }
+                            // posAtRead = chwila wykrycia 2. zmiany; odczyt co 1 s → średnio ~0,5 s spóźnienia
+                            // zmiana zaszła między poprzednim a tym odczytem – bierzemy środek
+                            anchor(m[0], posAtRead - Math.max(500, ageAtDetect / 2));
+                            shownIdx = startIdx; // akcje, które właśnie się wydarzyły, trafią na pasek
+                            mode = Mode.TRACK;
+                            status = (wasRefining ? "zsynchronizowano: " : "po przerwie: ") + pbp.period[m[0]];
+                        };
+                        // jedna drużyna dopasowana bez żadnej różnicy wystarczy – panel zamyka się od razu;
+                        // druga zakładka tylko wtedy, gdy dopasowanie jest niepewne
+                        int[] m1 = pbp.match(snaps, startIdx + 1, endOfRange(startIdx));
+                        if (m1 != null && m1[1] == 0) finish.run(true);
+                        else readOther(s, finish, snaps);
+                        return;
+                    }
+                }
+                // zakładka:
+                //  • przed 1. akcją – szybko na zmianę (nie wiadomo, kto zagra),
+                //  • po 1. akcji – drużyna, która według ESPN zagra jako następna, trzymana do 10 s,
+                //  • potem znów szybko na zmianę.
+                long t = SystemClock.elapsedRealtime();
+                String want = null;
+                String target = pbp.nextChangeTeam(breakIdx);
+                if (changes >= 1 && target != null && predictedFor != breakIdx) {
+                    predictedFor = breakIdx;
+                    holdUntil = t + 10000;
+                    want = target;
+                } else if (t >= holdUntil && t - lastTabClick > 1500 && s.teamId != null) {
+                    want = otherTeam(s.teamId);
+                }
+                if (s.teamId != null && pending.containsKey(s.teamId)) want = null; // potwierdź zmianę na tej zakładce
+                if (want != null && !want.equals(s.teamId)) {
+                    for (String tab : a.tabs()) if (want.equals(teamIdForTab(tab))) {
+                        lastTabClick = t;
+                        polls++;
+                        switching = true;
+                        switchTab(tab, s.teamId, sw -> { switching = false; pollBreak(); });
+                        return;
+                    }
+                } else if (want != null) {
+                    lastTabClick = t;
+                }
+            }
+            polls++;
+            if (SystemClock.elapsedRealtime() - breakStartT > 20 * 60000) { endBreakFail(); return; }
+            pollBreak();
+        };
+        nextPollAt = SystemClock.elapsedRealtime() + 1000;
+        h.postDelayed(pollR, 1000);
+    }
+
+    /** Pierwsza akcja fragmentu meczu (po poprzedniej długiej przerwie), w którym leży akcja idx. */
+    static final long BOARD_MS = 20000;
+    private int boardShownFor = -9;
+    private boolean finalShown;
+    static final long FINAL_DELAY = 15000;
+    private long boardUntil;
+
+    private String breakTitle(int g) {
+        String p = pbp.period[g];             // np. „2Q 5:32”
+        String clock = p.substring(p.indexOf(' ') + 1);
+        String q = p.substring(0, p.indexOf(' '));
+        boolean end = clock.startsWith("0.0") || clock.equals("0:00");
+        return end ? "KONIEC " + q.replace("Q", ". KWARTY") : "PRZERWA  ·  " + q.replace("Q", ". kw.") + "  " + clock;
+    }
+
+    private int segmentStart(int idx) {
+        int st = 0;
+        for (int gp : pbp.gaps) if (gp < idx) st = gp + 1; else break;
+        return st;
+    }
+
+    private String otherTeam(String teamId) {
+        Espn.Lineup l = Belka.get(ctx).lineup();
+        if (l == null) return null;
+        return teamId.equals(l.game.away.id) ? l.game.home.id : l.game.away.id;
+    }
+
+    private int endOfRange(int from) {
+        int ng = pbp.nextGap(from + 1);
+        return ng >= 0 ? ng : pbp.nPlays - 1;
+    }
+
+    /** Dokładna synchronizacja nie złapała akcji w minutę – zostajemy przy zgrubnej. */
+    // ---------------- ręczne zgłoszenie wznowienia gry (przycisk Guide) ----------------
+
+    private int[] undoIdx;      // {anchorIdx, gap}
+    private long[] undoPos;     // {anchorWall, anchorPos, czas naciśnięcia}
+    private String guideMsg = "";
+
+    String guideStatus() { return guideMsg; }
+
+    /** Krótkie naciśnięcie Guide: gra właśnie ruszyła – zamknij panel i przestań czekać do końca tej przerwy. */
+    void guideShort() {
+        h.post(() -> {
+            if (pbp == null || anchorPos < 0 && mode != Mode.BREAK) { guideMsg = "Guide: brak przerwy do zakończenia"; return; }
+            long now = SystemClock.elapsedRealtime();
+            int g;
+            if (mode == Mode.BREAK && refining) { endRefine(); guideMsg = "Guide: zamknięto synchronizację na starcie"; return; }
+            if (mode == Mode.BREAK) g = startIdx;
+            else if (now < boardUntil) g = boardShownFor;        // jeszcze wisi tablica statystyk
+            else { guideMsg = "Guide: teraz nie ma przerwy"; return; }
+            long pos = BelkaService.positionMs();
+            if (pos < 0 || g < 0) return;
+            undoIdx = new int[]{anchorIdx, g};
+            undoPos = new long[]{anchorWall, anchorPos, now};
+            // pierwsza prawdziwa akcja po przerwie (bez zmian i czasów, które ESPN wpisuje jeszcze w przerwie)
+            int r = -1;
+            for (int i = g + 1; i < pbp.nPlays; i++) {
+                if (pbp.events[i] != null || pbp.ft[i]) { r = i; break; }
+                String per = pbp.period[i];
+                if (i > g + 1 && pbp.wall[i] - pbp.wall[g + 1] > 20000) { r = i; break; }
+            }
+            if (r < 0) r = Math.min(g + 1, pbp.nPlays - 1);
+            pending.clear();
+            refining = false;
+            boardUntil = 0;
+            Belka.get(ctx).hideBreakStats();
+            closePanel();
+            // gra ruszyła teraz = zegar meczu wystartował od stanu z chwili przerwania (albo 12:00 / 5:00 w nowej kwarcie);
+            // pierwsza akcja r pada po tylu sekundach, ile ubyło z zegara
+            double start = clockSec(pbp.period[g]);
+            int pg = periodNo(pbp.period[g]), pr = periodNo(pbp.period[r]);
+            if (pr != pg) start = pr > 4 ? 300 : 720;
+            double dt = start - clockSec(pbp.period[r]);
+            if (Double.isNaN(dt) || dt < 0) dt = 4;
+            if (dt > 90) dt = 90;
+            anchor(r, pos + Math.round(dt * 1000));
+            shownIdx = g;
+            mode = Mode.TRACK;
+            status = "wznowienie zgłoszone przyciskiem Guide";
+            guideMsg = "Guide: wznowienie zgłoszone (przytrzymaj Guide, by cofnąć)";
+        });
+    }
+
+    /** „2Q 5:32” → 332 s; „4Q 45.3” → 45.3 s. */
+    private static double clockSec(String per) {
+        try {
+            String c = per.substring(per.indexOf(' ') + 1).trim();
+            if (c.contains(":")) { String[] a = c.split(":"); return Integer.parseInt(a[0]) * 60 + Double.parseDouble(a[1]); }
+            return Double.parseDouble(c);
+        } catch (Exception e) { return Double.NaN; }
+    }
+
+    private static int periodNo(String per) {
+        try { return Integer.parseInt(per.substring(0, per.indexOf('Q'))); } catch (Exception e) { return -1; }
+    }
+
+    /** Przytrzymanie Guide: cofnij przypadkowe zgłoszenie – panel wraca i czeka na wznowienie. */
+    void guideLong() {
+        h.post(() -> {
+            if (undoIdx == null || pbp == null || SystemClock.elapsedRealtime() - undoPos[2] > 5 * 60000) {
+                guideMsg = "Guide: nie ma czego cofać"; return;
+            }
+            anchorIdx = undoIdx[0];
+            anchorWall = undoPos[0];
+            anchorPos = undoPos[1];
+            int g = undoIdx[1];
+            undoIdx = null;
+            shownIdx = -2;
+            show(g);
+            startBreak(g);
+            guideMsg = "Guide: cofnięto – panel znowu czeka na wznowienie";
+        });
+    }
+
+    private void endRefine() {
+        refining = false;
+        closePanel();
+        mode = Mode.TRACK;
+        status = "na żywo (synchronizacja zgrubna – dokładna przy najbliższej przerwie)";
+    }
+
+    /** Dołącza odczyt drugiej drużyny (pierwszy już jest). */
+    private void readOther(Pbp.TeamSnap first, Done done, List<Pbp.TeamSnap> out) {
+        PanelA11y a = PanelA11y.instance;
+        if (a == null) { done.run(true); return; }
+        String other = null;
+        for (String t : a.tabs()) {
+            String tid = teamIdForTab(t);
+            if (tid != null && !tid.equals(first.teamId)) other = t;
+        }
+        if (other == null) { done.run(true); return; }
+        switchTab(other, first.teamId, sw -> {
+            PanelA11y b = PanelA11y.instance;
+            Pbp.TeamSnap s2 = b == null ? null : b.read();
+            if (s2 != null) {
+                s2.teamId = pbp.resolveTeam(s2);
+                if (s2.teamId != null && !s2.teamId.equals(first.teamId)) out.add(s2);
+            }
+            done.run(true);
+        });
+    }
+
+    private void endBreakFail() {
+        status = "nie wykryto wznowienia";
+        failSync();
+    }
+}

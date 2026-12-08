@@ -1,0 +1,722 @@
+package pl.nbaclutch.belka;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.media.session.PlaybackState;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Logika belki: rozpoznanie meczu, pobranie składów, pokazywanie/ukrywanie nakładek. */
+final class Belka {
+    private static Belka inst;
+
+    static synchronized Belka get(Context c) {
+        if (inst == null) inst = new Belka(c.getApplicationContext());
+        return inst;
+    }
+
+    private final Context ctx;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final WindowManager wm;
+    private final Map<String, Espn.Lineup> cache = new HashMap<>();
+
+    // stan bieżącej sesji League Pass
+    private boolean sessionAlive;
+    private String curKey;          // tytuł|podtytuł
+    private String curTitle, curSubtitle;
+    private int curState = PlaybackState.STATE_NONE;
+    private boolean wasPlaying;
+    private Espn.Lineup lineup;
+    private String status = "Czekam na mecz w League Pass";
+    private int generation;
+
+    private View bar, picker;
+    private boolean previewMode;
+
+    private final Runnable autoHide = this::hideBar;
+    private final Runnable noMetadata = () -> {
+        if (sessionAlive && curTitle == null && lineup == null && picker == null) {
+            status = "League Pass nie podał tytułu – wybór meczu z listy";
+            openPicker(LocalDate.now(), false);
+        }
+    };
+
+    private Belka(Context c) {
+        ctx = c;
+        wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+    }
+
+    String status() { return status; }
+
+    // ================== tryb na żywo ==================
+
+    private Espn.Lineup liveLineup;
+    private android.widget.FrameLayout barWrap;
+
+    Espn.Lineup lineup() { return lineup; }
+    boolean sessionAlive() { return sessionAlive && !previewMode; }
+
+    /** Nowy stan z trybu na żywo (null = wróć do zwykłego składu). */
+    void setLive(Espn.Lineup l) {
+        main.post(() -> {
+            liveLineup = l;
+            if (lineup == null || !sessionAlive) return;
+            Espn.Lineup show = shown();
+            if (bar != null && barWrap != null && bar.getTag() instanceof Espn.Lineup
+                    && (((Espn.Lineup) bar.getTag()).live || show.live)) {
+                barWrap.removeAllViews();
+                barWrap.addView(buildContent(show));
+                bar.setTag(show);
+                bar.animate().setListener(null);
+                bar.animate().cancel();
+                bar.setAlpha(1f);
+                main.removeCallbacks(autoHide);
+            } else if (l != null) {
+                main.removeCallbacks(autoHide);
+                showBar(show);
+            }
+        });
+    }
+
+    // ---------- pasek zdarzeń (kto zdobył punkty, asysty, bloki, faule) ----------
+
+    private final java.util.ArrayDeque<Object[]> events = new java.util.ArrayDeque<>();
+    private View ticker;
+    private boolean tickerBusy;
+    private final Runnable nextEv = this::nextEvent;
+
+    void event(Espn.Team t, String text) {
+        main.post(() -> {
+            if (!sessionAlive || !canOverlay()) return;
+            while (events.size() > 4) events.poll(); // nie zalegaj – liczy się bieżąca akcja
+            events.add(new Object[]{t, text});
+            if (!tickerBusy) nextEvent();
+        });
+    }
+
+    private void nextEvent() {
+        Object[] e = events.poll();
+        if (e == null) {
+            tickerBusy = false;
+            final View v = ticker;
+            if (v != null) v.animate().alpha(0f).setDuration(300).withEndAction(() -> {
+                if (ticker == v && !tickerBusy) { try { wm.removeView(v); } catch (Exception ignored) { } ticker = null; }
+            }).start();
+            return;
+        }
+        tickerBusy = true;
+        Espn.Team t = (Espn.Team) e[0];
+        float s = Prefs.TSIZE_SCALE[Prefs.tSize(ctx)];
+        android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setBackgroundColor(0xE60B111E);
+        android.widget.TextView badge = new android.widget.TextView(ctx);
+        badge.setText(t.abbr);
+        badge.setTextColor(t.textColor);
+        badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
+        badge.setGravity(Gravity.CENTER);
+        badge.setBackground(Uniforms.badge(t, ctx.getResources().getDisplayMetrics().density));
+        badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
+        row.addView(badge, new android.widget.LinearLayout.LayoutParams(-2, dp(32 * s)));
+        android.widget.TextView tx = new android.widget.TextView(ctx);
+        tx.setText((String) e[1]);
+        tx.setTextColor(0xFFFFFFFF);
+        tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
+        tx.setGravity(Gravity.CENTER_VERTICAL);
+        int wgt = Prefs.tWeight(ctx);
+        tx.setTypeface(wgt == 0 ? android.graphics.Typeface.DEFAULT
+                : wgt == 1 ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                : android.graphics.Typeface.DEFAULT_BOLD);
+        tx.setMaxLines(1);
+        tx.setHorizontallyScrolling(false);
+        tx.setIncludeFontPadding(false);
+        tx.setPadding(dp(14 * s), 0, dp(16 * s), 0);
+        // szerokość wyliczona z tekstu (z zapasem), żeby nic nie było obcinane;
+        // gdy tekst nie mieści się na ekranie – mniejsza czcionka
+        int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+        float badgeW = badge.getPaint().measureText(t.abbr) + dp(24 * s);
+        int maxText = (int) (screenW * 0.96f - badgeW);
+        float tw = tx.getPaint().measureText((String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
+        if (tw > maxText) {
+            float k = maxText / tw;
+            tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * k);
+            tw = tx.getPaint().measureText((String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
+        }
+        row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), dp(32 * s)));
+
+        if (ticker != null) { try { wm.removeView(ticker); } catch (Exception ignored) { } ticker = null; }
+        int pos = Prefs.posFor(ctx, curFeed);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        // gdy składy są na dole, zdarzenia idą na górę – i odwrotnie
+        lp.gravity = (pos == 0 ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+        try {
+            row.setAlpha(0f);
+            wm.addView(row, lp);
+            ticker = row;
+            row.animate().alpha(1f).setDuration(250).start();
+        } catch (Exception ex) { tickerBusy = false; return; }
+        main.postDelayed(nextEv, events.isEmpty() ? 6000 : 3500);
+    }
+
+    // ---------- tablica statystyk zespołów na przerwie ----------
+
+    private View breakBoard;
+    private final Runnable hideBoard = this::hideBreakStats;
+
+    void showBreakStats(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows, long ms) {
+        showBoard(title, away, home, rows, null, null, ms, false);
+    }
+
+    /** Tablica statystyk; lineA/lineH = wynik kwartami (tylko na koniec meczu), compact = mniejsze wiersze. */
+    void showBoard(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows,
+                   java.util.List<String> lineA, java.util.List<String> lineH, long ms, boolean compact) {
+        main.post(() -> {
+            if (!sessionAlive || !canOverlay()) return;
+            hideBreakStats();
+            float sd = ctx.getResources().getDisplayMetrics().density;
+            android.widget.FrameLayout root = new android.widget.FrameLayout(ctx);
+            root.setBackgroundColor(0xB0070B14); // półprzezroczyste – mecz widać pod spodem
+            android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int colL = (int) (230 * sd), colV = (int) (120 * sd), rowH = (int) ((compact ? 20 : 25) * sd);
+            float fBig = compact ? 14 : 16, fSub = compact ? 12.5f : 14;
+            android.widget.TextView t = boardText(title, 15, 0xFFB8C4D6, false);
+            t.setPadding(0, 0, 0, (int) (6 * sd));
+            box.addView(t, new android.widget.LinearLayout.LayoutParams(colL + 2 * colV, -2));
+            android.widget.LinearLayout head = new android.widget.LinearLayout(ctx);
+            head.addView(new View(ctx), new android.widget.LinearLayout.LayoutParams(colL, 1));
+            head.addView(teamHead(away, sd), new android.widget.LinearLayout.LayoutParams(colV, (int) (38 * sd)));
+            head.addView(teamHead(home, sd), new android.widget.LinearLayout.LayoutParams(colV, (int) (38 * sd)));
+            if (lineA != null && lineH != null) {
+                // wynik kwartami: Q1 Q2 Q3 Q4 (OT) razem
+                for (int side = 0; side < 2; side++) {
+                    java.util.List<String> q = side == 0 ? lineA : lineH;
+                    Espn.Team tm = side == 0 ? away : home;
+                    android.widget.LinearLayout lr = new android.widget.LinearLayout(ctx);
+                    lr.setGravity(Gravity.CENTER_VERTICAL);
+                    android.widget.TextView nm = boardText(tm.abbr, fBig + 2, 0xFFFFFFFF, true);
+                    nm.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                    nm.setPadding((int) (12 * sd), 0, 0, 0);
+                    int qw = (colL + 2 * colV - (int) (90 * sd)) / Math.max(1, q.size());
+                    lr.addView(nm, new android.widget.LinearLayout.LayoutParams((int) (90 * sd), (int) (28 * sd)));
+                    for (int k = 0; k < q.size(); k++) {
+                        boolean tot = k == q.size() - 1;
+                        android.widget.TextView c = boardText(q.get(k), tot ? fBig + 4 : fBig + 1, tot ? 0xFFFFFFFF : 0xFFDDE3EC, tot);
+                        if (tot) c.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                        lr.addView(c, new android.widget.LinearLayout.LayoutParams(qw, (int) (28 * sd)));
+                    }
+                    box.addView(lr);
+                }
+                View sp = new View(ctx);
+                box.addView(sp, new android.widget.LinearLayout.LayoutParams(1, (int) (8 * sd)));
+            }
+            box.addView(head);
+            for (int k = 0; k < rows.size(); k++) {
+                Object[] r = rows.get(k);
+                boolean sub = (Boolean) r[4];
+                int better = (Integer) r[3];
+                android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                if (!sub) row.setBackgroundColor(0x1AFFFFFF);
+                android.widget.TextView l = boardText((String) r[0], sub ? fSub : fBig, sub ? 0xFFB8C4D6 : 0xFFFFFFFF, false);
+                l.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                l.setPadding((int) ((sub ? 26 : 12) * sd), 0, 0, 0);
+                row.addView(l, new android.widget.LinearLayout.LayoutParams(colL, rowH));
+                row.addView(val((String) r[1], better == -1, sub, sub ? fSub : fBig), new android.widget.LinearLayout.LayoutParams(colV, rowH));
+                row.addView(val((String) r[2], better == 1, sub, sub ? fSub : fBig), new android.widget.LinearLayout.LayoutParams(colV, rowH));
+                box.addView(row);
+            }
+            root.addView(box, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT);
+            try {
+                root.setAlpha(0f);
+                wm.addView(root, lp);
+                breakBoard = root;
+                root.animate().alpha(1f).setDuration(300).start();
+                if (ms > 0) main.postDelayed(hideBoard, ms); // ms ≤ 0: do końca transmisji
+            } catch (Exception ignored) { }
+        });
+    }
+
+    /** Wartość w tablicy; lepsza pogrubiona z pomarańczowym znacznikiem jak w statystykach meczu. */
+    private View val(String v, boolean best, boolean sub, float size) {
+        android.widget.TextView t = boardText(best ? v + " ◂" : v + "   ", size,
+                best ? 0xFFFFFFFF : (sub ? 0xFFB8C4D6 : 0xFFDDE3EC), best);
+        if (best) {
+            android.text.SpannableString sp = new android.text.SpannableString(v + " ◂");
+            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFF8A3D), v.length() + 1, v.length() + 2, 0);
+            t.setText(sp);
+            t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        }
+        t.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        t.setPadding(0, 0, (int) (10 * ctx.getResources().getDisplayMetrics().density), 0);
+        return t;
+    }
+
+    void hideBreakStats() {
+        main.removeCallbacks(hideBoard);
+        final View v = breakBoard;
+        breakBoard = null;
+        if (v != null) v.animate().alpha(0f).setDuration(300).withEndAction(() -> {
+            try { wm.removeView(v); } catch (Exception ignored) { }
+        }).start();
+    }
+
+    private android.widget.TextView boardText(String s, float sp, int color, boolean bold) {
+        android.widget.TextView t = new android.widget.TextView(ctx);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        if (bold) t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        return t;
+    }
+
+    private View teamHead(Espn.Team tm, float sd) {
+        android.widget.TextView t = boardText(tm.abbr, 20, tm.textColor, true);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setBackground(Uniforms.badge(tm, sd));
+        t.setPadding(0, 0, 0, 0);
+        t.setSingleLine(true);
+        t.setIncludeFontPadding(false);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private void clearTicker() {
+        events.clear();
+        main.removeCallbacks(nextEv);
+        tickerBusy = false;
+        if (ticker != null) { try { wm.removeView(ticker); } catch (Exception ignored) { } ticker = null; }
+    }
+
+    private Espn.Lineup shown() {
+        return liveLineup != null && lineup != null && liveLineup.game == lineup.game ? liveLineup : lineup;
+    }
+
+    // ================== zdarzenia z usługi ==================
+
+    private String curFeed;
+
+    String feed() { return curFeed != null ? curFeed : Prefs.lastFeed(ctx); }
+
+    void onSession(String title, String subtitle, String feed, int state) {
+        main.post(() -> {
+            if (feed != null && !feed.isEmpty() && !feed.equals(curFeed)) {
+                curFeed = feed;
+                Prefs.setLastFeed(ctx, feed);
+                if (bar != null && lineup != null) refreshStyle();
+            }
+            handleSession(title, subtitle, state);
+        });
+    }
+
+    void onSessionEnded() {
+        main.post(() -> {
+            sessionAlive = false;
+            curFeed = null;
+            curKey = curTitle = curSubtitle = null;
+            lineup = null;
+            liveLineup = null;
+            clearTicker();
+            hideBreakStats();
+            wasPlaying = false;
+            generation++;
+            main.removeCallbacks(noMetadata);
+            if (!previewMode) hideBar();
+            closePicker();
+            status = "Czekam na mecz w League Pass";
+        });
+    }
+
+    private void handleSession(String title, String subtitle, int state) {
+        if (!Prefs.enabled(ctx)) { hideBar(); return; }
+        sessionAlive = true;
+        previewMode = false;
+        curState = state;
+        if (title != null && !title.trim().isEmpty()) {
+            String key = title + "|" + subtitle;
+            if (!key.equals(curKey)) {
+                curKey = key;
+                curTitle = title;
+                curSubtitle = subtitle;
+                lineup = null;
+                wasPlaying = false;
+                hideBar();
+                main.removeCallbacks(noMetadata);
+                resolve(key, title, subtitle);
+            }
+        } else if (lineup == null) {
+            main.removeCallbacks(noMetadata);
+            if (isPlaying(state)) main.postDelayed(noMetadata, 8000);
+        }
+        updateVisibility();
+    }
+
+    private static boolean isPlaying(int s) {
+        return s == PlaybackState.STATE_PLAYING || s == PlaybackState.STATE_BUFFERING;
+    }
+
+    private void updateVisibility() {
+        if (lineup == null || !sessionAlive) return;
+        boolean playing = isPlaying(curState);
+        int secs = Prefs.MODE_SECONDS[Prefs.mode(ctx)];
+        if (liveLineup != null && shown() == liveLineup) {
+            main.removeCallbacks(autoHide);
+            showBar(liveLineup);
+            return;
+        }
+        if (curState == PlaybackState.STATE_PAUSED) {
+            main.removeCallbacks(autoHide);
+            showBar(lineup);
+            wasPlaying = false;
+        } else if (playing && !wasPlaying) {
+            wasPlaying = true;
+            showBar(lineup);
+            main.removeCallbacks(autoHide);
+            if (secs > 0) main.postDelayed(autoHide, secs * 1000L);
+        }
+    }
+
+    // ================== rozpoznanie meczu ==================
+
+    private void resolve(String key, String title, String subtitle) {
+        Espn.Lineup cached = cache.get(key);
+        if (cached != null) { setLineup(cached); return; }
+        final int gen = ++generation;
+        final LocalDate date = Espn.parseDate(subtitle) != null ? Espn.parseDate(subtitle) : LocalDate.now();
+        int at = title.indexOf(" @ ");
+        if (at < 0) at = title.indexOf(" at ");
+        if (at < 0) at = title.toLowerCase().indexOf(" vs");
+        if (at < 0) {
+            status = "Tytuł „" + title + "” bez drużyn – wybór z listy";
+            openPicker(date, false);
+            return;
+        }
+        final String away = title.substring(0, at).trim();
+        final String home = title.substring(title.indexOf(' ', at + 1) + 1).trim();
+        status = "Szukam meczu " + title + " w ESPN…";
+        io.execute(() -> {
+            try {
+                Espn.Game g = Espn.match(away, home, date);
+                if (g == null) {
+                    main.post(() -> {
+                        if (gen != generation) return;
+                        status = "Nie znalazłem „" + title + "” w ESPN – wybór z listy";
+                        openPicker(date, false);
+                    });
+                    return;
+                }
+                Espn.Lineup l = Espn.lineup(g);
+                main.post(() -> {
+                    if (gen != generation) return;
+                    cache.put(key, l);
+                    setLineup(l);
+                });
+            } catch (Exception e) {
+                main.post(() -> {
+                    if (gen != generation) return;
+                    status = "Błąd pobierania z ESPN (" + e.getClass().getSimpleName() + ") – ponowię za 20 s";
+                    main.postDelayed(() -> {
+                        if (gen == generation && lineup == null && key.equals(curKey)) {
+                            generation++;
+                            resolve(key, title, subtitle);
+                        }
+                    }, 20000);
+                });
+            }
+        });
+    }
+
+    /** Po zmianie jasności: ponownie nałóż kolory strojów i przerysuj belkę. */
+    void refreshUniforms() {
+        main.post(() -> {
+            if (lineup == null) return;
+            Uniforms.apply(ctx, lineup.game);
+            if (bar != null) { removeBarNow(); showBar(shown()); }
+        });
+    }
+
+    private void setLineup(Espn.Lineup l) {
+        lineup = l;
+        String uni = Uniforms.apply(ctx, l.game); // kolory strojów z LockerVision
+        status = "Mecz: " + l.game.label() + "  (ESPN " + l.game.id + ", " + l.away.size() + " + " + l.home.size()
+                + " zawodników" + (l.fromRoster ? ", z kadry drużyn" : "") + ")"
+                + (uni != null ? "\nStroje: " + uni : "\nStroje: brak w pliku – kolory klubów");
+        wasPlaying = false;
+        updateVisibility();
+    }
+
+    // ================== wybór meczu z listy ==================
+
+    /** fromApp = wywołane z ekranu aplikacji (podgląd), a nie przez brak dopasowania. */
+    void openPicker(LocalDate date, boolean fromApp) {
+        if (!canOverlay()) { status = "Brak zgody na nakładkę (SYSTEM_ALERT_WINDOW)"; return; }
+        closePicker();
+        final int gen = generation;
+        io.execute(() -> {
+            List<Espn.Game> games;
+            try {
+                games = Espn.gamesForLocalDate(date);
+                if (fromApp && games.isEmpty()) games = Espn.gamesForLocalDate(date.minusDays(1));
+            } catch (Exception e) {
+                games = new ArrayList<>();
+            }
+            final List<Espn.Game> list = games;
+            main.post(() -> {
+                if (!fromApp && gen != generation) return;
+                showPicker(date, list, fromApp);
+            });
+        });
+    }
+
+    private void showPicker(LocalDate date, List<Espn.Game> games, boolean fromApp) {
+        closePicker();
+        LinearLayout panel = new LinearLayout(ctx) {
+            @Override public boolean dispatchKeyEvent(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                    if (e.getAction() == KeyEvent.ACTION_UP) closePicker();
+                    return true;
+                }
+                return super.dispatchKeyEvent(e);
+            }
+        };
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(20), dp(14), dp(20), dp(14));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xF0101828);
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(dp(2), 0xFFC8102E);
+        panel.setBackground(bg);
+
+        TextView t = new TextView(ctx);
+        t.setText("NBA Belka – wybierz mecz (" + date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) + ")");
+        t.setTextColor(Color.WHITE);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        t.setPadding(0, 0, 0, dp(8));
+        panel.addView(t);
+
+        LinearLayout listBox = new LinearLayout(ctx);
+        listBox.setOrientation(LinearLayout.VERTICAL);
+        Button first = null;
+        if (games.isEmpty()) {
+            TextView none = new TextView(ctx);
+            none.setText("Brak meczów albo brak połączenia z ESPN.");
+            none.setTextColor(0xFFB0C4DE);
+            none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            listBox.addView(none);
+        }
+        for (Espn.Game g : games) {
+            Button b = pickerButton(g.label() + "      " + g.localTime());
+            b.setOnClickListener(v -> choose(g, fromApp));
+            listBox.addView(b);
+            if (first == null) first = b;
+        }
+        ScrollView sv = new ScrollView(ctx);
+        sv.addView(listBox);
+        panel.addView(sv, new LinearLayout.LayoutParams(dp(520), LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        Button cancel = pickerButton("Zamknij (bez belki)");
+        cancel.setOnClickListener(v -> closePicker());
+        panel.addView(cancel);
+        if (first == null) first = cancel;
+
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.CENTER;
+        lp.height = Math.min(dp(440), ctx.getResources().getDisplayMetrics().heightPixels - dp(60));
+        try {
+            wm.addView(panel, lp);
+            picker = panel;
+            first.requestFocus();
+            main.postDelayed(this::closePicker, 90_000);
+        } catch (Exception e) {
+            status = "Nie udało się pokazać listy: " + e.getMessage();
+        }
+    }
+
+    private void choose(Espn.Game g, boolean fromApp) {
+        closePicker();
+        final String key = curKey;
+        final boolean preview = fromApp && !sessionAlive;
+        final int gen = generation;
+        status = "Pobieram składy " + g.label() + "…";
+        io.execute(() -> {
+            try {
+                Espn.Lineup l = Espn.lineup(g);
+                main.post(() -> {
+                    if (preview) {
+                        previewMode = true;
+                        status = "Podgląd: " + g.label();
+                        showBar(l);
+                        main.removeCallbacks(autoHide);
+                        main.postDelayed(() -> { previewMode = false; hideBar(); }, 20000);
+                        return;
+                    }
+                    if (gen != generation) return;
+                    if (key != null) cache.put(key, l);
+                    setLineup(l);
+                });
+            } catch (Exception e) {
+                main.post(() -> status = "Błąd pobierania składów: " + e.getClass().getSimpleName());
+            }
+        });
+    }
+
+    private void closePicker() {
+        if (picker != null) {
+            try { wm.removeView(picker); } catch (Exception ignored) { }
+            picker = null;
+        }
+    }
+
+    private Button pickerButton(String text) {
+        Button b = new Button(ctx);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        b.setPadding(dp(14), dp(4), dp(14), dp(4));
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_focused}, round(0xFFC8102E));
+        s.addState(new int[]{}, round(0xFF22304E));
+        b.setBackground(s);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(40));
+        lp.topMargin = dp(5);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    // ================== belka ==================
+
+    void refreshStyle() {
+        if (bar != null && lineup != null) { removeBarNow(); showBar(shown()); }
+    }
+
+    private void showBar(Espn.Lineup l) {
+        if (!canOverlay()) { status = "Brak zgody na nakładkę (SYSTEM_ALERT_WINDOW)"; return; }
+        if (bar != null && bar.getTag() == l) {
+            bar.animate().setListener(null);
+            bar.animate().cancel();
+            bar.setAlpha(1f);
+            return;
+        }
+        removeBarNow();
+        int pos = previewMode ? Prefs.posFor(ctx, Prefs.lastFeed(ctx)) : Prefs.posFor(ctx, curFeed);
+        boolean top = pos == 1, vertical = pos == 2;
+        int align = vertical ? 0 : Prefs.align(ctx);
+        android.widget.FrameLayout v = new android.widget.FrameLayout(ctx);
+        v.addView(buildContent(l));
+        barWrap = v;
+        v.setTag(l);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                align == 0 ? WindowManager.LayoutParams.MATCH_PARENT : WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                        | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = (top || vertical ? Gravity.TOP : Gravity.BOTTOM) | (align == 1 ? Gravity.LEFT : align == 2 ? Gravity.RIGHT : 0);
+        lp.y = 0;
+        try {
+            v.setAlpha(0f);
+            wm.addView(v, lp);
+            bar = v;
+            v.animate().setListener(null).alpha(1f).setDuration(350).start();
+        } catch (Exception e) {
+            status = "Nie udało się pokazać belki: " + e.getMessage();
+        }
+    }
+
+    private View buildContent(Espn.Lineup l) {
+        int pos = previewMode ? Prefs.posFor(ctx, Prefs.lastFeed(ctx)) : Prefs.posFor(ctx, curFeed);
+        boolean top = pos == 1, vertical = pos == 2;
+        int align = vertical ? 0 : Prefs.align(ctx);
+        boolean split = !l.live && Prefs.split(ctx);
+        return vertical
+                ? BarView.buildVertical(ctx, l, Prefs.SIZE_SCALE_V[Prefs.size(ctx)], split)
+                : BarView.build(ctx, l, Prefs.SIZE_SCALE[Prefs.size(ctx)], Prefs.SPEED_MS[Prefs.speed(ctx)], top, split, align);
+    }
+
+    private void hideBar() {
+        main.removeCallbacks(autoHide);
+        final View v = bar;
+        if (v == null) return;
+        v.animate().alpha(0f).setDuration(350).setListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator a) {
+                if (bar == v) removeBarNow();
+            }
+        }).start();
+    }
+
+    private void removeBarNow() {
+        if (bar != null) {
+            try { wm.removeView(bar); } catch (Exception ignored) { }
+            bar = null;
+            barWrap = null;
+        }
+    }
+
+    void disable() {
+        main.post(() -> { hideBar(); closePicker(); });
+    }
+
+    boolean canOverlay() { return Settings.canDrawOverlays(ctx); }
+
+    private GradientDrawable round(int c) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(c);
+        g.setCornerRadius(dp(6));
+        return g;
+    }
+
+    private int dp(float v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.getResources().getDisplayMetrics());
+    }
+}

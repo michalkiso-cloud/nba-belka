@@ -1,0 +1,530 @@
+{
+"ATL_association-edition": {
+"bg": "f4f4f4",
+"fg": "ff6c56"
+},
+"ATL_city-edition": {
+"bg": "1d1a1b",
+"fg": "f4f4f4"
+},
+"ATL_icon-edition": {
+"bg": "c31027",
+"fg": "ffeabe"
+},
+"ATL_nba-specter-edition": {
+"bg": "13151a",
+"fg": "889bb7"
+},
+"ATL_statement-edition": {
+"bg": "1e1e1e",
+"fg": "ffb44f"
+},
+"BOS_association-edition": {
+"bg": "f4f4f4",
+"fg": "31a87f"
+},
+"BOS_city-edition": {
+"bg": "00913f",
+"fg": "ffd943"
+},
+"BOS_icon-edition": {
+"bg": "00754d",
+"fg": "f4f4f4"
+},
+"BOS_nba-specter-edition": {
+"bg": "19201d",
+"fg": "c9c9ca"
+},
+"BOS_statement-edition": {
+"bg": "1b191b",
+"fg": "8bc4a0"
+},
+"BKN_association-edition": {
+"bg": "f4f4f4",
+"fg": "706d6f"
+},
+"BKN_city-edition": {
+"bg": "1b1819",
+"fg": "f4f4f4"
+},
+"BKN_classic-edition": {
+"bg": "f4f4f4",
+"fg": "e62a5b"
+},
+"BKN_icon-edition": {
+"bg": "1c191a",
+"fg": "f4f4f4"
+},
+"BKN_statement-edition": {
+"bg": "1c191a",
+"fg": "f4f4f4"
+},
+"CHA_association-edition": {
+"bg": "f4f4f4",
+"fg": "2ac1e3"
+},
+"CHA_city-edition": {
+"bg": "1c191a",
+"fg": "878385"
+},
+"CHA_icon-edition": {
+"bg": "0097b3",
+"fg": "f4f4f4"
+},
+"CHA_statement-edition": {
+"bg": "1d1352",
+"fg": "f4f4f4"
+},
+"CHI_association-edition": {
+"bg": "f4f4f4",
+"fg": "df5164"
+},
+"CHI_city-edition": {
+"bg": "f4f4f4",
+"fg": "f04070"
+},
+"CHI_icon-edition": {
+"bg": "ac1c2f",
+"fg": "fdc0c7"
+},
+"CHI_statement-edition": {
+"bg": "1f181b",
+"fg": "c16c78"
+},
+"CLE_association-edition": {
+"bg": "f4f4f4",
+"fg": "ae5b63"
+},
+"CLE_city-edition": {
+"bg": "f4f4f4",
+"fg": "f4f4f4"
+},
+"CLE_icon-edition": {
+"bg": "82213e",
+"fg": "f3c177"
+},
+"CLE_statement-edition": {
+"bg": "1b1819",
+"fg": "dca96b"
+},
+"DAL_association-edition": {
+"bg": "f4f4f4",
+"fg": "767f9c"
+},
+"DAL_city-edition": {
+"bg": "f4f4f4",
+"fg": "dec696"
+},
+"DAL_icon-edition": {
+"bg": "415597",
+"fg": "ccd3f4"
+},
+"DAL_statement-edition": {
+"bg": "072349",
+"fg": "f4f4f4"
+},
+"DEN_association-edition": {
+"bg": "f4f4f4",
+"fg": "bd6161"
+},
+"DEN_city-edition": {
+"bg": "f4f4f4",
+"fg": "f4f4f4"
+},
+"DEN_classic-edition": {
+"bg": "fc5b27",
+"fg": "4a4c4f"
+},
+"DEN_icon-edition": {
+"bg": "33384c",
+"fg": "ffce37"
+},
+"DEN_statement-edition": {
+"bg": "1d4399",
+"fg": "ffb82c"
+},
+"DET_association-edition": {
+"bg": "f4f4f4",
+"fg": "fa1052"
+},
+"DET_city-edition": {
+"bg": "ed0423",
+"fg": "7d88be"
+},
+"DET_icon-edition": {
+"bg": "1a449f",
+"fg": "ff446c"
+},
+"DET_nba-specter-edition": {
+"bg": "8b3532",
+"fg": "19a2a0"
+},
+"DET_statement-edition": {
+"bg": "1c191a",
+"fg": "f356a9"
+},
+"GSW_association-edition": {
+"bg": "f4f4f4",
+"fg": "8f96a2"
+},
+"GSW_city-edition": {
+"bg": "1c1919",
+"fg": "ffc425"
+},
+"GSW_icon-edition": {
+"bg": "1c449f",
+"fg": "eeca58"
+},
+"GSW_nba-specter-edition": {
+"bg": "1c191c",
+"fg": "d3a630"
+},
+"GSW_statement-edition": {
+"bg": "1d1a1b",
+"fg": "ffc62b"
+},
+"HOU_association-edition": {
+"bg": "f4f4f4",
+"fg": "ff364c"
+},
+"HOU_city-edition": {
+"bg": "f4f4f4",
+"fg": "d94c5e"
+},
+"HOU_icon-edition": {
+"bg": "f00420",
+"fg": "f4f4f4"
+},
+"HOU_statement-edition": {
+"bg": "1c191a",
+"fg": "ff2640"
+},
+"IND_association-edition": {
+"bg": "f4f4f4",
+"fg": "9c937f"
+},
+"IND_city-edition": {
+"bg": "f4f4f4",
+"fg": "4680b7"
+},
+"IND_classic-edition": {
+"bg": "1c449f",
+"fg": "ffebd8"
+},
+"IND_icon-edition": {
+"bg": "313446",
+"fg": "ffe089"
+},
+"IND_statement-edition": {
+"bg": "ffd830",
+"fg": "6c909c"
+},
+"LAC_association-edition": {
+"bg": "f4f4f4",
+"fg": "c74969"
+},
+"LAC_city-edition": {
+"bg": "2499ff",
+"fg": "ffd8d0"
+},
+"LAC_icon-edition": {
+"bg": "072349",
+"fg": "ff3155"
+},
+"LAC_statement-edition": {
+"bg": "ed0423",
+"fg": "312c54"
+},
+"LAL_association-edition": {
+"bg": "f4f4f4",
+"fg": "9f6095"
+},
+"LAL_city-edition": {
+"bg": "1c171c",
+"fg": "eeac48"
+},
+"LAL_icon-edition": {
+"bg": "ffc013",
+"fg": "a376c1"
+},
+"LAL_nba-specter-edition": {
+"bg": "352358",
+"fg": "ffc42b"
+},
+"LAL_statement-edition": {
+"bg": "350082",
+"fg": "fff0cb"
+},
+"MEM_association-edition": {
+"bg": "f4f4f4",
+"fg": "5e6988"
+},
+"MEM_city-edition": {
+"bg": "07244c",
+"fg": "f4f4f4"
+},
+"MEM_icon-edition": {
+"bg": "313646",
+"fg": "9ab1d9"
+},
+"MEM_statement-edition": {
+"bg": "86afdc",
+"fg": "274060"
+},
+"MIA_association-edition": {
+"bg": "f4f4f4",
+"fg": "a25262"
+},
+"MIA_city-edition": {
+"bg": "2ac4ff",
+"fg": "ffb9f1"
+},
+"MIA_icon-edition": {
+"bg": "222222",
+"fg": "f4f4f4"
+},
+"MIA_statement-edition": {
+"bg": "792f3e",
+"fg": "f4f4f4"
+},
+"MIL_association-edition": {
+"bg": "f4f4f4",
+"fg": "6a7969"
+},
+"MIL_city-edition": {
+"bg": "f6ddaf",
+"fg": "346948"
+},
+"MIL_icon-edition": {
+"bg": "4a5d4c",
+"fg": "f4f4f4"
+},
+"MIL_statement-edition": {
+"bg": "1b1819",
+"fg": "fae8ba"
+},
+"MIN_association-edition": {
+"bg": "f4f4f4",
+"fg": "82bdcf"
+},
+"MIN_city-edition": {
+"bg": "f4f4f4",
+"fg": "d54fcd"
+},
+"MIN_icon-edition": {
+"bg": "1a479f",
+"fg": "7bd9b4"
+},
+"MIN_statement-edition": {
+"bg": "1c1a1c",
+"fg": "d7ffeb"
+},
+"NOP_association-edition": {
+"bg": "f4f4f4",
+"fg": "8a8788"
+},
+"NOP_city-edition": {
+"bg": "1c191a",
+"fg": "95f328"
+},
+"NOP_icon-edition": {
+"bg": "373c55",
+"fg": "f4f4f4"
+},
+"NOP_statement-edition": {
+"bg": "eb0220",
+"fg": "bb9abb"
+},
+"NYK_association-edition": {
+"bg": "f4f4f4",
+"fg": "ff9666"
+},
+"NYK_city-edition": {
+"bg": "1c1919",
+"fg": "ff9376"
+},
+"NYK_icon-edition": {
+"bg": "515ea2",
+"fg": "ff9a78"
+},
+"NYK_nba-specter-edition": {
+"bg": "2e2e3a",
+"fg": "e27b13"
+},
+"NYK_statement-edition": {
+"bg": "1c191a",
+"fg": "ff8712"
+},
+"OKC_association-edition": {
+"bg": "f4f4f4",
+"fg": "93bdff"
+},
+"OKC_city-edition": {
+"bg": "0d1e3d",
+"fg": "ff4634"
+},
+"OKC_icon-edition": {
+"bg": "4775d3",
+"fg": "f4f4f4"
+},
+"OKC_statement-edition": {
+"bg": "ea462d",
+"fg": "78b5fd"
+},
+"ORL_association-edition": {
+"bg": "f4f4f4",
+"fg": "2568c1"
+},
+"ORL_city-edition": {
+"bg": "f4f4f4",
+"fg": "6a9cea"
+},
+"ORL_icon-edition": {
+"bg": "0357d8",
+"fg": "f4f4f4"
+},
+"ORL_statement-edition": {
+"bg": "1d1a1b",
+"fg": "afc3eb"
+},
+"PHI_association-edition": {
+"bg": "f4f4f4",
+"fg": "6152a8"
+},
+"PHI_city-edition": {
+"bg": "f4f4f4",
+"fg": "375ab7"
+},
+"PHI_icon-edition": {
+"bg": "1c449f",
+"fg": "f4f4f4"
+},
+"PHI_nba-specter-edition": {
+"bg": "1c191a",
+"fg": "be9561"
+},
+"PHI_statement-edition": {
+"bg": "ff0036",
+"fg": "f7d0ff"
+},
+"PHX_association-edition": {
+"bg": "f4f4f4",
+"fg": "9f615d"
+},
+"PHX_city-edition": {
+"bg": "1b1819",
+"fg": "ffa062"
+},
+"PHX_icon-edition": {
+"bg": "1d1352",
+"fg": "f4f4f4"
+},
+"PHX_statement-edition": {
+"bg": "1c191a",
+"fg": "f4f4f4"
+},
+"POR_association-edition": {
+"bg": "f4f4f4",
+"fg": "d2454b"
+},
+"POR_city-edition": {
+"bg": "ffe5b7",
+"fg": "ff1a3a"
+},
+"POR_icon-edition": {
+"bg": "1d191b",
+"fg": "f4f4f4"
+},
+"POR_statement-edition": {
+"bg": "f00220",
+"fg": "4b3632"
+},
+"SAC_association-edition": {
+"bg": "f4f4f4",
+"fg": "3a2d3f"
+},
+"SAC_city-edition": {
+"bg": "1c191a",
+"fg": "3ca1ff"
+},
+"SAC_icon-edition": {
+"bg": "1a1718",
+"fg": "f4f4f4"
+},
+"SAC_nba-specter-edition": {
+"bg": "111217",
+"fg": "7563af"
+},
+"SAC_statement-edition": {
+"bg": "3a2e4e",
+"fg": "f4f4f4"
+},
+"SAS_association-edition": {
+"bg": "f4f4f4",
+"fg": "6c6a6c"
+},
+"SAS_city-edition": {
+"bg": "1c1718",
+"fg": "ffa99a"
+},
+"SAS_classic-edition": {
+"bg": "b7bec0",
+"fg": "252323"
+},
+"SAS_icon-edition": {
+"bg": "212121",
+"fg": "f4f4f4"
+},
+"SAS_statement-edition": {
+"bg": "b5b6ba",
+"fg": "1b191b"
+},
+"TOR_association-edition": {
+"bg": "f4f4f4",
+"fg": "d02e43"
+},
+"TOR_city-edition": {
+"bg": "1c191a",
+"fg": "ff7f85"
+},
+"TOR_icon-edition": {
+"bg": "c30b21",
+"fg": "232323"
+},
+"TOR_statement-edition": {
+"bg": "1d1d1d",
+"fg": "ff959d"
+},
+"UTA_association-edition": {
+"bg": "f4f4f4",
+"fg": "7c55ba"
+},
+"UTA_city-edition": {
+"bg": "a3a4a8",
+"fg": "f4f4f4"
+},
+"UTA_icon-edition": {
+"bg": "350081",
+"fg": "e2ccff"
+},
+"UTA_statement-edition": {
+"bg": "1c191a",
+"fg": "f4f4f4"
+},
+"WAS_association-edition": {
+"bg": "f4f4f4",
+"fg": "3a3a4e"
+},
+"WAS_city-edition": {
+"bg": "ff3d7a",
+"fg": "f4f4f4"
+},
+"WAS_icon-edition": {
+"bg": "f00031",
+"fg": "f4f4f4"
+},
+"WAS_statement-edition": {
+"bg": "002f6a",
+"fg": "ff2a4e"
+}
+}

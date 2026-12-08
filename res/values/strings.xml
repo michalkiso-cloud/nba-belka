@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">NBA Belka odczytuje panel statystyk League Pass, żeby zsynchronizować tryb na żywo.</string>
+    <string name="keys_desc">NBA Belka przejmuje przycisk Guide podczas meczu w League Pass: krótko = gra wznowiona, przytrzymanie = cofnij.</string>
+</resources>
