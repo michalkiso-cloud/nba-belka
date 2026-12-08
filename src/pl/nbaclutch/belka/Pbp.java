@@ -174,6 +174,7 @@ final class Pbp {
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
         int[] blkN = new int[b.nPlayers], stlN = new int[b.nPlayers];
+        Map<String, Integer> teamBlkN = new HashMap<>(), teamStlN = new HashMap<>(); // cały mecz
         b.teamIds[0] = teamOrder[0]; b.teamIds[1] = teamOrder[1];
         int[] ts = new int[2 * TS];
         java.util.Set<Integer> starterIdx = new java.util.HashSet<>();
@@ -289,12 +290,14 @@ final class Pbp {
             if (text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0) {
                 int bl = who.get(1);
                 blkN[bl]++;
-                ev.add(new String[]{b.pTeam[bl], b.pShort[bl] + "  BLOCK  |  " + blkN[bl] + " BLK"});
+                int tb = inc(teamBlkN, b.pTeam[bl]);
+                ev.add(new String[]{b.pTeam[bl], b.pShort[bl] + "  BLOCK  |  " + blkN[bl] + " BLK  |  TEAM: " + tb});
             }
             if ((type.contains("Turnover") || text.contains("turnover")) && text.contains("steals") && who.size() > 1 && who.get(1) >= 0) {
                 int st = who.get(1);
                 stlN[st]++;
-                ev.add(new String[]{b.pTeam[st], b.pShort[st] + "  STEAL  |  " + stlN[st] + " STL"});
+                int tsN = inc(teamStlN, b.pTeam[st]);
+                ev.add(new String[]{b.pTeam[st], b.pShort[st] + "  STEAL  |  " + stlN[st] + " STL  |  TEAM: " + tsN});
             }
             if (!ev.isEmpty()) b.events[i] = ev;
             if ("Substitution".equals(type) && who.size() > 1 && who.get(0) >= 0 && who.get(1) >= 0) {
