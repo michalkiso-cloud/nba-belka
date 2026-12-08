@@ -107,6 +107,9 @@ def main():
         else:
             head.append(ln.rstrip('\n'))
     changed = [k for k, v in new_lines.items() if rows.get(k) != v]
+    if not changed:
+        print(f'Mecze z LockerVision: {len(new_lines)} – bez zmian.')
+        return 0
     rows.update(new_lines)
     head = [re.sub(r'^Stan harmonogramu na .*', 'Stan harmonogramu na ' +
                    datetime.date.today().strftime('%Y-%m-%d') + ' (aktualizacja automatyczna)', h) for h in head]
