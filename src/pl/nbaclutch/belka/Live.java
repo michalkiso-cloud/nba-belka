@@ -191,6 +191,22 @@ final class Live {
 
         if (mode != Mode.TRACK) return; // trwa synchronizacja/przerwa (kroki w osobnych zadaniach)
 
+        // bezpiecznik: panel Stats otwarty ręcznie (nie przez NBA Belkę) = wymuszona synchronizacja.
+        // Dwa kolejne odczyty, żeby nie złapać panelu, który właśnie zamykamy.
+        // Jedna synchronizacja na jedno otwarcie – kolejna dopiero po zamknięciu panelu.
+        boolean open = a.isPanelOpen();
+        if (!open) manualLatched = false;
+        if (!openedByUs && !manualLatched && now - closedByUsT > 3000 && open) {
+            if (++manualSeen >= 2) {
+                manualSeen = 0;
+                manualLatched = true;
+                Recorder.log("manualSync");
+                fails = 0; nextSyncAt = 0;
+                startSync(-1);
+                return;
+            }
+        } else manualSeen = 0;
+
         if (anchorPos < 0) {
             if (now >= nextSyncAt && stable) startSync(-1);
             else if (!stable && now >= nextSyncAt) status = "czekam, aż nagranie poleci bez przewijania…";
@@ -308,8 +324,8 @@ final class Live {
     private void openPanel(int attempt, Done done) {
         PanelA11y a = PanelA11y.instance;
         if (a == null) { done.run(false); return; }
+        if (a.isPanelOpen()) { done.run(true); return; } // np. otwarty ręcznie – czytamy od razu
         if (userBusy()) { userAbort = true; done.run(false); return; }
-        if (a.isPanelOpen()) { done.run(true); return; }
         if (a.controlsVisible()) { tryVariants(0, attempt, done); return; }
         if (!Keys.press(ctx, 19)) { status = "Termux nie przyjął polecenia: " + Keys.lastError; done.run(false); return; }
         waitControls(0, attempt, done);
@@ -422,10 +438,14 @@ final class Live {
         }, 500);
     }
 
+    private long closedByUsT;
+    private int manualSeen;
+    private boolean manualLatched;
+
     private void closePanel() {
         if (openedByUs) Recorder.log("panelClose");
         PanelA11y a = PanelA11y.instance;
-        if (a != null && openedByUs && a.isPanelOpen()) a.click("CLOSE");
+        if (a != null && openedByUs && a.isPanelOpen()) { a.click("CLOSE"); closedByUsT = SystemClock.elapsedRealtime(); }
         openedByUs = false;
     }
 
