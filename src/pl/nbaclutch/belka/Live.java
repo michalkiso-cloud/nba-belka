@@ -87,7 +87,13 @@ final class Live {
         Belka b = Belka.get(ctx);
         if (!Prefs.live(ctx)) { if (!"wyłączony".equals(status)) { status = "wyłączony"; reset(); } return; }
         Espn.Lineup lineup = b.lineup();
-        if (lineup == null || !b.sessionAlive()) { if (Recorder.active()) { Recorder.log("sessionEnd"); Recorder.stop(); } status = "czekam na mecz"; if (anchorPos >= 0 || pbp != null) reset(); return; }
+        if (lineup == null || !b.sessionAlive()) {
+            if (Recorder.active()) { Recorder.log("sessionEnd"); Recorder.stop(); }
+            status = "czekam na mecz";
+            if (anchorPos >= 0 || pbp != null) reset();
+            if (liveSession) { liveSession = false; pbp = null; loadingFor = null; } // następnym razem sprawdź od nowa (może już „Full game”)
+            return;
+        }
         if (pbp == null || !pbp.gameId.equals(lineup.game.id)) {
             if (!lineup.game.id.equals(loadingFor)) {
                 loadingFor = lineup.game.id;
@@ -105,7 +111,9 @@ final class Live {
                         h.post(() -> {
                             if (!gid.equals(loadingFor)) return;
                             pbp = p;
-                            status = "przebieg meczu: " + p.nPlays + " akcji";
+                            liveSession = !p.completed;
+                            liveRefreshAt = SystemClock.elapsedRealtime() + LIVE_REFRESH_MS;
+                            status = (liveSession ? "mecz trwa – oglądanie z opóźnieniem, " : "przebieg meczu: ") + p.nPlays + " akcji";
                             startRecording();
                         });
                     } catch (Exception e) {
@@ -117,13 +125,10 @@ final class Live {
         }
         // nagrywanie wznawia się także po chwilowym końcu sesji (np. Wstecz i powrót do tego samego meczu)
         if (Prefs.record(ctx) && !Recorder.active()) startRecording();
-        if (!pbp.completed) {
-            // mecz trwa = oglądanie na żywo → zwykłe składy; sprawdzaj co 5 min, czy się skończył
-            status = "mecz trwa (na żywo) – zwykłe składy";
-            long t = SystemClock.elapsedRealtime();
-            if (liveCheckAt == 0) liveCheckAt = t + 5 * 60000;
-            else if (t >= liveCheckAt) { liveCheckAt = 0; loadingFor = null; pbp = null; }
-            return;
+        if (liveSession) {
+            // mecz w trakcie (transmisja z pełnymi przerwami): co kilkanaście sekund nowe akcje z ESPN
+            liveRefresh();
+            if (pbp.nPlays == 0) { status = "mecz trwa – czekam na pierwsze akcje w ESPN"; return; }
         }
         PanelA11y a = PanelA11y.instance;
         if (a == null) { A11yFix.ensure(ctx); status = "brak usługi ułatwień dostępu – " + A11yFix.last; return; }
@@ -160,7 +165,8 @@ final class Live {
                     long np = anchorWall + (pos - anchorPos);
                     int g0 = pbp.nextGap(anchorIdx);
                     int seg = segmentStart(anchorIdx);
-                    boolean inside = np >= pbp.wall[seg] - 3000 && (g0 < 0 || np < pbp.wall[g0] + 5000);
+                    boolean inside = liveSession // w transmisji na żywo nic nie jest wycięte
+                            || np >= pbp.wall[seg] - 3000 && (g0 < 0 || np < pbp.wall[g0] + 5000);
                     if (!inside) {
                         anchorPos = -1;
                         fails = 0;
@@ -217,7 +223,8 @@ final class Live {
         }
         // przesunięcie z ustawień nie dotyczy synchronizacji na rzucie sędziowskim (składy pojawiają się od razu)
         long pred = anchorWall + (pos - anchorPos) - (tipAnchor ? 0 : Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L);
-        int g = pbp.nextGap(anchorIdx);
+        // na żywo przerwy nie są wycięte: kolejna przerwa liczona od bieżącej akcji, bez panelu
+        int g = pbp.nextGap(liveSession ? Math.max(anchorIdx, shownIdx) : anchorIdx);
         if (g >= 0 && pred >= pbp.wall[g] + 3000 && boardShownFor != g && Prefs.breakStats(ctx)) {
             // początek przerwy: tablica statystyk zespołów na 20 s, potem panel
             boardShownFor = g;
@@ -230,7 +237,7 @@ final class Live {
             }
         }
         if (now < boardUntil) { status = "przerwa – statystyki zespołów"; return; }
-        if (g >= 0 && pred >= pbp.wall[g] + 15000) {
+        if (g >= 0 && pred >= pbp.wall[g] + 15000 && !liveSession) {
             show(g);
             if (stable) startBreak(g);
             else status = "przerwa – czekam, aż skończysz przewijać";
@@ -239,13 +246,13 @@ final class Live {
         // dolna granica: ostatnia akcja przed fragmentem (stan z chwili przerwy) – inaczej pierwsza akcja
         // po przerwie pokazywałaby się od razu po zaczepieniu (np. po naciśnięciu Guide)
         int idx = Math.max(segmentStart(anchorIdx) - 1, pbp.indexAt(pred)); // cofnięcie też działa
-        if (g >= 0) idx = Math.min(idx, g);
+        if (g >= 0 && !liveSession) idx = Math.min(idx, g);
         show(idx);
         // koniec meczu: pełne statystyki ESPN do końca transmisji
         int last = pbp.nPlays - 1;
         // zapas: ESPN potrafi wpisać koniec meczu zanim w nagraniu padnie syrena, a synchronizacja
         // w 4. kwarcie mogła się trochę rozjechać – tablica dopiero FINAL_DELAY po wpisie „End Game”
-        if (idx == last && pred >= pbp.wall[last] + FINAL_DELAY && !finalShown) {
+        if (idx == last && pred >= pbp.wall[last] + FINAL_DELAY && !finalShown && pbp.completed) {
             finalShown = true;
             Espn.Lineup fl = Belka.get(ctx).lineup();
             if (fl != null) Belka.get(ctx).showBoard("KONIEC MECZU", fl.game.away, fl.game.home,
@@ -256,6 +263,49 @@ final class Live {
             Belka.get(ctx).hideBreakStats();
         }
         status = "na żywo: " + pbp.period[Math.max(0, idx)];
+        if (liveSession && !pbp.completed && pred > pbp.wall[last] + 30000)
+            status = "na żywo: " + pbp.period[Math.max(0, idx)] + " – czekam na dane ESPN (blisko transmisji na żywo)";
+    }
+
+    // ---------------- mecz w trakcie (oglądanie z opóźnieniem) ----------------
+
+    static final long LIVE_REFRESH_MS = 15000;
+    private boolean liveSession, liveLoading;
+    private long liveRefreshAt;
+
+    /** Pobierz świeży przebieg meczu i podmień go, zachowując punkt odniesienia (po numerze akcji ESPN). */
+    private void liveRefresh() {
+        long t = SystemClock.elapsedRealtime();
+        if (liveLoading || t < liveRefreshAt || pbp == null) return;
+        liveLoading = true;
+        liveRefreshAt = t + LIVE_REFRESH_MS;
+        final String gid = pbp.gameId;
+        io.execute(() -> {
+            Pbp p = null;
+            try { p = Pbp.load(gid); } catch (Exception ignored) { }
+            final Pbp np = p;
+            h.post(() -> {
+                liveLoading = false;
+                if (np == null || pbp == null || !gid.equals(pbp.gameId) || !liveSession) return;
+                Pbp old = pbp;
+                if (np.nPlays < old.nPlays - 5) return; // podejrzanie krótszy – pomiń
+                int a2 = remap(old, np, anchorIdx), s2 = remap(old, np, shownIdx);
+                if (anchorPos >= 0 && anchorIdx >= 0 && a2 < 0) { anchorPos = -1; nextSyncAt = 0; } // akcja zniknęła – od nowa
+                anchorIdx = Math.max(0, a2);
+                if (shownIdx >= 0) shownIdx = s2 >= 0 ? s2 : Math.min(shownIdx, np.nPlays - 1);
+                if (boardShownFor >= 0) boardShownFor = remap(old, np, boardShownFor);
+                pbp = np;
+                Recorder.log("liveRefresh", "plays", np.nPlays, "completed", np.completed);
+            });
+        });
+    }
+
+    private static int remap(Pbp from, Pbp to, int idx) {
+        if (idx < 0 || idx >= from.nPlays) return idx;
+        String id = from.playId[idx];
+        for (int k = Math.min(idx + 5, to.nPlays - 1); k >= 0; k--) if (id.equals(to.playId[k])) return k;
+        for (int k = idx + 6; k < to.nPlays; k++) if (id.equals(to.playId[k])) return k;
+        return -1;
     }
 
     // ---------------- wyświetlanie ----------------

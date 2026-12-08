@@ -129,11 +129,7 @@ final class Pbp {
             done = j.getJSONObject("header").getJSONArray("competitions").getJSONObject(0)
                     .getJSONObject("status").getJSONObject("type").optBoolean("completed", true);
         } catch (Exception ignored) { }
-        if (!done) {
-            Pbp live = new Pbp(gameId, 0, 0);
-            live.completed = false;
-            return live;
-        }
+        // mecz w trakcie: przebieg do tej chwili (NBA Belka odświeża go co kilkanaście sekund)
         Map<String, Map<String, String>> ft0 = new HashMap<>();
         Map<String, List<String>> ls0 = new HashMap<>();
         try {
@@ -330,6 +326,7 @@ final class Pbp {
             boolean periodEnd = isEnd[i] || i > 0 && isEnd[i - 1] || i > 1 && isEnd[i - 2];
             if (d >= LONG_GAP_MS || periodEnd && d >= PERIOD_GAP_MS) b.gaps.add(i);
         }
+        b.completed = done;
         return b;
     }
 
