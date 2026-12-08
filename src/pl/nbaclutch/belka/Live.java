@@ -679,6 +679,30 @@ final class Live {
 
     private boolean tipAnchor;
 
+    /** Czy w nowym odczycie którakolwiek statystyka zawodnika spadła względem poprzedniego (sig z sig()). */
+    static boolean anyDecrease(String prev, String now) {
+        java.util.Map<String, int[]> a = parseSig(prev), b = parseSig(now);
+        for (java.util.Map.Entry<String, int[]> e : a.entrySet()) {
+            int[] x = e.getValue(), y = b.get(e.getKey());
+            if (y == null) continue;
+            for (int k = 0; k < Math.min(x.length, y.length); k++) if (y[k] < x[k]) return true;
+        }
+        return false;
+    }
+
+    private static java.util.Map<String, int[]> parseSig(String sig) {
+        java.util.Map<String, int[]> m = new java.util.HashMap<>();
+        if (sig == null) return m;
+        java.util.regex.Matcher mt = java.util.regex.Pattern.compile("([^{ ,=]+)=(\\[[^\\]]*\\]|-?\\d+)").matcher(sig);
+        while (mt.find()) {
+            String[] parts = mt.group(2).replace("[", "").replace("]", "").split(",\\s*");
+            int[] v = new int[parts.length];
+            try { for (int i = 0; i < parts.length; i++) v[i] = Integer.parseInt(parts[i].trim()); } catch (Exception ex) { continue; }
+            m.put(mt.group(1), v);
+        }
+        return m;
+    }
+
     private void anchor(int idx, long pos) {
         Recorder.log("anchor", "idx", idx, "playId", pbp.playId[idx], "wall", pbp.wall[idx], "atPos", pos, "mode", String.valueOf(mode),
                 "refining", refining, "status", status);
@@ -826,7 +850,10 @@ final class Live {
                     Object[] pd = pending.get(key);
                     if (pd != null && now.equals(pd[0])) {
                         // ten sam nowy stan w dwóch odczytach z rzędu = prawdziwa zmiana
-                        confirmed = true;
+                        // …chyba że coś spadło: w grze statystyki tylko rosną, więc spadek
+                        // (np. zbiórka przepisana z jednego zawodnika na drugiego) = korekta, nie akcja
+                        confirmed = !anyDecrease(prev, now);
+                        if (!confirmed) Recorder.log("correction", "team", key);
                         detectPos = (Long) pd[1];
                         age = (Long) pd[2];
                         pending.remove(key);
