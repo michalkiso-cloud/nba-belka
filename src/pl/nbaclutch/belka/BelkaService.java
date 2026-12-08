@@ -66,6 +66,7 @@ public class BelkaService extends NotificationListenerService
     private ComponentName me() { return new ComponentName(this, BelkaService.class); }
 
     @Override public void onListenerConnected() {
+        Uniforms.refresh(this);
         connected = true;
         inst = this;
         Live.get(this).start();

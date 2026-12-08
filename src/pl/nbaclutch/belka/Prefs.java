@@ -17,7 +17,7 @@ final class Prefs {
 
     private Prefs() {}
 
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences("belka", Context.MODE_PRIVATE); }
+    static SharedPreferences sp(Context c) { return c.getSharedPreferences("belka", Context.MODE_PRIVATE); }
 
     static boolean enabled(Context c) { return sp(c).getBoolean("enabled", true); }
     static void setEnabled(Context c, boolean v) { sp(c).edit().putBoolean("enabled", v).apply(); }

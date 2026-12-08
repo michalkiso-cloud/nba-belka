@@ -81,3 +81,11 @@ python3 tools/stroje/generuj_stroje.py "" nowa_rozpiska.txt
 ```
 
 Nowe stroje (spoza obecnych grafik): podać katalog z grafikami jako pierwszy argument.
+
+## Automatyczna aktualizacja strojów
+
+- `.github/workflows/stroje.yml` – co poniedziałek (6:17 UTC) GitHub Actions otwiera LockerVision w Chromium
+  (`tools/stroje/aktualizuj_lv.py`), uzupełnia rozpiskę, dla nowych strojów wylicza kolory z grafik
+  i tworzy `assets/uniforms.txt`. Można też uruchomić ręcznie (Actions → stroje-lockervision → Run workflow).
+- NBA Belka raz na dobę pobiera `assets/uniforms.txt` z GitHuba (wymaga publicznego repozytorium);
+  bez tego używa pliku wbudowanego w APK.
