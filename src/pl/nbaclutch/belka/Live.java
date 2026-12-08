@@ -115,6 +115,8 @@ final class Live {
             }
             return;
         }
+        // nagrywanie wznawia się także po chwilowym końcu sesji (np. Wstecz i powrót do tego samego meczu)
+        if (Prefs.record(ctx) && !Recorder.active()) startRecording();
         if (!pbp.completed) {
             // mecz trwa = oglądanie na żywo → zwykłe składy; sprawdzaj co 5 min, czy się skończył
             status = "mecz trwa (na żywo) – zwykłe składy";
