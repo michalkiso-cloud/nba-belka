@@ -939,7 +939,15 @@ final class Live {
 
     private int endOfRange(int from) {
         int ng = pbp.nextGap(from + 1);
-        return ng >= 0 ? ng : pbp.nPlays - 1;
+        int end = ng >= 0 ? ng : pbp.nPlays - 1;
+        // Pierwsza synchronizacja: stan z panelu bywa taki sam tuż przed przerwą i w jej trakcie
+        // (np. kosz → przerwa na żądanie → zmiany), więc nagranie mogło już być ZA przerwą.
+        // Dopuszczamy jeszcze jeden fragment – wygrywa dokładne dopasowanie (najmniejszy błąd).
+        if (refining && ng >= 0) {
+            int ng2 = pbp.nextGap(ng + 1);
+            end = ng2 >= 0 ? ng2 : pbp.nPlays - 1;
+        }
+        return end;
     }
 
     /** Dokładna synchronizacja nie złapała akcji w minutę – zostajemy przy zgrubnej. */
