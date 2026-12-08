@@ -23,6 +23,39 @@ final class Pbp {
     final int nPlayers, nPlays;
     final String[] pid, pTeam, pJersey, pShort, pLast, pFull;
     /** Zdarzenia do paska (po angielsku): dla akcji i lista {idDrużyny, tekst}. */
+    /**
+     * Analiza wideo (challenge albo sprawdzenie przez sędziów): ESPN wpisuje sprawdzaną sytuację (np. faul)
+     * z czasem gwizdka, a werdykt zapada 1–3 min później. Zdarzenia z tego samego momentu meczu nie mogą
+     * pojawić się na pasku przed werdyktem: faule i pudła znikają z paska, kosze z gry pokazują się dopiero przy
+     * wznowieniu gry (pierwszy wpis ≥ 20 s po werdykcie), rzuty wolne zostają (to już wznowienie).
+     * Statystyki i składy bez zmian.
+     */
+    private static void holdForReviews(Pbp b, boolean[] isReview) {
+        for (int r = 0; r < b.nPlays; r++) {
+            if (!isReview[r]) continue;
+            String moment = b.period[r];
+            int k = r + 1;
+            while (k < b.nPlays && b.wall[k] - b.wall[r] < 20000) k++;
+            if (k >= b.nPlays) k = b.nPlays - 1;
+            List<String[]> moved = new ArrayList<>();
+            for (int j = Math.max(0, r - 10); j < k; j++) {
+                if (b.events[j] == null || !moment.equals(b.period[j])) continue;
+                List<String[]> keep = new ArrayList<>();
+                for (String[] e : b.events[j]) {
+                    boolean miss = e.length == 3 && "M".equals(e[2]);
+                    boolean foulEv = e[1].contains("  FOUL  ");
+                    if (miss || foulEv) continue;          // faul / pudło – nie pokazujemy wcale
+                    if (b.ft[j]) keep.add(e);              // rzut wolny = gra już wznowiona po werdykcie
+                    else moved.add(e);                     // kosz z gry – dopiero przy wznowieniu
+                }
+                b.events[j] = keep.isEmpty() ? null : keep;
+            }
+            if (moved.isEmpty()) continue;
+            if (b.events[k] != null) moved.addAll(b.events[k]);
+            b.events[k] = moved;
+        }
+    }
+
     final List<String[]>[] events; // {drużyna, tekst[, idZawodnika, punkty]}
     int[] finalPts;
     /** Końcowe statystyki zespołów z ESPN: idDrużyny → (nazwa statystyki → wartość). */
@@ -131,7 +164,7 @@ final class Pbp {
         boolean[] curOn = new boolean[b.nPlayers];
         boolean[] curPlayed = new boolean[b.nPlayers];
         for (String s : starters) { Integer i = b.idx.get(s); if (i != null) { curOn[i] = true; curPlayed[i] = true; } }
-        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()];
+        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()];
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
@@ -256,6 +289,7 @@ final class Pbp {
             b.playId[i] = p.optString("id");
             isFt[i] = type.startsWith("Free Throw");
             isFoulPlay[i] = foul;
+            isReview[i] = type.contains("Challenge") || type.contains("Review");
             b.stats[i] = cur.clone();
             b.on[i] = curOn.clone();
             b.played[i] = curPlayed.clone();
@@ -269,6 +303,7 @@ final class Pbp {
         b.finalPts = new int[b.nPlayers];
         for (int q = 0; q < b.nPlayers; q++) b.finalPts[q] = cur[q * 4];
         for (int i = 1; i < b.nPlays; i++) if (b.wall[i] < b.wall[i - 1]) b.wall[i] = b.wall[i - 1]; // czas nie cofa się
+        holdForReviews(b, isReview);
         for (int i = 0; i + 1 < b.nPlays; i++) if (b.wall[i + 1] - b.wall[i] >= LONG_GAP_MS) b.gaps.add(i);
         return b;
     }
