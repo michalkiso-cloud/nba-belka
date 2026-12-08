@@ -299,7 +299,11 @@ final class Live {
         long t = SystemClock.elapsedRealtime();
         if (liveLoading || t < liveRefreshAt || pbp == null || pbp.completed) return;
         liveLoading = true;
-        liveRefreshAt = t + LIVE_REFRESH_MS;
+        // często tylko wtedy, gdy oglądanie zbliża się do ostatniej wpisanej akcji; z dużym zapasem – co minutę
+        long pos = BelkaService.positionMs();
+        boolean near = anchorPos < 0 || pbp.nPlays == 0 || pos < 0
+                || anchorWall + (pos - anchorPos) > pbp.wall[pbp.nPlays - 1] - 90_000;
+        liveRefreshAt = t + (near ? LIVE_REFRESH_MS : 60_000);
         final String gid = pbp.gameId;
         io.execute(() -> {
             Pbp p = null;
