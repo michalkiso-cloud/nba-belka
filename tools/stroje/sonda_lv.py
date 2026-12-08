@@ -16,8 +16,10 @@ async def main():
                     body = ''
                 seen.append((r.request.method, r.url.split('?')[0], r.status, body[:600]))
         pg.on('response', on_resp)
-        await pg.goto('https://lockervision.nba.com/schedule', wait_until='networkidle', timeout=90000)
-        await pg.wait_for_timeout(3000)
+        r = await pg.goto('https://lockervision.nba.com/schedule', wait_until='domcontentloaded', timeout=90000)
+        print('STATUS', r.status if r else None, await pg.title())
+        await pg.wait_for_timeout(20000)
+        print('TITLE2', await pg.title())
         for m, u, s, body in seen:
             print('JSON', m, s, u)
             print('   ', body.replace('\n', ' ')[:600])
