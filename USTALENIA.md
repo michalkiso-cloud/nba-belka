@@ -1,0 +1,33 @@
+# NBA Belka – co już sprawdzone (żeby nie wracać do ślepych uliczek)
+
+Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
+
+## Źródła czasu meczu – NIE działają
+- **Napisy (CC)** w League Pass – renderowane jako obrazki, nie tekst.
+- **Debugowanie WebView aplikacji NBA na TV** (narzędzia deweloperskie) – nic nie widać.
+- **Zrzut ekranu / odczyt obrazu** – wideo chronione DRM, zrzut czarny. Obchodzenia DRM nie robimy.
+- **Karta przechwytująca HDMI** – HDCP; zdejmowanie to obchodzenie zabezpieczeń.
+- **Kamera skierowana na TV** – legalne, ale odrzucone (uciążliwe).
+- **Pasek z czasem i wynikiem (EaseLive) z aplikacji na telefonie/tablecie** – na TV aplikacja nie łączy
+  się z tym elementem; aplikacja jest jedna, serwer sam decyduje, czy podać wersję TV czy telefonu.
+  Instalacja wersji z telefonu na TV niczego nie zmienia. Podszywania się pod telefon nie robimy.
+- **League Pass w przeglądarce (nba.com)** – brak panelu EaseLive; strumień z DRM i jednorazowymi tokenami.
+- **Oficjalne dane NBA (cdn.nba.com)** – działają w przeglądarce, ale `timeActual` to ten sam czas co ESPN
+  `wallclock` (ESPN = NBA ucięte do pełnych sekund). Nic nie zyskujemy. Z chmury i z TV: 403.
+- **Podsłuch ruchu aplikacji NBA na telefonie** – wymagałby łamania przypinania certyfikatów. Nie robimy.
+
+## Fakty, na których stoi belka
+- Panel Stats (EaseLive) na TV pokazuje statystyki z **oglądanego momentu**, także w transmisji na żywo.
+- W transmisji na żywo odtwarzacz NBA podaje pozycję 0 → własny zegar (od 3.74).
+- „Full game” z wyciętymi przerwami pojawia się ok. 30 min po meczu; wcześniej pełna transmisja.
+- ESPN zapisuje wpisy przerwy/challenge czasem z momentu werdyktu → korekta na moment gwizdka (3.75).
+- Stolik poprawia statystyki (np. zbiórka przepisana na innego zawodnika) → spadek wartości = korekta (3.66).
+- Panel i ESPN mogą się na stałe różnić zbiórkami/asystami → dopasowanie przede wszystkim po punktach (3.65).
+- Długość przerw (182 mecze, XI–XII 2026): bloki reklamowe (1. i 2. przerwa w kwarcie) prawie zawsze ≥ 2:55,
+  kolejne przerwy zwykle < 2:55 i nie są wycinane; końce kwart zawsze traktowane jako długie.
+
+## Pomysły odrzucone przez Michała
+- Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
+- Automatyczne aktualizacje APK przez GitHub – aktualizacje zostają ręcznie (Termux).
+- Codzienna kontrola danych ESPN w GitHub Actions – mała wartość, zostają nagrania.
+- Trivia/ciekawostki, statystyki przybliżone, rekordy wszech czasów, liczenie własnych statystyk.
