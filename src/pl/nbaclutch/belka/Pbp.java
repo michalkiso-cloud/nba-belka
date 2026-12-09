@@ -61,6 +61,30 @@ final class Pbp {
         }
     }
 
+    /**
+     * Wpisy przy zatrzymaniu gry (przerwa na żądanie, challenge, zmiany) ESPN potrafi zapisać dopiero
+     * przy werdykcie / wznowieniu, co dzieli przerwę na dwie krótsze. Ustaw ich czas na chwilę gwizdka:
+     * czas ostatniej akcji + upływ zegara meczowego do momentu zatrzymania (najwyżej 60 s).
+     */
+    private static void whistleTimes(Pbp b, boolean[] stop) {
+        for (int i = 0; i + 1 < b.nPlays; i++) {
+            if (stop[i] || !stop[i + 1]) continue;
+            String[] a = b.period[i].split(" "), c = b.period[i + 1].split(" ");
+            if (a.length < 2 || c.length < 2 || !a[0].equals(c[0])) continue;
+            double dc = clockSec(a[1]) - clockSec(c[1]);
+            if (Double.isNaN(dc)) continue;
+            long wh = b.wall[i] + (long) (Math.max(0, Math.min(60, dc)) * 1000);
+            for (int k = i + 1; k < b.nPlays && stop[k]; k++) b.wall[k] = Math.min(b.wall[k], wh);
+        }
+    }
+
+    private static double clockSec(String s) {
+        try {
+            int c = s.indexOf(':');
+            return c < 0 ? Double.parseDouble(s) : Integer.parseInt(s.substring(0, c)) * 60 + Double.parseDouble(s.substring(c + 1));
+        } catch (Exception e) { return Double.NaN; }
+    }
+
     final List<String[]>[] events; // {drużyna, tekst[, idZawodnika, punkty]}
     int[] finalPts;
     /** Końcowe statystyki zespołów z ESPN: idDrużyny → (nazwa statystyki → wartość). */
@@ -165,7 +189,7 @@ final class Pbp {
         boolean[] curOn = new boolean[b.nPlayers];
         boolean[] curPlayed = new boolean[b.nPlayers];
         for (String s : starters) { Integer i = b.idx.get(s); if (i != null) { curOn[i] = true; curPlayed[i] = true; } }
-        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()], isEnd = new boolean[plays.length()];
+        boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()], isEnd = new boolean[plays.length()], isStop = new boolean[plays.length()];
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
@@ -307,6 +331,7 @@ final class Pbp {
             isFoulPlay[i] = foul;
             isReview[i] = type.contains("Challenge") || type.contains("Review");
             isEnd[i] = type.startsWith("End Period") || type.startsWith("End of");
+            isStop[i] = type.contains("Timeout") || type.contains("Challenge") || type.contains("Review") || type.contains("Substitution");
             b.stats[i] = cur.clone();
             b.on[i] = curOn.clone();
             b.played[i] = curPlayed.clone();
@@ -320,6 +345,7 @@ final class Pbp {
         b.finalPts = new int[b.nPlayers];
         for (int q = 0; q < b.nPlayers; q++) b.finalPts[q] = cur[q * 4];
         for (int i = 1; i < b.nPlays; i++) if (b.wall[i] < b.wall[i - 1]) b.wall[i] = b.wall[i - 1]; // czas nie cofa się
+        whistleTimes(b, isStop);
         holdForReviews(b, isReview);
         for (int i = 0; i + 1 < b.nPlays; i++) {
             long d = b.wall[i + 1] - b.wall[i];
