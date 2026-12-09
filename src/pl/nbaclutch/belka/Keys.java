@@ -17,6 +17,8 @@ final class Keys {
     static volatile long lastPressT; // kiedy NBA Belka ostatnio „nacisnęła” klawisz
     /** Kiedy użytkownik ostatnio nacisnął klawisz pilota (zgłasza GuideKeys; naciśnięcia NBA Belki pomijane). */
     static volatile long lastUserKeyT;
+    /** Kiedy użytkownik ostatnio nacisnął klawisz, którym mógł przewinąć (strzałki ◀ ▶, przewijanie). */
+    static volatile long lastSeekKeyT;
 
     static boolean press(Context c, int keyCode) {
         Recorder.log("press", "code", keyCode);

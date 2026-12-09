@@ -92,6 +92,8 @@ final class Live {
             status = "czekam na mecz";
             if (anchorPos >= 0 || pbp != null) reset();
             if (liveSession) { liveSession = false; pbp = null; loadingFor = null; } // następnym razem sprawdź od nowa (może już „Full game”)
+            if (BelkaService.virtual) BelkaService.setVirtual(false);
+            rawZeroSince = 0;
             return;
         }
         if (pbp == null || !pbp.gameId.equals(lineup.game.id)) {
@@ -140,9 +142,32 @@ final class Live {
         if (a == null) { A11yFix.ensure(ctx); status = "brak usługi ułatwień dostępu – " + A11yFix.last; return; }
 
         long now = SystemClock.elapsedRealtime();
-        long pos = BelkaService.positionMs();
         boolean playing = BelkaService.isPlaying();
+        // transmisja na żywo: odtwarzacz stoi na pozycji 0 → własny zegar odtwarzania
+        if (liveSession && !BelkaService.virtual) {
+            long raw = BelkaService.rawPositionMs();
+            if (playing && raw >= 0 && raw <= 2000) {
+                if (rawZeroSince == 0) rawZeroSince = now;
+                else if (now - rawZeroSince > 6000) {
+                    BelkaService.setVirtual(true);
+                    Recorder.log("virtualClock");
+                    lastPos = -1; anchorPos = -1; nextSyncAt = 0;
+                    if (mode != Mode.TRACK) { closePanel(); pending.clear(); refining = false; mode = Mode.TRACK; }
+                    handledSeekKeyT = Keys.lastSeekKeyT;
+                }
+            } else rawZeroSince = 0;
+        }
+        long pos = BelkaService.positionMs();
         if (pos < 0) return;
+        // na własnym zegarze przewinięcia pilotem nie widać – po strzałkach / przewijaniu synchronizuj od nowa
+        if (BelkaService.virtual && Keys.lastSeekKeyT > handledSeekKeyT && mode == Mode.TRACK) {
+            handledSeekKeyT = Keys.lastSeekKeyT;
+            if (anchorPos >= 0) {
+                anchorPos = -1; fails = 0; nextSyncAt = now + 2500;
+                status = "przewinięto – ponowna synchronizacja";
+                Recorder.log("virtualSeek");
+            }
+        }
 
         // wykrycie przewinięcia
         if (lastPos >= 0) {
@@ -233,7 +258,9 @@ final class Live {
         // analizy wideo nawet 1–3 min) – za blisko → cofnij nagranie
         if (liveSession && !pbp.completed && stable && now - ownSeekT > 15000) {
             long lag = System.currentTimeMillis() - pred; // ile jesteś za rzeczywistym przebiegiem meczu
-            if (lag < LIVE_MIN_LAG_MS) {
+            if (lag < LIVE_MIN_LAG_MS && BelkaService.virtual) {
+                status = "za blisko transmisji na żywo – cofnij o 2–3 minuty";
+            } else if (lag < LIVE_MIN_LAG_MS) {
                 long back = LIVE_TARGET_LAG_MS - lag;
                 ownSeekT = now;
                 BelkaService.seekTo(pos - back);
@@ -292,6 +319,7 @@ final class Live {
     static final long LIVE_MIN_LAG_MS = 60_000;     // bliżej niż minuta za meczem → cofnięcie
     static final long LIVE_TARGET_LAG_MS = 180_000; // …do 3 minut za meczem
     private boolean liveSession, liveLoading;
+    private long rawZeroSince, handledSeekKeyT;
     private long liveRefreshAt;
 
     /** Pobierz świeży przebieg meczu i podmień go, zachowując punkt odniesienia (po numerze akcji ESPN). */
@@ -593,7 +621,7 @@ final class Live {
             PanelA11y pa = PanelA11y.instance;
             if (gap < 0 && pa != null && pa.read() == null) {
                 // pusty panel = przed meczem; skład pojawia się tuż po rzucie sędziowskim
-                if (Prefs.skipStudio(ctx) && !pbp.gameId.equals(searchedFor)) {
+                if (Prefs.skipStudio(ctx) && !BelkaService.virtual && !pbp.gameId.equals(searchedFor)) {
                     searchedFor = pbp.gameId;
                     searchStart = BelkaService.positionMs();
                     lastEmpty = searchStart;

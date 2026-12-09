@@ -26,6 +26,11 @@ public class GuideKeys extends AccessibilityService {
             long now = SystemClock.elapsedRealtime();
             if (e.getAction() == KeyEvent.ACTION_DOWN && now - Keys.lastPressT > 4000) {
                 Keys.lastUserKeyT = now;
+                int k = e.getKeyCode();
+                if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT
+                        || k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || k == KeyEvent.KEYCODE_MEDIA_REWIND
+                        || k == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || k == KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD)
+                    Keys.lastSeekKeyT = now;
                 Recorder.log("key", "code", e.getKeyCode());
             }
             return false; // klawisz działa normalnie

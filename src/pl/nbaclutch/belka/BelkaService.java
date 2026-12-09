@@ -21,8 +21,29 @@ public class BelkaService extends NotificationListenerService
     static volatile boolean connected;
     private static volatile MediaController live;
 
-    /** Pozycja w nagraniu (ms) wyliczona ze stanu odtwarzacza; −1 gdy brak. */
+    // Transmisja na żywo: odtwarzacz NBA podaje stałą pozycję (0), więc liczymy własny zegar:
+    // czas odtwarzania od chwili włączenia (pauza zatrzymuje). Przewinięć pilotem nie widać.
+    static volatile boolean virtual;
+    private static long vBase, vT;
+    private static boolean vPlaying;
+
+    static synchronized void setVirtual(boolean on) {
+        virtual = on;
+        vBase = 0; vT = android.os.SystemClock.elapsedRealtime(); vPlaying = isPlaying();
+    }
+
     static long positionMs() {
+        if (!virtual) return rawPositionMs();
+        synchronized (BelkaService.class) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            boolean p = isPlaying();
+            if (p != vPlaying) { vBase += vPlaying ? now - vT : 0; vT = now; vPlaying = p; }
+            return vBase + (vPlaying ? now - vT : 0);
+        }
+    }
+
+    /** Pozycja w nagraniu (ms) wyliczona ze stanu odtwarzacza; −1 gdy brak. */
+    static long rawPositionMs() {
         MediaController c = live;
         if (c == null) return -1;
         PlaybackState s = c.getPlaybackState();
