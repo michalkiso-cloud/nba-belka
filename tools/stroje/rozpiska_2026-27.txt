@@ -1,6 +1,6 @@
 NBA LockerVision — stroje meczowe w sezonie zasadniczym 2026/27
 Źródło https://lockervision.nba.com/schedule
-Stan harmonogramu na 2026-12-08 (aktualizacja automatyczna)
+Stan harmonogramu na 2026-12-10 (aktualizacja automatyczna)
 1230 meczów od 20 października 2026 r. do 11 kwietnia 2027 r.
 Daty i godziny podano według czasu wschodniego USA (ET).
 Przypisania strojów w przyszłych meczach mogą się zmienić.
@@ -362,6 +362,7 @@ Data (ET) | Godzina (ET) | ID meczu | Goście | Strój gości | Gospodarze | Str
 2026-12-10 | 22:00 | 0022601224 | Utah Jazz | Association Edition | Los Angeles Lakers | Statement Edition | utah-jazz/UTA_association-edition.jpg | los-angeles-lakers/LAL_statement-edition.jpg
 2026-12-10 | 22:00 | 0022601225 | Minnesota Timberwolves | Association Edition | Sacramento Kings | Icon Edition | minnesota-timberwolves/MIN_association-edition.jpg | sacramento-kings/SAC_icon-edition.jpg
 2026-12-10 | 22:30 | 0022601226 | Houston Rockets | Association Edition | Los Angeles Clippers | Icon Edition | houston-rockets/HOU_association-edition.jpg | los-angeles-clippers/LAC_icon-edition.jpg
+2026-12-11 | 20:00 | 0062600001 | San Antonio Spurs | Statement Edition | Boston Celtics | Statement Edition | san-antonio-spurs/SAS_statement-edition.jpg | boston-celtics/BOS_statement-edition.jpg
 2026-12-12 | 17:00 | 0022600341 | Milwaukee Bucks | Statement Edition | Memphis Grizzlies | Association Edition | milwaukee-bucks/MIL_statement-edition.jpg | memphis-grizzlies/MEM_association-edition.jpg
 2026-12-12 | 19:00 | 0022600342 | Charlotte Hornets | Association Edition | Washington Wizards | Icon Edition | charlotte-hornets/CHA_association-edition.jpg | washington-wizards/WAS_icon-edition.jpg
 2026-12-12 | 19:30 | 0022600343 | Orlando Magic | Association Edition | Philadelphia 76ers | NBA Specter Edition | orlando-magic/ORL_association-edition.jpg | philadelphia-76ers/PHI_nba-specter-edition.jpg
