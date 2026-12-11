@@ -23,6 +23,10 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - ESPN zapisuje wpisy przerwy/challenge czasem z momentu werdyktu → korekta na moment gwizdka (3.75).
 - Stolik poprawia statystyki (np. zbiórka przepisana na innego zawodnika) → spadek wartości = korekta (3.66).
 - Panel i ESPN mogą się na stałe różnić zbiórkami/asystami → dopasowanie przede wszystkim po punktach (3.65).
+- Godzina wpisu „Jump Ball” w ESPN nie wystarcza do dokładnej synchronizacji: w 3.63–3.75 (tylko rzut,
+  bez przesunięcia) pasek był spóźniony aż do 1. przerwy (Jazz @ Lakers, 11.12). Od 3.76 rzut = zgrubnie,
+  dokładnie na 1. akcji z panelu.
+- W chmurze Claude nie ma dostępu do ESPN ani dl.google.com (Android SDK) – APK budować `tools/build_apt.sh`.
 - Długość przerw (182 mecze, XI–XII 2026): bloki reklamowe (1. i 2. przerwa w kwarcie) prawie zawsze ≥ 2:55,
   kolejne przerwy zwykle < 2:55 i nie są wycinane; końce kwart zawsze traktowane jako długie.
 

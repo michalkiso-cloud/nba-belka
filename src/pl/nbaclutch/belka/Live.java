@@ -760,13 +760,24 @@ final class Live {
                 long pos = BelkaService.positionMs();
                 boolean zero = true;
                 for (int[] v : s.stats.values()) for (int x : v) if (x != 0) zero = false;
-                closePanel();
                 preGame = false;
-                mode = Mode.TRACK;
-                if (!zero) { anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
+                if (!zero) { closePanel(); mode = Mode.TRACK; anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
+                // rzut sędziowski = tylko zgrubny punkt odniesienia: godzina wpisu „Jump Ball” w ESPN nie zgadza się
+                // dokładnie z chwilą, w której panel pokazuje składy, a do pierwszej przerwy nie było żadnej
+                // poprawki (3.63–3.75: pasek spóźniony przez cały 1. fragment meczu). Panel zostaje otwarty
+                // i czeka na pierwszą akcję – jak przy zwykłej synchronizacji dokładnej.
                 anchor(0, pos - 350);
                 tipAnchor = true;
-                status = "zsynchronizowano na rzucie sędziowskim";
+                show(0);
+                Recorder.log("tipRefine");
+                status = "rzut sędziowski – czekam na pierwszą akcję (synchronizacja dokładna)";
+                mode = Mode.BREAK;
+                refining = true;
+                breakIdx = 0;
+                breakStartT = SystemClock.elapsedRealtime();
+                polls = 0;
+                beginWatch();
+                pollBreak();
             }
         };
         h.postDelayed(r, 700);

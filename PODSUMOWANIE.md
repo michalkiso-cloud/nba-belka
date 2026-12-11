@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 9.12.2026, wersja 3.75)
+# NBA Belka – podsumowanie projektu (stan: 11.12.2026, wersja 3.76)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -22,7 +22,8 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - Dopasowanie przede wszystkim **po punktach** (zbiórki/asysty bywają później poprawiane w ESPN).
 - **Spadek** dowolnej statystyki w odczycie = korekta stolika, nie akcja.
 - Start meczu: puste panel → szukanie rzutu sędziowskiego przeskokami 90 s (studio przed meczem);
-  przy synchronizacji na rzucie sędziowskim przesunięcie (offset) = 0.
+  rzut sędziowski to tylko punkt zgrubny (offset 0) – od 3.76 panel zostaje otwarty do pierwszej akcji
+  i dopiero na niej ustala dokładny czas (z przesunięciem z ustawień), jak przy zwykłej synchronizacji.
 - **Przerwy**: długa = ≥ 2:55 albo koniec kwarty → panel czeka na wznowienie (wycięte w nagraniu);
   krótsza → belka liczy dalej bez panelu. Wpisy przerwy/challenge/zmian ESPN przesuwane na moment gwizdka.
 - Challenge / analiza sędziów: faul i pudło z tego momentu nie pokazują się; kosz dopiero po wznowieniu.
@@ -45,8 +46,9 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
   `MainActivity.java`, `BootReceiver.java`.
 - `tools/stroje/` – generowanie `assets/uniforms.txt`; `aktualizuj_lv.py` + `.github/workflows/stroje.yml`
   – **codziennie** GitHub Actions czyta LockerVision w Chromium i aktualizuje stroje.
-- `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK (klucz `nbatv.keystore`
-  poza repozytorium; hasło „android”).
+- `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK z Android SDK (klucz
+  `nbatv.keystore` poza repozytorium; hasło „android”). `tools/build_apt.sh` – budowanie bez SDK
+  (pakiety Ubuntu + Maven Central; działa w chmurze Claude, gdzie dl.google.com jest zablokowane).
 
 ## Nagrania (do diagnozy)
 Opcja „Nagranie” w aplikacji → `/sdcard/Android/data/pl.nbaclutch.belka/files/nagrania/`
@@ -62,6 +64,7 @@ Pliki wysyłać bez otwierania (mogą zawierać wynik). Instalacja APK:
 - Aktualizacje APK ręcznie przez Termux (bez automatycznych).
 
 ## Do sprawdzenia / zrobienia
+- 3.76: czy pierwsza akcja po rzucie sędziowskim zaczepia belkę dokładnie (nagranie od początku meczu).
 - Wersje 3.74 (własny zegar na żywo) i 3.75 (czas gwizdka przy przerwach) – sprawdzić na nagraniach.
 - Czy przerwy < 2:55 bywają wycinane (wtedy Guide; ew. korekta progu).
 - Czy analizy wideo bywają wycinane w nagraniach.
