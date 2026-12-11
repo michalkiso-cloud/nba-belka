@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.77 – 11.12.2026
+- Michał: przed 3.63 (przesunięcie −2 s działało też przy rzucie sędziowskim) pasek był równo z akcjami.
+  Przywrócone: rzut sędziowski + przesunięcie z ustawień, panel zamyka się od razu. Wycofana dokładna
+  synchronizacja na 1. akcji z 3.76 (panel zasłaniał początek meczu).
+- Sprawdzić: nagranie od początku meczu – czy pasek trafia w czas w 1. fragmencie.
+
 ## 3.76 – 11.12.2026
 - Problem: po starcie meczu panel zamykał się we właściwym momencie, ale pasek i statystyki były wyraźnie spóźnione
   (nagrania Jazz @ Lakers, 3.75). Przyczyna: synchronizacja na rzucie sędziowskim była jedynym punktem odniesienia

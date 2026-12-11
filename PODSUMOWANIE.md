@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 11.12.2026, wersja 3.76)
+# NBA Belka – podsumowanie projektu (stan: 11.12.2026, wersja 3.77)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -22,8 +22,8 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - Dopasowanie przede wszystkim **po punktach** (zbiórki/asysty bywają później poprawiane w ESPN).
 - **Spadek** dowolnej statystyki w odczycie = korekta stolika, nie akcja.
 - Start meczu: puste panel → szukanie rzutu sędziowskiego przeskokami 90 s (studio przed meczem);
-  rzut sędziowski to tylko punkt zgrubny (offset 0) – od 3.76 panel zostaje otwarty do pierwszej akcji
-  i dopiero na niej ustala dokładny czas (z przesunięciem z ustawień), jak przy zwykłej synchronizacji.
+  synchronizacja na rzucie sędziowskim: wpis „Jump Ball” ESPN + przesunięcie z ustawień (od 3.77; w 3.63–3.75
+  bez przesunięcia → pasek spóźniony do 1. przerwy).
 - **Przerwy**: długa = ≥ 2:55 albo koniec kwarty → panel czeka na wznowienie (wycięte w nagraniu);
   krótsza → belka liczy dalej bez panelu. Wpisy przerwy/challenge/zmian ESPN przesuwane na moment gwizdka.
 - Challenge / analiza sędziów: faul i pudło z tego momentu nie pokazują się; kosz dopiero po wznowieniu.
@@ -64,7 +64,7 @@ Pliki wysyłać bez otwierania (mogą zawierać wynik). Instalacja APK:
 - Aktualizacje APK ręcznie przez Termux (bez automatycznych).
 
 ## Do sprawdzenia / zrobienia
-- 3.76: czy pierwsza akcja po rzucie sędziowskim zaczepia belkę dokładnie (nagranie od początku meczu).
+- 3.77: czy pasek po rzucie sędziowskim trafia w czas (nagranie od początku meczu).
 - Wersje 3.74 (własny zegar na żywo) i 3.75 (czas gwizdka przy przerwach) – sprawdzić na nagraniach.
 - Czy przerwy < 2:55 bywają wycinane (wtedy Guide; ew. korekta progu).
 - Czy analizy wideo bywają wycinane w nagraniach.
