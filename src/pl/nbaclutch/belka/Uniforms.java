@@ -118,4 +118,55 @@ final class Uniforms {
         if (t.borderColor != 0) d.setStroke(Math.max(1, Math.round(density)), t.borderColor);
         return d;
     }
+
+    // ---------- wygląd „fazowanej tabliczki” (od 3.78): jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź ----------
+
+    /** Plakietka drużyny w kolorze stroju na ten mecz, z fazowaniem. corners: {lewy-górny, prawy-górny, prawy-dolny, lewy-dolny} w px. */
+    static android.graphics.drawable.Drawable bevelBadge(Espn.Team t, float density, float[] corners) {
+        int c = t.color;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{mix(c, 0xFFFFFFFF, 0.38f), c, mix(c, 0xFF000000, 0.20f)});
+        if (corners != null) g.setCornerRadii(radii(corners));
+        if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(density)), t.borderColor);
+        return withEdges(g, 0xB3FFFFFF, 0x59000000, density, corners);
+    }
+
+    /** Ciemne tło tekstu z fazowaniem; alpha = krycie (np. 0xE6). */
+    static android.graphics.drawable.Drawable bevelDark(int alpha, float density, float[] corners) {
+        int a = alpha << 24;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{a | 0x2C3854, a | 0x141C2F, a | 0x070B14});
+        if (corners != null) g.setCornerRadii(radii(corners));
+        return withEdges(g, 0x4DFFFFFF, 0xB3000000, density, corners);
+    }
+
+    /** Linia światła na górnej krawędzi i cienia na dolnej (wcięte o promień zaokrąglenia). */
+    private static android.graphics.drawable.Drawable withEdges(android.graphics.drawable.Drawable base,
+                                                                int hi, int lo, float density, float[] corners) {
+        int px = Math.max(1, Math.round(density));
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                base, new android.graphics.drawable.ColorDrawable(hi), new android.graphics.drawable.ColorDrawable(lo)});
+        float[] r = corners == null ? new float[4] : corners;
+        ld.setLayerGravity(1, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL);
+        ld.setLayerHeight(1, px);
+        ld.setLayerInsetLeft(1, (int) r[0]); ld.setLayerInsetRight(1, (int) r[1]);
+        ld.setLayerGravity(2, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL);
+        ld.setLayerHeight(2, px);
+        ld.setLayerInsetLeft(2, (int) r[3]); ld.setLayerInsetRight(2, (int) r[2]);
+        return ld;
+    }
+
+    private static float[] radii(float[] c) {
+        return new float[]{c[0], c[0], c[1], c[1], c[2], c[2], c[3], c[3]};
+    }
+
+    /** Mieszanie dwóch kolorów (k = udział drugiego). */
+    static int mix(int a, int b, float k) {
+        int r = Math.round(((a >> 16) & 255) * (1 - k) + ((b >> 16) & 255) * k);
+        int g = Math.round(((a >> 8) & 255) * (1 - k) + ((b >> 8) & 255) * k);
+        int bl = Math.round((a & 255) * (1 - k) + (b & 255) * k);
+        return (a & 0xFF000000) | (r << 16) | (g << 8) | bl;
+    }
 }

@@ -1,5 +1,13 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.78 – 12.12.2026: wygląd „fazowanej tabliczki”
+- Michał wybrał z 4 wariantów 3D (podgląd: plik projektu `podglad-3d/pasek-3d.png`) wariant 3: jaśniejsza góra, ciemniejszy dół,
+  jasna linia na górnej krawędzi, ciemna na dolnej, cień pod napisami. Pasek wydarzeń zostaje w jednej linii, rogi 3 dp.
+- Ten sam styl na belce ze składami (poziomej: każdy wiersz osobną tabliczką, bez linii między wierszami; pionowej: kolumny i nagłówki).
+- Kolor plakietki nadal z koloru stroju na dany mecz (LockerVision) – fazowanie tylko go rozjaśnia u góry i przyciemnia u dołu.
+- Tablice statystyk w przerwie bez zmian. Kod: `Uniforms.bevelBadge/bevelDark`.
+- Sprawdzić: czytelność na TV (jasne stroje, np. białe/złote plakietki) i czy nic nie jest ucięte.
+
 ## (bez zmiany kodu) – 12.12.2026: wzory belek wyników 2026/27
 - Szukano zrzutów belek lokalnych i krajowych z sezonu 2026/27. Potwierdzone z tego sezonu tylko materiały
   prasowe (Prime Vision 23.10, ESPN 22.10); ESPN i NBC zostają przy pakietach z 2025/26, lokalne stacje

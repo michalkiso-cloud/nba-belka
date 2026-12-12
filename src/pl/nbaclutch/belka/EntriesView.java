@@ -58,6 +58,9 @@ class EntriesView extends View {
         pts.setTypeface(Typeface.DEFAULT_BOLD);
         pts.setColor(0xFF7FD3FF);
         pf.setTypeface(Typeface.DEFAULT_BOLD);
+        // cień pod napisami – pasuje do fazowanej tabliczki (od 3.78)
+        float sh = c.getResources().getDisplayMetrics().density;
+        for (Paint p : new Paint[]{num, name, pts, pf}) p.setShadowLayer(1, 0, sh, 0xFF000000);
         setSize(textPx);
     }
 

@@ -136,19 +136,23 @@ final class Belka {
         float s = Prefs.TSIZE_SCALE[Prefs.tSize(ctx)];
         android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        row.setBackgroundColor(0xE60B111E);
         android.widget.TextView badge = new android.widget.TextView(ctx);
         badge.setText(t.abbr);
         badge.setTextColor(t.textColor);
         badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Uniforms.badge(t, ctx.getResources().getDisplayMetrics().density));
+        float dens = ctx.getResources().getDisplayMetrics().density;
+        float rad = 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78)
+        badge.setBackground(Uniforms.bevelBadge(t, dens, new float[]{rad, 0, 0, rad}));
+        if (t.textColor == 0xFFFFFFFF) badge.setShadowLayer(2, 0, dens, 0x99000000);
         badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
         row.addView(badge, new android.widget.LinearLayout.LayoutParams(-2, dp(32 * s)));
         android.widget.TextView tx = new android.widget.TextView(ctx);
         tx.setText((String) e[1]);
         tx.setTextColor(0xFFFFFFFF);
+        tx.setBackground(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}));
+        tx.setShadowLayer(1, 0, dens, 0xFF000000);
         tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
         tx.setGravity(Gravity.CENTER_VERTICAL);
         int wgt = Prefs.tWeight(ctx);

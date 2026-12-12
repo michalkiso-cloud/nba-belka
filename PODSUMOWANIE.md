@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 11.12.2026, wersja 3.77)
+# NBA Belka – podsumowanie projektu (stan: 12.12.2026, wersja 3.78)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -8,7 +8,8 @@ Przed nowymi pomysłami zajrzeć do **USTALENIA.md** (co już sprawdzone i odrzu
 Nakładka na Sony BRAVIA XR-65X94K (Google TV, IP 192.168.1.46, ADB :5555, Termux na TV i telefonie)
 do oglądania meczów NBA w League Pass (nagrania „Full game” z wyciętymi przerwami albo transmisja
 z opóźnieniem). **Zero spoilerów.** Pokazuje:
-- belkę ze składami (piątka na boisku, bez statystyk), kolory strojów z LockerVision;
+- belkę ze składami (piątka na boisku, bez statystyk), kolory strojów z LockerVision; wygląd „fazowanej tabliczki”
+  (od 3.78: jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź) na belce i pasku wydarzeń;
 - pasek wydarzeń po angielsku w chwili akcji: punkty (PTS, AST/REB od 5, FG/3P/FT trafione-oddane (%),
   rekord sezonu/kariery), faule („FOUL | n PF | TEAM: x”), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),
   opcjonalnie pudła;

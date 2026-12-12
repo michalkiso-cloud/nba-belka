@@ -57,19 +57,14 @@ final class BarView {
 
         LinearLayout outer = new LinearLayout(c);
         outer.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xEB182238, 0xEB0B1220});
-        outer.setBackground(bg);
 
         View accent = new View(c);
         accent.setBackgroundColor(0xFFC8102E);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) density));
         if (!top) outer.addView(accent, alp);
 
+        // każdy wiersz to osobna fazowana tabliczka (od 3.78) – jej krawędzie zastępują linię między wierszami
         outer.addView(row(c, l.game.away, l.away, sd, rowH, textPx, intervalMs, split, badgeW, divW, w), rowLp(w));
-        View line = new View(c);
-        line.setBackgroundColor(0x30FFFFFF);
-        outer.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
         outer.addView(row(c, l.game.home, l.home, sd, rowH, textPx, intervalMs, split, badgeW, divW, w), rowLp(w));
         if (top) outer.addView(accent, alp);
         return outer;
@@ -113,6 +108,8 @@ final class BarView {
                             int badgeW, int divW, int[] w) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
+        float dens = c.getResources().getDisplayMetrics().density;
+        r.setBackground(Uniforms.bevelDark(0xEB, dens, null));
 
         TextView badge = new TextView(c);
         badge.setText(team.abbr);
@@ -122,8 +119,8 @@ final class BarView {
         badge.setGravity(Gravity.CENTER);
         badge.setSingleLine(true);
         badge.setIncludeFontPadding(false);
-        badge.setBackground(Uniforms.badge(team, c.getResources().getDisplayMetrics().density));
-        if (team.textColor == 0xFFFFFFFF) badge.setShadowLayer(2, 0, 0, 0xAA000000);
+        badge.setBackground(Uniforms.bevelBadge(team, dens, null));
+        if (team.textColor == 0xFFFFFFFF) badge.setShadowLayer(2, 0, dens, 0x99000000);
         r.addView(badge, new LinearLayout.LayoutParams(badgeW, rowH));
 
         List<Espn.Player>[] sb = splitLists(players);
@@ -168,7 +165,7 @@ final class BarView {
                                float sd, int rowH, float textPx, float density) {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setBackgroundColor(0xE60E1626);
+        col.setBackground(Uniforms.bevelDark(0xE6, density, null));
 
         TextView head = new TextView(c);
         head.setText(team.abbr);
@@ -177,8 +174,8 @@ final class BarView {
         head.setTypeface(Typeface.DEFAULT_BOLD);
         head.setGravity(Gravity.CENTER);
         head.setIncludeFontPadding(false);
-        head.setBackground(Uniforms.badge(team, c.getResources().getDisplayMetrics().density));
-        if (team.textColor == 0xFFFFFFFF) head.setShadowLayer(2, 0, 0, 0xAA000000);
+        head.setBackground(Uniforms.bevelBadge(team, density, null));
+        if (team.textColor == 0xFFFFFFFF) head.setShadowLayer(2, 0, density, 0x99000000);
         col.addView(head, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (rowH * 1.15f)));
 
         View accent = new View(c);
@@ -238,6 +235,7 @@ final class BarView {
         name.setText(p.name);
         name.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
         name.setTextColor(Color.WHITE);
+        name.setShadowLayer(1, 0, c.getResources().getDisplayMetrics().density, 0xFF000000);
         name.setIncludeFontPadding(false);
         name.setSingleLine(true);
         name.setGravity(Gravity.CENTER_VERTICAL);
