@@ -296,7 +296,7 @@ final class BarView {
         int txt = team.textColor | 0xFF000000;
         if (age < 350) Tv.slideIn(r, side, 0, 0, null);
         android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(Math.max(1, 5000 - age));
+        a.setDuration(Math.max(1, EntriesView.SUB_MS - age));
         a.addUpdateListener(an -> {
             float g = EntriesView.subGlow(p);
             bg.setAlpha(Math.round(255 * g));

@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 12.12.2026, wersja 3.83)
+# NBA Belka – podsumowanie projektu (stan: 12.12.2026, wersja 3.84)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -10,7 +10,7 @@ do oglądania meczów NBA w League Pass (nagrania „Full game” z wyciętymi p
 z opóźnieniem). **Zero spoilerów.** Pokazuje:
 - belkę ze składami (piątka na boisku, bez statystyk), kolory strojów z LockerVision; wygląd „fazowanej tabliczki”
   (od 3.78: jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź) na belce i pasku wydarzeń;
-  od 3.79 ustawienie „Animacja”: bez / A (wsuwanie, Roboto Condensed, 5 s podświetlenia zawodnika wchodzącego na boisko) /
+  od 3.79 ustawienie „Animacja”: bez / A (wsuwanie, Roboto Condensed, 10 s podświetlenia zawodnika wchodzącego na boisko) /
   B (A + linia w kolorze stroju, cień, rogi 3 dp) – szczegóły w DZIENNIK.md i `Tv.java`;
 - pasek wydarzeń po angielsku w chwili akcji: punkty (PTS, AST/REB od 5, FG/3P/FT trafione-oddane (%),
   rekord sezonu/kariery), faule („FOUL | n PF | TEAM: x”), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),

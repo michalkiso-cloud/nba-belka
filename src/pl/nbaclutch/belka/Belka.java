@@ -123,7 +123,7 @@ final class Belka {
         for (Espn.Player p : now) {
             Espn.Player o = old.get(p.jersey + "|" + p.name);
             if (!p.starter) continue;
-            if (o != null && o.starter) { if (t - o.subAt < 5000) p.subAt = o.subAt; }
+            if (o != null && o.starter) { if (t - o.subAt < EntriesView.SUB_MS) p.subAt = o.subAt; }
             // w trybie na żywo lista to sama piątka na boisku – wchodzący zwykle nie był w niej wcale (poprawka 3.83)
             else if (prev != null && !prev.isEmpty()) in.add(p);
         }

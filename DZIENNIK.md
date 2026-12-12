@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.84 – 12.12.2026: podświetlenie zmiany zawodnika 10 s
+- Podświetlenie wchodzącego zawodnika (A/B) wydłużone z 5 do 10 s (`EntriesView.SUB_MS`), ostatnia sekunda gaśnie.
+
 ## 3.83 – 12.12.2026: naprawione podświetlenie zmian, większy cień
 - Błąd 3.79–3.82: podświetlenie zmiany zawodnika nie działało – w trybie na żywo lista składu to sama piątka na boisku, więc
   wchodzący nie był wcale w poprzedniej liście, a kod szukał go jako „poprzednio poza boiskiem”. Teraz: każdy nowy w piątce = zmiana.

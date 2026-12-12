@@ -84,13 +84,16 @@ class EntriesView extends View {
 
     private String label(Espn.Player p) { return p.name; } // bez wersalików (Michał, 12.12)
 
-    /** Siła podświetlenia zmiany (0..1): narasta 0,3 s, trzyma, gaśnie w ostatniej sekundzie z 5 s. */
+    /** Czas podświetlenia zmiany zawodnika (od 3.84: 10 s, wcześniej 5 s). */
+    static final long SUB_MS = 10000;
+
+    /** Siła podświetlenia zmiany (0..1): narasta 0,3 s, trzyma, gaśnie w ostatniej sekundzie. */
     static float subGlow(Espn.Player p) {
         if (p.subAt <= 0) return 0f;
         long age = android.os.SystemClock.uptimeMillis() - p.subAt;
-        if (age < 0 || age >= 5000) return 0f;
+        if (age < 0 || age >= SUB_MS) return 0f;
         if (age < 300) return age / 300f;
-        if (age > 4000) return (5000 - age) / 1000f;
+        if (age > SUB_MS - 1000) return (SUB_MS - age) / 1000f;
         return 1f;
     }
 
