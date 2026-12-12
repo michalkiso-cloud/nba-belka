@@ -5,7 +5,7 @@
   wchodzący nie był wcale w poprzedniej liście, a kod szukał go jako „poprzednio poza boiskiem”. Teraz: każdy nowy w piątce = zmiana.
 - Uwaga: podświetlenie tylko przy zwykłym biegu meczu; po synchronizacji (anchor → shownIdx = -2) nie ma podświetlenia.
 - Cień tekstu paska w A/B: 3,5 dp / 2 dp (było 2,5 / 1,5).
-- Sprawdzić: czy zmiany się podświetlają (szczególnie po przerwach na żądanie), cień.
+- Potwierdzone przez Michała na TV (12.12, 22:48): podświetlenie zmian działa.
 
 ## 3.82 – 12.12.2026: wyraźniejszy cień tekstu paska w A/B
 - Cień tekstu paska wydarzeń w A/B: rozmycie 2,5 dp, przesunięcie 1,5 dp (było 1 px / 1 dp – na ciemnym tle niewidoczny). Tryb bez animacji bez zmian.
