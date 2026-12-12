@@ -179,6 +179,14 @@ final class Belka {
         showEvent(e);
     }
 
+    /** Szerokość tekstu paska (z pogrubionym nazwiskiem, gdy tekst ma spany). */
+    private static float barWidth(android.widget.TextView tx, String text) {
+        CharSequence cs = tx.getText();
+        if (cs instanceof android.text.Spanned)
+            return android.text.Layout.getDesiredWidth(cs, tx.getPaint());
+        return tx.getPaint().measureText(text);
+    }
+
     private void tvHideEvent(View v, Runnable end) {
         Object[] tag = (Object[]) v.getTag();
         View badge = (View) tag[0], tx = (View) tag[1];
@@ -195,7 +203,7 @@ final class Belka {
         android.widget.TextView badge = new android.widget.TextView(ctx);
         badge.setText(t.abbr);
         badge.setTextColor(t.textColor);
-        badge.setTypeface(tv ? Tv.cond(2) : android.graphics.Typeface.DEFAULT_BOLD);
+        badge.setTypeface(tv ? Tv.barFont(ctx, 800) : android.graphics.Typeface.DEFAULT_BOLD);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
@@ -217,7 +225,11 @@ final class Belka {
         tx.setTypeface(wgt == 0 ? android.graphics.Typeface.DEFAULT
                 : wgt == 1 ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                 : android.graphics.Typeface.DEFAULT_BOLD);
-        if (tv) { tx.setTypeface(Tv.cond(wgt)); tx.setFontFeatureSettings("tnum"); }
+        if (tv) {
+            tx.setTypeface(Tv.barFont(ctx, wgt == 0 ? 400 : wgt == 1 ? 500 : 700));
+            tx.setFontFeatureSettings("tnum");
+            tx.setText(Tv.barText(ctx, (String) e[1]));
+        }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);
         tx.setIncludeFontPadding(false);
@@ -227,11 +239,11 @@ final class Belka {
         int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
         float badgeW = badge.getPaint().measureText(t.abbr) + dp(24 * s);
         int maxText = (int) (screenW * 0.96f - badgeW);
-        float tw = tx.getPaint().measureText((String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
+        float tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
         if (tw > maxText) {
             float k = maxText / tw;
             tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * k);
-            tw = tx.getPaint().measureText((String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
+            tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
         }
         row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), dp(32 * s)));
 

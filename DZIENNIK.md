@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.81 – 12.12.2026: grubsza czcionka paska w A/B (jak na podglądzie)
+- Na TV tekst paska był cieńszy niż na podglądzie (system nie ma Roboto Condensed w grubości 500). Teraz Roboto Condensed
+  dołączona do aplikacji (`assets/fonts/RobotoCondensed.ttf`, czcionka zmienna, licencja OFL obok): tekst 500 (ustawienie
+  „półgruba”; zwykła 400, gruba 700), nazwisko 700, skrót drużyny 800 – jak na podglądzie. APK ok. 330 KB.
+- Belka składów bez zmian (Michał: tam jest ok). `Tv.barFont/barText`.
+- Sprawdzić: grubość tekstu paska na TV, czy nic nie jest ucinane przy długich nazwiskach.
+
 ## 3.80 – 12.12.2026: poprawki po obejrzeniu 3.79
 - Pasek wydarzeń na dole podniesiony o 1% wysokości ekranu (wszystkie tryby; na górze bez zmian; belka składów bez zmian).
 - B: w składach w pionie usunięta linia pod skrótem drużyny (w B nie ma żadnej, w bez/A zostaje czerwona).

@@ -35,6 +35,33 @@ final class Tv {
         return Typeface.create("sans-serif-condensed", Typeface.NORMAL);
     }
 
+    private static final java.util.Map<Integer, Typeface> BAR_FONTS = new java.util.HashMap<>();
+
+    /**
+     * Od 3.81: pasek wydarzeń – Roboto Condensed dołączona do aplikacji (assets/fonts, licencja OFL),
+     * bo w systemie TV brakuje grubości 500 i tekst wychodził cieńszy niż na podglądzie. wght: 400/500/700.
+     */
+    static Typeface barFont(Context c, int wght) {
+        Typeface t = BAR_FONTS.get(wght);
+        if (t != null) return t;
+        try {
+            t = new Typeface.Builder(c.getAssets(), "fonts/RobotoCondensed.ttf")
+                    .setFontVariationSettings("'wght' " + wght).setWeight(wght).build();
+        } catch (Exception e) { t = null; }
+        if (t == null) t = cond(wght >= 700 ? 2 : wght >= 500 ? 1 : 0);
+        BAR_FONTS.put(wght, t);
+        return t;
+    }
+
+    /** Tekst paska: nazwisko (do pierwszej podwójnej spacji) pogrubione, reszta wg ustawienia grubości. */
+    static CharSequence barText(Context c, String text) {
+        int cut = text.indexOf("  ");
+        if (cut <= 0 || android.os.Build.VERSION.SDK_INT < 28) return text;
+        android.text.SpannableString sp = new android.text.SpannableString(text);
+        sp.setSpan(new android.text.style.TypefaceSpan(barFont(c, 700)), 0, cut, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sp;
+    }
+
     /** Cień jak „elevation” z zaokrąglonym obrysem (zestaw B). */
     static void shadow(View v, float radiusPx, float elevPx, boolean clip) {
         v.setOutlineProvider(new ViewOutlineProvider() {
