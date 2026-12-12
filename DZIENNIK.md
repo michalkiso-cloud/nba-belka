@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## (bez zmiany kodu) – 12.12.2026: wzory belek wyników 2026/27
+- Szukano zrzutów belek lokalnych i krajowych z sezonu 2026/27. Potwierdzone z tego sezonu tylko materiały
+  prasowe (Prime Vision 23.10, ESPN 22.10); ESPN i NBC zostają przy pakietach z 2025/26, lokalne stacje
+  w dużej części nowe (DAZN + naziemne, własna produkcja), brak jeszcze zrzutów w sieci.
+- Raport z linkami: plik projektu `screeny-belek/belki-2026-27.md`. Obrazów nie zapisano (sieć sesji blokuje hosty).
+- Sprawdzić: zrobić własne zrzuty belek z League Pass na TV, jeśli mają być wzorem.
+
 ## 3.77 – 11.12.2026
 - Michał: przed 3.63 (przesunięcie −2 s działało też przy rzucie sędziowskim) pasek był równo z akcjami.
   Przywrócone: rzut sędziowski + przesunięcie z ustawień, panel zamyka się od razu. Wycofana dokładna
