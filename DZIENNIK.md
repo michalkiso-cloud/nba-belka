@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.83 – 12.12.2026: naprawione podświetlenie zmian, większy cień
+- Błąd 3.79–3.82: podświetlenie zmiany zawodnika nie działało – w trybie na żywo lista składu to sama piątka na boisku, więc
+  wchodzący nie był wcale w poprzedniej liście, a kod szukał go jako „poprzednio poza boiskiem”. Teraz: każdy nowy w piątce = zmiana.
+- Uwaga: podświetlenie tylko przy zwykłym biegu meczu; po synchronizacji (anchor → shownIdx = -2) nie ma podświetlenia.
+- Cień tekstu paska w A/B: 3,5 dp / 2 dp (było 2,5 / 1,5).
+- Sprawdzić: czy zmiany się podświetlają (szczególnie po przerwach na żądanie), cień.
+
 ## 3.82 – 12.12.2026: wyraźniejszy cień tekstu paska w A/B
 - Cień tekstu paska wydarzeń w A/B: rozmycie 2,5 dp, przesunięcie 1,5 dp (było 1 px / 1 dp – na ciemnym tle niewidoczny). Tryb bez animacji bez zmian.
 - Sprawdzić: czy cień widać i czy tekst nie wygląda na rozmyty.

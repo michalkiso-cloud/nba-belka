@@ -124,7 +124,8 @@ final class Belka {
             Espn.Player o = old.get(p.jersey + "|" + p.name);
             if (!p.starter) continue;
             if (o != null && o.starter) { if (t - o.subAt < 5000) p.subAt = o.subAt; }
-            else if (o != null) in.add(p);
+            // w trybie na żywo lista to sama piątka na boisku – wchodzący zwykle nie był w niej wcale (poprawka 3.83)
+            else if (prev != null && !prev.isEmpty()) in.add(p);
         }
         // pełna wymiana piątki naraz to raczej przeskok niż zmiany – wtedy bez podświetlenia
         if (mark && in.size() < 5) for (Espn.Player p : in) p.subAt = t;
@@ -229,7 +230,7 @@ final class Belka {
             tx.setTypeface(Tv.barFont(ctx, wgt == 0 ? 400 : wgt == 1 ? 500 : 700));
             tx.setFontFeatureSettings("tnum");
             tx.setText(Tv.barText(ctx, (String) e[1]));
-            tx.setShadowLayer(2.5f * dens, 0, 1.5f * dens, 0xFF000000); // od 3.82: wyraźniejszy cień (Michał: „jakby go nie było”)
+            tx.setShadowLayer(3.5f * dens, 0, 2f * dens, 0xFF000000); // od 3.83 (3.82: 2,5/1,5): wyraźniejszy cień (Michał: „jakby go nie było”)
         }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);
