@@ -58,6 +58,11 @@ Opcja „Nagranie” w aplikacji → `/sdcard/Android/data/pl.nbaclutch.belka/fi
 Pliki wysyłać bez otwierania (mogą zawierać wynik). Instalacja APK:
 `adb connect 192.168.1.46:5555 && adb -s 192.168.1.46:5555 install -r ~/storage/downloads/NBA-Belka.apk`
 
+## Wersja referencyjna
+- **3.75** (płaski wygląd, przed fazowaniem z 3.78) – gałąź `referencja-3.75` w repo, APK podpisane obecnym kluczem:
+  plik projektu `apk/NBA-Belka-3.75-referencja.apk`. Powrót: odinstalować nowszą wersję i zainstalować ten plik
+  (Android nie pozwala instalować starszej wersji na nowszą). Ustalone z Michałem 12.12.2026.
+
 ## Zasady współpracy
 - Po polsku; polecenia do wpisania zawsze w blokach do skopiowania.
 - Żadnych spoilerów (wyników, zwycięzców – także np. par finałowych).
