@@ -23,8 +23,8 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - Dopasowanie przede wszystkim **po punktach** (zbiórki/asysty bywają później poprawiane w ESPN).
 - **Spadek** dowolnej statystyki w odczycie = korekta stolika, nie akcja.
 - Start meczu: puste panel → szukanie rzutu sędziowskiego przeskokami 90 s (studio przed meczem);
-  synchronizacja na rzucie sędziowskim: wpis „Jump Ball” ESPN + przesunięcie z ustawień (od 3.77; w 3.63–3.75
-  bez przesunięcia → pasek spóźniony do 1. przerwy).
+  synchronizacja na rzucie sędziowskim: wpis „Jump Ball” ESPN, bez przesunięcia z ustawień (3.76/3.77 to zmieniały –
+  Michał ich nie chciał; od 3.78 logika jak w 3.75).
 - **Przerwy**: długa = ≥ 2:55 albo koniec kwarty → panel czeka na wznowienie (wycięte w nagraniu);
   krótsza → belka liczy dalej bez panelu. Wpisy przerwy/challenge/zmian ESPN przesuwane na moment gwizdka.
 - Challenge / analiza sędziów: faul i pudło z tego momentu nie pokazują się; kosz dopiero po wznowieniu.

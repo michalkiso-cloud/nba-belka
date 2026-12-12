@@ -6,6 +6,8 @@
 - Ten sam styl na belce ze składami (poziomej: każdy wiersz osobną tabliczką, bez linii między wierszami; pionowej: kolumny i nagłówki).
 - Kolor plakietki nadal z koloru stroju na dany mecz (LockerVision) – fazowanie tylko go rozjaśnia u góry i przyciemnia u dołu.
 - Tablice statystyk w przerwie bez zmian. Kod: `Uniforms.bevelBadge/bevelDark`.
+- Michał nie chciał zmian z 3.76/3.77: `Live.java` przywrócony do 3.75. 3.78 = 3.75 + tylko wygląd
+  (rzut sędziowski bez przesunięcia z ustawień, jak w 3.75).
 - Sprawdzić: czytelność na TV (jasne stroje, np. białe/złote plakietki) i czy nic nie jest ucięte.
 
 ## (bez zmiany kodu) – 12.12.2026: wzory belek wyników 2026/27

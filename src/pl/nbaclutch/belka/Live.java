@@ -252,8 +252,8 @@ final class Live {
             else if (!stable && now >= nextSyncAt) status = "czekam, aż nagranie poleci bez przewijania…";
             return;
         }
-        // przesunięcie z ustawień dotyczy każdej synchronizacji, także na rzucie sędziowskim (od 3.77)
-        long pred = anchorWall + (pos - anchorPos) - Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L;
+        // przesunięcie z ustawień nie dotyczy synchronizacji na rzucie sędziowskim (składy pojawiają się od razu)
+        long pred = anchorWall + (pos - anchorPos) - (tipAnchor ? 0 : Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L);
         // mecz w trakcie: pilnuj zapasu względem transmisji na żywo (ESPN wpisuje akcje z opóźnieniem,
         // analizy wideo nawet 1–3 min) – za blisko → cofnij nagranie
         if (liveSession && !pbp.completed && stable && now - ownSeekT > 15000) {
@@ -760,13 +760,12 @@ final class Live {
                 long pos = BelkaService.positionMs();
                 boolean zero = true;
                 for (int[] v : s.stats.values()) for (int x : v) if (x != 0) zero = false;
-                preGame = false;
-                if (!zero) { closePanel(); mode = Mode.TRACK; anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
                 closePanel();
+                preGame = false;
                 mode = Mode.TRACK;
-                // rzut sędziowski: godzina wpisu „Jump Ball” w ESPN + przesunięcie z ustawień (jak przed 3.63 –
-                // bez przesunięcia pasek był spóźniony aż do 1. przerwy)
+                if (!zero) { anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 1000; return; } // przewinięto dalej
                 anchor(0, pos - 350);
+                tipAnchor = true;
                 status = "zsynchronizowano na rzucie sędziowskim";
             }
         };
@@ -778,6 +777,8 @@ final class Live {
         for (int v : pbp.stats[idx]) if (v != 0) return false;
         return true;
     }
+
+    private boolean tipAnchor;
 
     /** Czy w nowym odczycie którakolwiek statystyka zawodnika spadła względem poprzedniego (sig z sig()). */
     static boolean anyDecrease(String prev, String now) {
@@ -807,6 +808,7 @@ final class Live {
         Recorder.log("anchor", "idx", idx, "playId", pbp.playId[idx], "wall", pbp.wall[idx], "atPos", pos, "mode", String.valueOf(mode),
                 "refining", refining, "status", status);
         fails = 0;
+        tipAnchor = false; // każda inna synchronizacja – przesunięcie z ustawień działa
         anchorIdx = idx;
         anchorWall = pbp.wall[idx];
         anchorPos = pos;
