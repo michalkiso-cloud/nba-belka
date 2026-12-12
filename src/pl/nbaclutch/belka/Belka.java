@@ -259,6 +259,8 @@ final class Belka {
                 PixelFormat.TRANSLUCENT);
         // gdy składy są na dole, zdarzenia idą na górę – i odwrotnie
         lp.gravity = (pos == 0 ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+        // od 3.80: pasek na dole podniesiony o 1% wysokości ekranu (Michał, 12.12)
+        if (pos != 0) lp.y = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.01f);
         if (tvB) lp.flags |= WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
         try {
             if (tv) {

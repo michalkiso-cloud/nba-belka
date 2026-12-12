@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.80 – 12.12.2026: poprawki po obejrzeniu 3.79
+- Pasek wydarzeń na dole podniesiony o 1% wysokości ekranu (wszystkie tryby; na górze bez zmian; belka składów bez zmian).
+- B: w składach w pionie usunięta linia pod skrótem drużyny (w B nie ma żadnej, w bez/A zostaje czerwona).
+- Sprawdzić: położenie paska na dole, wygląd kolumn w B.
+
 ## 3.79 – 12.12.2026: ustawienie „Animacja” (bez / A / B)
 - Podgląd wariantów: pliki projektu `podglad-tv/` (HTML, PNG, `animacja-pion.mp4`). Michał wybrał jako OPCJĘ w ustawieniach:
   - **bez animacji** (domyślnie) – jak 3.78;

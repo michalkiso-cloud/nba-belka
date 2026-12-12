@@ -189,9 +189,9 @@ final class BarView {
         col.addView(head, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (rowH * 1.15f)));
 
         View accent = new View(c);
-        accent.setBackgroundColor(tvB ? (team.color | 0xFF000000) : 0xFFC8102E); // B: linia w kolorze stroju
-        col.addView(accent, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                tvB ? Math.max(2, Math.round(2 * density)) : Math.max(1, (int) density)));
+        accent.setBackgroundColor(0xFFC8102E);
+        // od 3.80: w B bez linii pod skrótem drużyny (Michał: niepotrzebna)
+        if (!tvB) col.addView(accent, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) density)));
 
         List<Espn.Player>[] sb = splitLists(players);
         boolean doSplit = split && !sb[0].isEmpty();
