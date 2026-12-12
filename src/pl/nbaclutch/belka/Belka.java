@@ -229,6 +229,7 @@ final class Belka {
             tx.setTypeface(Tv.barFont(ctx, wgt == 0 ? 400 : wgt == 1 ? 500 : 700));
             tx.setFontFeatureSettings("tnum");
             tx.setText(Tv.barText(ctx, (String) e[1]));
+            tx.setShadowLayer(2.5f * dens, 0, 1.5f * dens, 0xFF000000); // od 3.82: wyraźniejszy cień (Michał: „jakby go nie było”)
         }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);

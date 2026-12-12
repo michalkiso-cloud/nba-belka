@@ -1,5 +1,9 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.82 – 12.12.2026: wyraźniejszy cień tekstu paska w A/B
+- Cień tekstu paska wydarzeń w A/B: rozmycie 2,5 dp, przesunięcie 1,5 dp (było 1 px / 1 dp – na ciemnym tle niewidoczny). Tryb bez animacji bez zmian.
+- Sprawdzić: czy cień widać i czy tekst nie wygląda na rozmyty.
+
 ## 3.81 – 12.12.2026: grubsza czcionka paska w A/B (jak na podglądzie)
 - Na TV tekst paska był cieńszy niż na podglądzie (system nie ma Roboto Condensed w grubości 500). Teraz Roboto Condensed
   dołączona do aplikacji (`assets/fonts/RobotoCondensed.ttf`, czcionka zmienna, licencja OFL obok): tekst 500 (ustawienie
