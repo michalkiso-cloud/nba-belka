@@ -30,6 +30,11 @@ class EntriesView extends View {
     private final List<List<Espn.Player>> pages = new ArrayList<>();
     private int page;
     private float scale = 1f;
+    /** Wygląd „telewizyjny” A/B (od 3.79): wąska czcionka, podświetlenie zmiany zawodnika. */
+    static volatile boolean tvStyle;
+    private final boolean tv;
+    private final Espn.Team team;
+    private final Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final Runnable next = new Runnable() {
         @Override public void run() {
@@ -44,7 +49,13 @@ class EntriesView extends View {
     };
 
     EntriesView(Context c, List<Espn.Player> entries, boolean paged, float textPx, long intervalMs) {
+        this(c, entries, paged, textPx, intervalMs, null);
+    }
+
+    EntriesView(Context c, List<Espn.Player> entries, boolean paged, float textPx, long intervalMs, Espn.Team team) {
         super(c);
+        this.tv = Tv.on(c);
+        this.team = team;
         this.entries = entries;
         this.paged = paged;
         this.textPx = textPx;
@@ -61,13 +72,34 @@ class EntriesView extends View {
         // cień pod napisami – pasuje do fazowanej tabliczki (od 3.78)
         float sh = c.getResources().getDisplayMetrics().density;
         for (Paint p : new Paint[]{num, name, pts, pf}) p.setShadowLayer(1, 0, sh, 0xFF000000);
+        if (tv) {
+            num.setTypeface(Tv.cond(2));
+            name.setTypeface(Tv.cond(1));
+            pts.setTypeface(Tv.cond(2));
+            pf.setTypeface(Tv.cond(2));
+            for (Paint p : new Paint[]{num, name, pts, pf}) p.setFontFeatureSettings("tnum");
+        }
         setSize(textPx);
+    }
+
+    private String label(Espn.Player p) { return p.name; } // bez wersalików (Michał, 12.12)
+
+    /** Siła podświetlenia zmiany (0..1): narasta 0,3 s, trzyma, gaśnie w ostatniej sekundzie z 5 s. */
+    static float subGlow(Espn.Player p) {
+        if (p.subAt <= 0) return 0f;
+        long age = android.os.SystemClock.uptimeMillis() - p.subAt;
+        if (age < 0 || age >= 5000) return 0f;
+        if (age < 300) return age / 300f;
+        if (age > 4000) return (5000 - age) / 1000f;
+        return 1f;
     }
 
     /** Naturalna szerokość całej listy w jednej linii (z marginesami). */
     static float natural(List<Espn.Player> list, float textPx) {
         Paint n = new Paint(Paint.ANTI_ALIAS_FLAG), b = new Paint(Paint.ANTI_ALIAS_FLAG);
         b.setTypeface(Typeface.DEFAULT_BOLD);
+        boolean tvs = tvStyle;
+        if (tvs) { n.setTypeface(Tv.cond(1)); b.setTypeface(Tv.cond(2)); n.setFontFeatureSettings("tnum"); b.setFontFeatureSettings("tnum"); }
         n.setTextSize(textPx);
         b.setTextSize(textPx);
         float w = 2 * textPx * 0.6f + 2;
@@ -89,7 +121,7 @@ class EntriesView extends View {
     }
 
     private float width(Espn.Player p) {
-        float w = name.measureText(p.name) + pts.measureText(p.ptsText()) + pf.measureText(p.pfText());
+        float w = name.measureText(label(p)) + pts.measureText(p.ptsText()) + pf.measureText(p.pfText());
         if (p.jersey != null && !p.jersey.isEmpty()) w += num.measureText(p.jersey + " ");
         return w;
     }
@@ -150,19 +182,40 @@ class EntriesView extends View {
         float baseline = (getHeight() + (-fm.ascent - fm.descent) * 0.92f) / 2f;
         float x = padPx;
         List<Espn.Player> list = pages.get(Math.min(page, pages.size() - 1));
+        boolean anim = false;
         for (Espn.Player p : list) {
+            float g = tv && team != null ? subGlow(p) : 0f;
+            if (g > 0f) {
+                // zmiana zawodnika (A/B): tło w kolorze stroju, napis w kolorze liter z koszulki
+                anim = true;
+                float r = 2 * getResources().getDisplayMetrics().density;
+                float pad = textPx * 0.3f;
+                hl.setColor(team.color);
+                hl.setAlpha(Math.round(255 * g));
+                c.drawRoundRect(x - pad, getHeight() * 0.1f, x + width(p) + pad, getHeight() * 0.9f, r, r, hl);
+                num.setColor(Uniforms.mix(GOLD, team.textColor | 0xFF000000, g));
+                name.setColor(Uniforms.mix(WHITE, team.textColor | 0xFF000000, g));
+                if (g > 0.5f) { num.clearShadowLayer(); name.clearShadowLayer(); }
+            }
             if (p.jersey != null && !p.jersey.isEmpty()) {
                 String n = p.jersey + " ";
                 c.drawText(n, x, baseline, num);
                 x += num.measureText(n);
             }
-            c.drawText(p.name, x, baseline, name);
-            x += name.measureText(p.name);
+            String nm = label(p);
+            c.drawText(nm, x, baseline, name);
+            x += name.measureText(nm);
+            if (g > 0f) {
+                float sh = getResources().getDisplayMetrics().density;
+                num.setColor(GOLD); name.setColor(WHITE);
+                num.setShadowLayer(1, 0, sh, 0xFF000000); name.setShadowLayer(1, 0, sh, 0xFF000000);
+            }
             String pt = p.ptsText();
             if (!pt.isEmpty()) { c.drawText(pt, x, baseline, pts); x += pts.measureText(pt); }
             String f = p.pfText();
             if (!f.isEmpty()) { pf.setColor(Espn.Player.pfColor(p.pf)); c.drawText(f, x, baseline, pf); x += pf.measureText(f); }
             x += gap;
         }
+        if (anim) postInvalidateDelayed(40);
     }
 }

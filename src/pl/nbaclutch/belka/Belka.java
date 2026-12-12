@@ -83,8 +83,12 @@ final class Belka {
     boolean sessionAlive() { return sessionAlive && !previewMode; }
 
     /** Nowy stan z trybu na żywo (null = wróć do zwykłego składu). */
-    void setLive(Espn.Lineup l) {
+    void setLive(Espn.Lineup l) { setLive(l, false); }
+
+    /** normal = zwykły bieg meczu (nie synchronizacja/przeskok) – tylko wtedy podświetlamy zmiany zawodników. */
+    void setLive(Espn.Lineup l, boolean normal) {
         main.post(() -> {
+            if (l != null) markSubs(liveLineup, l, normal && Tv.on(ctx));
             liveLineup = l;
             if (lineup == null || !sessionAlive) return;
             Espn.Lineup show = shown();
@@ -104,6 +108,28 @@ final class Belka {
         });
     }
 
+    /** A/B (od 3.79): kto właśnie wszedł na boisko – chwila wejścia (podświetlenie 5 s); przenosi trwające podświetlenia. */
+    private static void markSubs(Espn.Lineup prev, Espn.Lineup now, boolean mark) {
+        boolean same = prev != null && prev.game == now.game;
+        markTeam(same ? prev.away : null, now.away, mark && same);
+        markTeam(same ? prev.home : null, now.home, mark && same);
+    }
+
+    private static void markTeam(java.util.List<Espn.Player> prev, java.util.List<Espn.Player> now, boolean mark) {
+        java.util.Map<String, Espn.Player> old = new java.util.HashMap<>();
+        if (prev != null) for (Espn.Player p : prev) old.put(p.jersey + "|" + p.name, p);
+        long t = android.os.SystemClock.uptimeMillis();
+        java.util.List<Espn.Player> in = new java.util.ArrayList<>();
+        for (Espn.Player p : now) {
+            Espn.Player o = old.get(p.jersey + "|" + p.name);
+            if (!p.starter) continue;
+            if (o != null && o.starter) { if (t - o.subAt < 5000) p.subAt = o.subAt; }
+            else if (o != null) in.add(p);
+        }
+        // pełna wymiana piątki naraz to raczej przeskok niż zmiany – wtedy bez podświetlenia
+        if (mark && in.size() < 5) for (Espn.Player p : in) p.subAt = t;
+    }
+
     // ---------- pasek zdarzeń (kto zdobył punkty, asysty, bloki, faule) ----------
 
     private final java.util.ArrayDeque<Object[]> events = new java.util.ArrayDeque<>();
@@ -121,26 +147,56 @@ final class Belka {
         });
     }
 
+    private int tickGen;
+
     private void nextEvent() {
         Object[] e = events.poll();
         if (e == null) {
             tickerBusy = false;
             final View v = ticker;
-            if (v != null) v.animate().alpha(0f).setDuration(300).withEndAction(() -> {
+            if (v != null && v.getTag() instanceof Object[]) {
+                // A/B: tekst się zwija, plakietka chowa za krawędź
+                tvHideEvent(v, () -> {
+                    if (ticker == v && !tickerBusy) { try { wm.removeView(v); } catch (Exception ignored) { } ticker = null; }
+                });
+            } else if (v != null) v.animate().alpha(0f).setDuration(300).withEndAction(() -> {
                 if (ticker == v && !tickerBusy) { try { wm.removeView(v); } catch (Exception ignored) { } ticker = null; }
             }).start();
             return;
         }
         tickerBusy = true;
+        if (ticker != null && ticker.getTag() instanceof Object[] && Tv.on(ctx)) {
+            // A/B: stary pasek najpierw się chowa, potem wsuwa się nowy
+            final View old = ticker;
+            final int gen = tickGen;
+            ticker = null;
+            tvHideEvent(old, () -> {
+                try { wm.removeView(old); } catch (Exception ignored) { }
+                if (gen == tickGen && tickerBusy && ticker == null) showEvent(e);
+            });
+            return;
+        }
+        showEvent(e);
+    }
+
+    private void tvHideEvent(View v, Runnable end) {
+        Object[] tag = (Object[]) v.getTag();
+        View badge = (View) tag[0], tx = (View) tag[1];
+        int dir = (Integer) tag[2];
+        Tv.collapse(tx, () -> Tv.slideOut(badge, 0, dir, 0, end));
+    }
+
+    private void showEvent(Object[] e) {
         Espn.Team t = (Espn.Team) e[0];
+        boolean tv = Tv.on(ctx), tvB = Tv.b(ctx);
         float s = Prefs.TSIZE_SCALE[Prefs.tSize(ctx)];
         android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         android.widget.TextView badge = new android.widget.TextView(ctx);
         badge.setText(t.abbr);
         badge.setTextColor(t.textColor);
-        badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
+        badge.setTypeface(tv ? Tv.cond(2) : android.graphics.Typeface.DEFAULT_BOLD);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
         float rad = 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78)
@@ -151,14 +207,17 @@ final class Belka {
         android.widget.TextView tx = new android.widget.TextView(ctx);
         tx.setText((String) e[1]);
         tx.setTextColor(0xFFFFFFFF);
-        tx.setBackground(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}));
+        tx.setBackground(tvB
+                ? Uniforms.withAccent(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}), t.color, dens, false, 0, (int) rad)
+                : Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}));
         tx.setShadowLayer(1, 0, dens, 0xFF000000);
-        tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
+        tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         tx.setGravity(Gravity.CENTER_VERTICAL);
         int wgt = Prefs.tWeight(ctx);
         tx.setTypeface(wgt == 0 ? android.graphics.Typeface.DEFAULT
                 : wgt == 1 ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                 : android.graphics.Typeface.DEFAULT_BOLD);
+        if (tv) { tx.setTypeface(Tv.cond(wgt)); tx.setFontFeatureSettings("tnum"); }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);
         tx.setIncludeFontPadding(false);
@@ -178,6 +237,20 @@ final class Belka {
 
         if (ticker != null) { try { wm.removeView(ticker); } catch (Exception ignored) { } ticker = null; }
         int pos = Prefs.posFor(ctx, curFeed);
+        int dir = pos == 0 ? -1 : 1; // pasek na górze wysuwa się z góry, na dole – z dołu
+        View win = row;
+        if (tvB) {
+            // B: cień pod paskiem – okno większe o margines na cień (od strony środka ekranu)
+            Tv.shadow(row, rad, 0, false);
+            android.widget.FrameLayout f = new android.widget.FrameLayout(ctx);
+            f.setClipChildren(true);
+            f.setPadding(dp(8), dir < 0 ? 0 : dp(8), dp(8), dir < 0 ? dp(8) : 0);
+            f.addView(row);
+            win = f;
+            final android.widget.LinearLayout r0 = row;
+            row.postDelayed(() -> r0.setElevation(4 * dens), 560);
+        }
+        if (tv) win.setTag(new Object[]{badge, tx, dir});
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -186,11 +259,19 @@ final class Belka {
                 PixelFormat.TRANSLUCENT);
         // gdy składy są na dole, zdarzenia idą na górę – i odwrotnie
         lp.gravity = (pos == 0 ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+        if (tvB) lp.flags |= WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
         try {
-            row.setAlpha(0f);
-            wm.addView(row, lp);
-            ticker = row;
-            row.animate().alpha(1f).setDuration(250).start();
+            if (tv) {
+                wm.addView(win, lp);
+                ticker = win;
+                Tv.slideIn(badge, 0, dir, 0, null);
+                Tv.reveal(tx, 170);
+            } else {
+                row.setAlpha(0f);
+                wm.addView(row, lp);
+                ticker = row;
+                row.animate().alpha(1f).setDuration(250).start();
+            }
         } catch (Exception ex) { tickerBusy = false; return; }
         main.postDelayed(nextEv, events.isEmpty() ? 6000 : 3500);
     }
@@ -327,6 +408,7 @@ final class Belka {
     }
 
     private void clearTicker() {
+        tickGen++;
         events.clear();
         main.removeCallbacks(nextEv);
         tickerBusy = false;
@@ -648,6 +730,7 @@ final class Belka {
             bar.animate().setListener(null);
             bar.animate().cancel();
             bar.setAlpha(1f);
+            if (Tv.on(ctx)) Tv.settle(bar);
             return;
         }
         removeBarNow();
@@ -670,11 +753,23 @@ final class Belka {
                 PixelFormat.TRANSLUCENT);
         lp.gravity = (top || vertical ? Gravity.TOP : Gravity.BOTTOM) | (align == 1 ? Gravity.LEFT : align == 2 ? Gravity.RIGHT : 0);
         lp.y = 0;
+        if (Tv.b(ctx)) {
+            // B: margines na cień od strony środka ekranu
+            v.setPadding(0, top || vertical ? 0 : dp(8), 0, top || vertical ? dp(8) : 0);
+            v.setClipChildren(true);
+        }
         try {
-            v.setAlpha(0f);
-            wm.addView(v, lp);
-            bar = v;
-            v.animate().setListener(null).alpha(1f).setDuration(350).start();
+            if (Tv.on(ctx)) {
+                // A/B: belka wsuwa się zza krawędzi; w pionie każda kolumna ze swojej strony
+                wm.addView(v, lp);
+                bar = v;
+                tvSlideBar(v, vertical, top, true, null);
+            } else {
+                v.setAlpha(0f);
+                wm.addView(v, lp);
+                bar = v;
+                v.animate().setListener(null).alpha(1f).setDuration(350).start();
+            }
         } catch (Exception e) {
             status = "Nie udało się pokazać belki: " + e.getMessage();
         }
@@ -690,10 +785,30 @@ final class Belka {
                 : BarView.build(ctx, l, Prefs.SIZE_SCALE[Prefs.size(ctx)], Prefs.SPEED_MS[Prefs.speed(ctx)], top, split, align);
     }
 
+    private void tvSlideBar(android.widget.FrameLayout v, boolean vertical, boolean top, boolean in, Runnable end) {
+        View content = v.getChildCount() > 0 ? v.getChildAt(0) : null;
+        if (content == null) { if (end != null) end.run(); return; }
+        if (vertical && content instanceof android.view.ViewGroup && ((android.view.ViewGroup) content).getChildCount() == 2) {
+            android.view.ViewGroup g = (android.view.ViewGroup) content;
+            if (in) { Tv.slideIn(g.getChildAt(0), -1, 0, 0, null); Tv.slideIn(g.getChildAt(1), 1, 0, 60, end); }
+            else { Tv.slideOut(g.getChildAt(0), -1, 0, 0, null); Tv.slideOut(g.getChildAt(1), 1, 0, 0, end); }
+        } else {
+            int dy = top ? -1 : 1;
+            if (in) Tv.slideIn(content, 0, dy, 0, end); else Tv.slideOut(content, 0, dy, 0, end);
+        }
+    }
+
     private void hideBar() {
         main.removeCallbacks(autoHide);
         final View v = bar;
         if (v == null) return;
+        if (Tv.on(ctx) && v instanceof android.widget.FrameLayout) {
+            int pos = previewMode ? Prefs.posFor(ctx, Prefs.lastFeed(ctx)) : Prefs.posFor(ctx, curFeed);
+            tvSlideBar((android.widget.FrameLayout) v, pos == 2, pos == 1, false, () -> {
+                if (bar == v) removeBarNow();
+            });
+            return;
+        }
         v.animate().alpha(0f).setDuration(350).setListener(new AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(Animator a) {
                 if (bar == v) removeBarNow();

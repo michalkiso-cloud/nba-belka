@@ -385,7 +385,7 @@ final class Live {
         l.live = true;
         l.away = players(idx, base.game.away.id, base.away);
         l.home = players(idx, base.game.home.id, base.home);
-        b.setLive(l);
+        b.setLive(l, prev >= 0 && idx > prev && idx - prev <= 12);
     }
 
     /** Skład jak dotąd, ale w górnej części aktualna piątka na boisku (bez statystyk). */

@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 12.12.2026, wersja 3.78)
+# NBA Belka – podsumowanie projektu (stan: 12.12.2026, wersja 3.79)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -10,6 +10,8 @@ do oglądania meczów NBA w League Pass (nagrania „Full game” z wyciętymi p
 z opóźnieniem). **Zero spoilerów.** Pokazuje:
 - belkę ze składami (piątka na boisku, bez statystyk), kolory strojów z LockerVision; wygląd „fazowanej tabliczki”
   (od 3.78: jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź) na belce i pasku wydarzeń;
+  od 3.79 ustawienie „Animacja”: bez / A (wsuwanie, Roboto Condensed, 5 s podświetlenia zawodnika wchodzącego na boisko) /
+  B (A + linia w kolorze stroju, cień, rogi 3 dp) – szczegóły w DZIENNIK.md i `Tv.java`;
 - pasek wydarzeń po angielsku w chwili akcji: punkty (PTS, AST/REB od 5, FG/3P/FT trafione-oddane (%),
   rekord sezonu/kariery), faule („FOUL | n PF | TEAM: x”), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),
   opcjonalnie pudła;
@@ -40,7 +42,7 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - `Live.java` – maszyna stanów (TRACK / SYNC / BREAK), synchronizacja, przerwy, Guide, tryb na żywo.
 - `Pbp.java` – play-by-play ESPN: czasy, statystyki, przerwy, zdarzenia paska, korekty czasu.
 - `PanelA11y.java` – odczyt panelu Stats; `GuideKeys.java` – przycisk Guide i klawisze użytkownika.
-- `Belka.java`, `BarView.java`, `EntriesView.java` – nakładki (belka, pasek, tablice).
+- `Belka.java`, `BarView.java`, `EntriesView.java` – nakładki (belka, pasek, tablice); `Tv.java` – animacje i wygląd A/B (3.79).
 - `BelkaService.java` – sesja odtwarzacza (pozycja, przewijanie, własny zegar).
 - `Espn.java`, `Records.java` (rekordy), `Uniforms.java` (stroje, pobierane z GitHuba raz na dobę),
   `Prefs.java`, `Keys.java` (Termux RUN_COMMAND → adb), `Recorder.java` (nagrania), `A11yFix.java`,

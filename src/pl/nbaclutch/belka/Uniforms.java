@@ -158,6 +158,18 @@ final class Uniforms {
         return ld;
     }
 
+    /** Zestaw B (od 3.79): linia akcentu w kolorze stroju na górnej lub dolnej krawędzi tła. */
+    static android.graphics.drawable.Drawable withAccent(android.graphics.drawable.Drawable base, int color,
+                                                         float density, boolean top, int insetL, int insetR) {
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                base, new android.graphics.drawable.ColorDrawable(color | 0xFF000000)});
+        ld.setLayerGravity(1, (top ? android.view.Gravity.TOP : android.view.Gravity.BOTTOM) | android.view.Gravity.FILL_HORIZONTAL);
+        ld.setLayerHeight(1, Math.max(2, Math.round(2 * density)));
+        ld.setLayerInsetLeft(1, insetL);
+        ld.setLayerInsetRight(1, insetR);
+        return ld;
+    }
+
     private static float[] radii(float[] c) {
         return new float[]{c[0], c[0], c[1], c[1], c[2], c[2], c[3], c[3]};
     }

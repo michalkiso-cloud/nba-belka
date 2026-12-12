@@ -59,6 +59,7 @@ final class Espn {
         String jersey, name, shortName;
         boolean starter;
         int pts = -1, pf = -1; // tryb na żywo (−1 = brak)
+        long subAt; // od 3.79: chwila wejścia na boisko (podświetlenie zmiany w A/B), 0 = brak
 
         String ptsText() { return pts >= 0 ? " " + pts : ""; }
         String pfText() { return pf > 0 ? " " + pf + "F" : ""; }

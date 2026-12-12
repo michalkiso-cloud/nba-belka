@@ -1,5 +1,19 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.79 – 12.12.2026: ustawienie „Animacja” (bez / A / B)
+- Podgląd wariantów: pliki projektu `podglad-tv/` (HTML, PNG, `animacja-pion.mp4`). Michał wybrał jako OPCJĘ w ustawieniach:
+  - **bez animacji** (domyślnie) – jak 3.78;
+  - **A** – belka/kolumny wsuwają się zza krawędzi (w pionie każda kolumna ze swojej strony), pasek wydarzeń: plakietka wysuwa się,
+    tekst się rozwija; wyjście odwrotnie; czcionka Roboto Condensed (`sans-serif-condensed`, cyfry `tnum`), tekst ×1,1 (pasek) / ×1,08 (składy);
+  - **B** – A + linia 2 dp w kolorze stroju (pod tekstem paska, nad wierszami belki / pod nagłówkiem kolumny zamiast czerwonej)
+    + cień (elevation) i rogi 3 dp na pasku i belce.
+  - W A i B: zawodnik wchodzący na boisko wsuwa się i jest podświetlony 5 s w kolorze stroju (tylko przy zwykłym biegu meczu,
+    nie po synchronizacji/przeskoku; pełna wymiana piątki naraz bez podświetlenia).
+- Odrzucone przez Michała: nazwiska wersalikami (za dużo miejsca), podświetlanie zmiany statystyk na pasku, marginesy 5%.
+- Kod: `Tv.java` (animacje, czcionka, cień), `Prefs.anim`, `Belka.showEvent/tvHideEvent/tvSlideBar/markSubs`, `BarView.subHighlight`,
+  `EntriesView.subGlow`, `Uniforms.withAccent`. Tablice statystyk w przerwie bez zmian.
+- Sprawdzić na TV: płynność animacji, czy cień w B nie jest ucięty, podświetlenie zmian (piątka w pionie i na belce), długie nazwiska.
+
 ## 3.78 – 12.12.2026: wygląd „fazowanej tabliczki”
 - Michał wybrał z 4 wariantów 3D (podgląd: plik projektu `podglad-3d/pasek-3d.png`) wariant 3: jaśniejsza góra, ciemniejszy dół,
   jasna linia na górnej krawędzi, ciemna na dolnej, cień pod napisami. Pasek wydarzeń zostaje w jednej linii, rogi 3 dp.

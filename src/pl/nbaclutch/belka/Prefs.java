@@ -75,12 +75,16 @@ final class Prefs {
     static boolean split(Context c) { return sp(c).getBoolean("split", true); }
     static void setSplit(Context c, boolean v) { sp(c).edit().putBoolean("split", v).apply(); }
 
+    /** Wygląd „telewizyjny” (od 3.79): 0 = bez animacji, 1 = A, 2 = B (patrz Tv.java). */
+    static final String[] ANIM_LABELS = {"bez animacji (jak dotychczas)", "A – wsuwanie + wąska czcionka", "B – jak A + linia w kolorze stroju, cień"};
+    static int anim(Context c) { return Math.min(sp(c).getInt("anim", 0), ANIM_LABELS.length - 1); }
+
     static int mode(Context c) { return sp(c).getInt("mode", 0); }
     static int size(Context c) { return sp(c).getInt("size", 1); }
     static int speed(Context c) { return Math.min(sp(c).getInt("speed", 1), SPEED_MS.length - 1); }
 
     static int cycle(Context c, String key, int max) {
-        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2")) ? 0 : key.equals("offset2") ? 4 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
+        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2") || key.equals("anim")) ? 0 : key.equals("offset2") ? 4 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
         int v = (sp(c).getInt(key, def) + 1) % max;
         sp(c).edit().putInt(key, v).apply();
         return v;

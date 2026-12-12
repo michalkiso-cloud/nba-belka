@@ -35,3 +35,7 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Automatyczne aktualizacje APK przez GitHub – aktualizacje zostają ręcznie (Termux).
 - Codzienna kontrola danych ESPN w GitHub Actions – mała wartość, zostają nagrania.
 - Trivia/ciekawostki, statystyki przybliżone, rekordy wszech czasów, liczenie własnych statystyk.
+
+## Wygląd „telewizyjny” (12.12.2026, 3.79)
+- Nazwiska NIE wersalikami (np. „V. Wembanyama” zajmuje za dużo miejsca) – ani na pasku, ani w składach.
+- Nie robimy: podświetlania zmiany statystyk na pasku, marginesów 5% od krawędzi. Animacje tylko jako opcja (domyślnie wyłączone).
