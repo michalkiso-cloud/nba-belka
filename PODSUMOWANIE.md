@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 13.12.2026, wersja 3.85)
+# NBA Belka – podsumowanie projektu (stan: 13.12.2026, wersja 3.86)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -13,7 +13,7 @@ z opóźnieniem). **Zero spoilerów.** Pokazuje:
   od 3.79 ustawienie „Animacja”: bez / A (wsuwanie, Roboto Condensed, 10 s podświetlenia zawodnika wchodzącego na boisko) /
   B (A + linia w kolorze stroju, cień, rogi 3 dp) – szczegóły w DZIENNIK.md i `Tv.java`;
 - pasek wydarzeń po angielsku w chwili akcji: punkty (PTS, AST/REB od 5, FG/3P/FT trafione-oddane (%),
-  rekord sezonu/kariery), faule („FOUL | n PF | TEAM: x”; TEAM wg przepisów NBA – bez fauli w ataku/szarż, technicznych i podwójnych), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),
+  rekord sezonu/kariery), faule („FOUL / OFFENSIVE FOUL / FLAGRANT 1 … | n PF | TEAM: x” albo „TEAM: BONUS” wg przepisów NBA; techniczne „TECHNICAL | n TF”), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),
   opcjonalnie pudła;
 - tablicę statystyk zespołów w długich przerwach (20 s), tablicę końcową ESPN po meczu.
 Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.

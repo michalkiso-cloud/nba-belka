@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.86 – 13.12.2026: typ faulu na pasku, BONUS
+- Pasek (po angielsku): zwykłe faule (osobisty, przy rzucie, loose ball, take foul, clear path…) „FOUL”; „OFFENSIVE FOUL” (też szarża),
+  „FLAGRANT 1/2”, „DOUBLE FOUL”; techniczne „TECHNICAL | n TF” (n = techniczne zawodnika w meczu), 3 s w obronie „TECHNICAL (DEF. 3 SEC)” bez licznika.
+- PF zawodnika = faule do 6 (osobiste, w ataku, szarża, flagrant, podwójne); techniczne nie.
+- TEAM wg Rule 12-B; od faulu karanego rzutami wolnymi (ponad 4 w kwarcie / 3 w dogrywce albo 2. faul drużyny w ostatnich 2:00) do końca kwarty
+  zamiast liczby „TEAM: BONUS”. Michał zmienił zdanie z 3.85 (chce BONUS – własne wyliczenie z przepisów, nie dana ESPN).
+- Znacznik fauli w zdarzeniach paska: trzecie pole "F" (challenge ukrywa też techniczne z tego momentu).
+- Sprawdzić: BONUS przy 5. faulu drużyny w kwarcie i przy 2. faulu w ostatnich 2 min; czy długie napisy mieszczą się w pasku.
+
 ## 3.85 – 13.12.2026: szarża i podwójny faul w licznikach fauli
 - Błąd: ESPN zapisuje szarżę jako typ „Offensive Charge” (bez słowa Foul) – belka jej nie widziała (brak paska, PF zawodnika za niski).
   Teraz: faul zawodnika z paskiem „FOUL | n PF”, bez TEAM (jak Offensive Foul).

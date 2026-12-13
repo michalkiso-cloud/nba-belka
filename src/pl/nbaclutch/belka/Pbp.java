@@ -48,7 +48,7 @@ final class Pbp {
                 List<String[]> keep = new ArrayList<>();
                 for (String[] e : b.events[j]) {
                     boolean miss = e.length == 3 && "M".equals(e[2]);
-                    boolean foulEv = e[1].contains("  FOUL  ");
+                    boolean foulEv = e.length == 3 && "F".equals(e[2]);
                     if (miss || foulEv) continue;          // faul / pudło – nie pokazujemy wcale
                     if (b.ft[j]) keep.add(e);              // rzut wolny = gra już wznowiona po werdykcie
                     else moved.add(e);                     // kosz z gry – dopiero przy wznowieniu
@@ -190,6 +190,8 @@ final class Pbp {
         boolean[] curPlayed = new boolean[b.nPlayers];
         for (String s : starters) { Integer i = b.idx.get(s); if (i != null) { curOn[i] = true; curPlayed[i] = true; } }
         boolean[] isFt = new boolean[plays.length()], isFoulPlay = new boolean[plays.length()], isReview = new boolean[plays.length()], isEnd = new boolean[plays.length()], isStop = new boolean[plays.length()];
+        Map<String, Integer> teamFoulsL2 = new HashMap<>(), techN = new HashMap<>(); // faule drużyny w ostatnich 2 min kwarty; TF zawodnika
+        java.util.Set<String> bonusTeams = new java.util.HashSet<>();                // drużyny w karze (bonus rywala) w tej kwarcie
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
@@ -283,7 +285,7 @@ final class Pbp {
             b.tstat[i] = ts.clone();
             JSONObject perO = p.optJSONObject("period");
             int perNo = perO == null ? 0 : perO.optInt("number");
-            if (perNo != curPeriod) { curPeriod = perNo; teamFouls.clear(); }
+            if (perNo != curPeriod) { curPeriod = perNo; teamFouls.clear(); teamFoulsL2.clear(); bonusTeams.clear(); }
             if (p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
                 int sc = who.get(0);
                 ev.add(new String[]{b.pTeam[sc], b.pShort[sc] + "  +" + p.optInt("scoreValue")
@@ -300,17 +302,37 @@ final class Pbp {
                 String blk = text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0 ? " (BLOCK: " + b.pShort[who.get(1)] + ")" : "";
                 ev.add(new String[]{b.pTeam[ms], b.pShort[ms] + "  MISS " + typ + blk + "  |  " + shotLine(shots, ms, shotK), "M"});
             }
+            // faul osobisty (liczy się do 6 fauli zawodnika: także w ataku, szarża, flagrant, podwójny)
             for (int k = 0; foul && k < nFoulers; k++) {
                 int f = who.get(k);
                 if (f < 0) continue;
                 String tid = b.pTeam[f];
-                String line = b.pShort[f] + "  FOUL  |  " + cur[f * 4 + 3] + " PF";
-                // do fauli drużyny NBA nie wlicza fauli w ataku (także szarży) ani podwójnych fauli osobistych
+                String line = b.pShort[f] + "  " + foulLabel(type) + "  |  " + cur[f * 4 + 3] + " PF";
+                // faule drużyny wg Rule 12-B: bez fauli w ataku (także szarży) i podwójnych fauli osobistych
                 if (!type.contains("Offensive") && !dblFoul) {
                     int tf = inc(teamFouls, tid);
-                    line += "  |  TEAM: " + tf;
+                    JSONObject fc = p.optJSONObject("clock");
+                    double sec = fc == null ? Double.NaN : clockSec(fc.optString("displayValue"));
+                    int last2 = !Double.isNaN(sec) && sec <= 120 ? inc(teamFoulsL2, tid) : 0;
+                    int limit = perNo <= 4 ? 4 : 3;   // kwarta 4, dogrywka 3
+                    // kara (rzuty wolne): ponad limit albo 2. faul drużyny w ostatnich 2 minutach
+                    boolean pen = tf > limit || last2 >= 2;
+                    if (pen) bonusTeams.add(tid);
+                    line += "  |  TEAM: " + (bonusTeams.contains(tid) ? "BONUS" : String.valueOf(tf));
                 }
-                ev.add(new String[]{tid, line});
+                ev.add(new String[]{tid, line, "F"});
+            }
+            // faul techniczny: nie liczy się do PF ani fauli drużyny; licznik TF (2 = wykluczenie), bez 3 s w obronie
+            boolean tech = (type.contains("Technical") || type.contains("Techfoul")) && !type.startsWith("Free Throw");
+            int nTech = tech ? Math.min(type.startsWith("Double") ? 2 : 1, who.size()) : 0;
+            for (int k = 0; k < nTech; k++) {
+                int f = who.get(k);
+                if (f < 0) continue;
+                String line;
+                if (type.contains("3-Second")) line = b.pShort[f] + "  TECHNICAL (DEF. 3 SEC)";
+                else if (type.equals("Technical Foul") || type.equals("Double Technical Foul")) line = b.pShort[f] + "  TECHNICAL  |  " + inc(techN, b.pid[f]) + " TF";
+                else line = b.pShort[f] + "  " + type.toUpperCase(Locale.ROOT);
+                ev.add(new String[]{b.pTeam[f], line, "F"});
             }
             // blok / przechwyt – osobny pasek w chwili akcji (tylko licznik BLK / STL z ESPN)
             if (text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0) {
@@ -460,6 +482,15 @@ final class Pbp {
         else if (k == 4) { m = sh[p * 6 + 4]; a = sh[p * 6 + 5]; lab = "3P"; }
         else { m = sh[p * 6 + 2] + sh[p * 6 + 4]; a = sh[p * 6 + 3] + sh[p * 6 + 5]; lab = "FG"; }
         return lab + " " + m + "-" + a + " (" + Math.round(100.0 * m / Math.max(1, a)) + "%)";
+    }
+
+    /** Napis faulu osobistego na pasku: zwykłe faule (osobisty, przy rzucie, loose ball, take foul…) = FOUL. */
+    private static String foulLabel(String type) {
+        if (type.startsWith("Offensive")) return "OFFENSIVE FOUL";   // także szarża („Offensive Charge”)
+        if (type.equals("Flagrant Foul Type 1")) return "FLAGRANT 1";
+        if (type.equals("Flagrant Foul Type 2")) return "FLAGRANT 2";
+        if (type.startsWith("Double")) return "DOUBLE FOUL";
+        return "FOUL";
     }
 
     private static int inc(Map<String, Integer> m, String k) {

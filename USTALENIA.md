@@ -36,7 +36,6 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
 - Automatyczne aktualizacje APK przez GitHub – aktualizacje zostają ręcznie (Termux).
 - Codzienna kontrola danych ESPN w GitHub Actions – mała wartość, zostają nagrania.
-- Napis BONUS przy faulach drużyny (13.12.2026).
 - Trivia/ciekawostki, statystyki przybliżone, rekordy wszech czasów, liczenie własnych statystyk.
 
 ## Wygląd „telewizyjny” (12.12.2026, 3.79)
