@@ -1,5 +1,15 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.85 – 13.12.2026: szarża i podwójny faul w licznikach fauli
+- Błąd: ESPN zapisuje szarżę jako typ „Offensive Charge” (bez słowa Foul) – belka jej nie widziała (brak paska, PF zawodnika za niski).
+  Teraz: faul zawodnika z paskiem „FOUL | n PF”, bez TEAM (jak Offensive Foul).
+- „Double Personal Foul”: PF obu zawodnikom, pasek dla obu, bez TEAM (Rule 12-B VI). W próbce z 1.12 nie wystąpił – zapobiegawczo.
+- Typy fauli ESPN (1.12.2026): Personal, Shooting, Loose Ball, Personal Take, Transition Take, Flagrant Foul Type 1 → TEAM;
+  Offensive Foul, Offensive Charge → tylko PF; Technical, Double Technical, Defensive 3-Seconds Technical → pomijane;
+  „Offensive Foul Turnover” to strata (nie drugi faul).
+- Napis BONUS: Michał nie chce (13.12).
+- Sprawdzić: przy szarży pojawia się pasek FOUL bez TEAM, PF zawodnika zgodny z ESPN.
+
 ## 3.84 – 12.12.2026: podświetlenie zmiany zawodnika 10 s
 - Podświetlenie wchodzącego zawodnika (A/B) wydłużone z 5 do 10 s (`EntriesView.SUB_MS`), ostatnia sekunda gaśnie.
 

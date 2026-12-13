@@ -27,6 +27,8 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
   bez niego (3.63–3.75) pasek był spóźniony do 1. przerwy (Jazz @ Lakers, 11.12). Przywrócone w 3.77.
   Odrzucone (3.76): panel otwarty po rzucie do 1. akcji – zasłania początek meczu.
 - W chmurze Claude nie ma dostępu do ESPN ani dl.google.com (Android SDK) – APK budować `tools/build_apt.sh`.
+- Faule drużyny (Rule 12-B): 4/kwartę, 3/dogrywkę, w ostatnich 2 min 1 faul bez kary. Do TEAM: faule obrony, loose ball (też atak),
+  flagrant, take foul, clear path, away-from-play, punching. NIE: faul w ataku i szarża (ESPN „Offensive Charge”), techniczne, podwójny faul osobisty (3.85).
 - Długość przerw (182 mecze, XI–XII 2026): bloki reklamowe (1. i 2. przerwa w kwarcie) prawie zawsze ≥ 2:55,
   kolejne przerwy zwykle < 2:55 i nie są wycinane; końce kwart zawsze traktowane jako długie.
 
@@ -34,6 +36,7 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
 - Automatyczne aktualizacje APK przez GitHub – aktualizacje zostają ręcznie (Termux).
 - Codzienna kontrola danych ESPN w GitHub Actions – mała wartość, zostają nagrania.
+- Napis BONUS przy faulach drużyny (13.12.2026).
 - Trivia/ciekawostki, statystyki przybliżone, rekordy wszech czasów, liczenie własnych statystyk.
 
 ## Wygląd „telewizyjny” (12.12.2026, 3.79)

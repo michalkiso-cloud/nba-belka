@@ -215,8 +215,12 @@ final class Pbp {
                 if (who.size() > 1 && who.get(1) >= 0 && text.contains("assist")) cur[who.get(1) * 4 + 2]++;
             }
             if (type.contains("Rebound") && !who.isEmpty() && who.get(0) >= 0) cur[who.get(0) * 4 + 1]++;
-            boolean foul = type.contains("Foul") && !type.contains("Technical") && !type.contains("Turnover");
-            if (foul && !who.isEmpty() && who.get(0) >= 0) cur[who.get(0) * 4 + 3]++;
+            // faul osobisty: ESPN zapisuje szarżę jako „Offensive Charge” (bez słowa Foul) – też faul zawodnika
+            boolean foul = (type.contains("Foul") || type.equals("Offensive Charge")) && !type.contains("Technical") && !type.contains("Turnover");
+            // podwójny faul osobisty: PF obu zawodnikom, bez fauli drużyny (Rule 12-B VI)
+            boolean dblFoul = foul && type.startsWith("Double");
+            int nFoulers = dblFoul ? Math.min(2, who.size()) : Math.min(1, who.size());
+            for (int k = 0; foul && k < nFoulers; k++) if (who.get(k) >= 0) cur[who.get(k) * 4 + 3]++;
             int shotK = -1;
             if (p.optBoolean("shootingPlay") && !who.isEmpty() && who.get(0) >= 0) {
                 int pa = p.optInt("pointsAttempted", 0);
@@ -249,7 +253,7 @@ final class Pbp {
                 if (text.contains("steals") && who.size() > 1 && who.get(1) >= 0) { int st = b.tIdx(b.pTeam[who.get(1)]); if (st >= 0) ts[st * TS + 8]++; }
             }
             if (text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0) { int tt = b.tIdx(b.pTeam[who.get(1)]); if (tt >= 0) ts[tt * TS + 9]++; }
-            if (foul && !who.isEmpty() && who.get(0) >= 0) { int tt = b.tIdx(b.pTeam[who.get(0)]); if (tt >= 0) ts[tt * TS + 11]++; }
+            for (int k = 0; foul && k < nFoulers; k++) if (who.get(k) >= 0) { int tt = b.tIdx(b.pTeam[who.get(k)]); if (tt >= 0) ts[tt * TS + 11]++; }
             if (type.equals("Offensive Rebound") && !who.isEmpty() && who.get(0) >= 0) { int tt = b.tIdx(b.pTeam[who.get(0)]); if (tt >= 0) ts[tt * TS + 12]++; }
             if (type.equals("Defensive Rebound") && !who.isEmpty() && who.get(0) >= 0) { int tt = b.tIdx(b.pTeam[who.get(0)]); if (tt >= 0) ts[tt * TS + 13]++; }
             if (p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
@@ -296,11 +300,13 @@ final class Pbp {
                 String blk = text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0 ? " (BLOCK: " + b.pShort[who.get(1)] + ")" : "";
                 ev.add(new String[]{b.pTeam[ms], b.pShort[ms] + "  MISS " + typ + blk + "  |  " + shotLine(shots, ms, shotK), "M"});
             }
-            if (foul && !who.isEmpty() && who.get(0) >= 0) {
-                int f = who.get(0);
+            for (int k = 0; foul && k < nFoulers; k++) {
+                int f = who.get(k);
+                if (f < 0) continue;
                 String tid = b.pTeam[f];
                 String line = b.pShort[f] + "  FOUL  |  " + cur[f * 4 + 3] + " PF";
-                if (!type.contains("Offensive")) { // fauli w ataku NBA nie wlicza do fauli zespołu
+                // do fauli drużyny NBA nie wlicza fauli w ataku (także szarży) ani podwójnych fauli osobistych
+                if (!type.contains("Offensive") && !dblFoul) {
                     int tf = inc(teamFouls, tid);
                     line += "  |  TEAM: " + tf;
                 }
