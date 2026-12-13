@@ -1,6 +1,6 @@
 NBA LockerVision — stroje meczowe w sezonie zasadniczym 2026/27
 Źródło https://lockervision.nba.com/schedule
-Stan harmonogramu na 2026-12-10 (aktualizacja automatyczna)
+Stan harmonogramu na 2026-12-13 (aktualizacja automatyczna)
 1230 meczów od 20 października 2026 r. do 11 kwietnia 2027 r.
 Daty i godziny podano według czasu wschodniego USA (ET).
 Przypisania strojów w przyszłych meczach mogą się zmienić.
@@ -407,12 +407,12 @@ Data (ET) | Godzina (ET) | ID meczu | Goście | Strój gości | Gospodarze | Str
 2026-12-17 | 19:00 | 0022600382 | Dallas Mavericks | Association Edition | Philadelphia 76ers | NBA Specter Edition | dallas-mavericks/DAL_association-edition.jpg | philadelphia-76ers/PHI_nba-specter-edition.jpg
 2026-12-17 | 21:00 | 0022600383 | Atlanta Hawks | Statement Edition | Denver Nuggets | Association Edition | atlanta-hawks/ATL_statement-edition.jpg | denver-nuggets/DEN_association-edition.jpg
 2026-12-18 | 19:00 | 0022600384 | Oklahoma City Thunder | Association Edition | Charlotte Hornets | Icon Edition | oklahoma-city-thunder/OKC_association-edition.jpg | charlotte-hornets/CHA_icon-edition.jpg
-2026-12-18 | 19:00 | 0022600385 | Los Angeles Clippers | Icon Edition | Miami Heat | Association Edition | los-angeles-clippers/LAC_icon-edition.jpg | miami-heat/MIA_association-edition.jpg
 2026-12-18 | 19:00 | 0022600386 | New York Knicks | Association Edition | Washington Wizards | Statement Edition | new-york-knicks/NYK_association-edition.jpg | washington-wizards/WAS_statement-edition.jpg
+2026-12-18 | 19:00 | 0022600390 | Golden State Warriors | Association Edition | Toronto Raptors | Statement Edition | golden-state-warriors/GSW_association-edition.jpg | toronto-raptors/TOR_statement-edition.jpg
 2026-12-18 | 19:30 | 0022600387 | Utah Jazz | Icon Edition | Boston Celtics | Association Edition | utah-jazz/UTA_icon-edition.jpg | boston-celtics/BOS_association-edition.jpg
 2026-12-18 | 19:30 | 0022600388 | Orlando Magic | Icon Edition | Brooklyn Nets | Classic Edition | orlando-magic/ORL_icon-edition.jpg | brooklyn-nets/BKN_classic-edition.jpg
 2026-12-18 | 19:30 | 0022600389 | Cleveland Cavaliers | Association Edition | Detroit Pistons | NBA Specter Edition | cleveland-cavaliers/CLE_association-edition.jpg | detroit-pistons/DET_nba-specter-edition.jpg
-2026-12-18 | 19:30 | 0022600390 | Golden State Warriors | Association Edition | Toronto Raptors | Statement Edition | golden-state-warriors/GSW_association-edition.jpg | toronto-raptors/TOR_statement-edition.jpg
+2026-12-18 | 20:00 | 0022600385 | Los Angeles Clippers | Icon Edition | Miami Heat | Association Edition | los-angeles-clippers/LAC_icon-edition.jpg | miami-heat/MIA_association-edition.jpg
 2026-12-18 | 20:00 | 0022600391 | Houston Rockets | Icon Edition | Memphis Grizzlies | Association Edition | houston-rockets/HOU_icon-edition.jpg | memphis-grizzlies/MEM_association-edition.jpg
 2026-12-18 | 20:00 | 0022600392 | Phoenix Suns | Association Edition | Milwaukee Bucks | Icon Edition | phoenix-suns/PHX_association-edition.jpg | milwaukee-bucks/MIL_icon-edition.jpg
 2026-12-18 | 20:00 | 0022600393 | Los Angeles Lakers | Icon Edition | Minnesota Timberwolves | Icon Edition | los-angeles-lakers/LAL_icon-edition.jpg | minnesota-timberwolves/MIN_icon-edition.jpg
