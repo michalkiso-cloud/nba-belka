@@ -87,6 +87,9 @@ class EntriesView extends View {
     /** Czas podświetlenia zmiany zawodnika (od 3.84: 10 s, wcześniej 5 s). */
     static final long SUB_MS = 10000;
 
+    /** Od 3.87: tło podświetlenia zmiany w kolorze piłki (#EE6730), jednakowe dla obu drużyn; napis prawie czarny (kontrast ok. 6:1). */
+    static final int SUB_BG = 0xFFEE6730, SUB_TXT = 0xFF141414;
+
     /** Siła podświetlenia zmiany (0..1): narasta 0,3 s, trzyma, gaśnie w ostatniej sekundzie. */
     static float subGlow(Espn.Player p) {
         if (p.subAt <= 0) return 0f;
@@ -189,15 +192,15 @@ class EntriesView extends View {
         for (Espn.Player p : list) {
             float g = tv && team != null ? subGlow(p) : 0f;
             if (g > 0f) {
-                // zmiana zawodnika (A/B): tło w kolorze stroju, napis w kolorze liter z koszulki
+                // zmiana zawodnika (A/B): od 3.87 tło w kolorze piłki, wspólne dla obu drużyn (czarne stroje były niewidoczne)
                 anim = true;
                 float r = 2 * getResources().getDisplayMetrics().density;
                 float pad = textPx * 0.3f;
-                hl.setColor(team.color);
+                hl.setColor(SUB_BG);
                 hl.setAlpha(Math.round(255 * g));
                 c.drawRoundRect(x - pad, getHeight() * 0.1f, x + width(p) + pad, getHeight() * 0.9f, r, r, hl);
-                num.setColor(Uniforms.mix(GOLD, team.textColor | 0xFF000000, g));
-                name.setColor(Uniforms.mix(WHITE, team.textColor | 0xFF000000, g));
+                num.setColor(Uniforms.mix(GOLD, SUB_TXT, g));
+                name.setColor(Uniforms.mix(WHITE, SUB_TXT, g));
                 if (g > 0.5f) { num.clearShadowLayer(); name.clearShadowLayer(); }
             }
             if (p.jersey != null && !p.jersey.isEmpty()) {
@@ -214,9 +217,18 @@ class EntriesView extends View {
                 num.setShadowLayer(1, 0, sh, 0xFF000000); name.setShadowLayer(1, 0, sh, 0xFF000000);
             }
             String pt = p.ptsText();
-            if (!pt.isEmpty()) { c.drawText(pt, x, baseline, pts); x += pts.measureText(pt); }
+            if (!pt.isEmpty()) {
+                int pc = pts.getColor();
+                if (g > 0f) pts.setColor(Uniforms.mix(pc, SUB_TXT, g));
+                c.drawText(pt, x, baseline, pts); x += pts.measureText(pt);
+                pts.setColor(pc);
+            }
             String f = p.pfText();
-            if (!f.isEmpty()) { pf.setColor(Espn.Player.pfColor(p.pf)); c.drawText(f, x, baseline, pf); x += pf.measureText(f); }
+            if (!f.isEmpty()) {
+                int fc = Espn.Player.pfColor(p.pf);
+                pf.setColor(g > 0f ? Uniforms.mix(fc, SUB_TXT, g) : fc);
+                c.drawText(f, x, baseline, pf); x += pf.measureText(f);
+            }
             x += gap;
         }
         if (anim) postInvalidateDelayed(40);

@@ -284,16 +284,23 @@ final class BarView {
         return r;
     }
 
-    /** A/B (od 3.79): zawodnik, który właśnie wszedł na boisko – wsunięcie i 5 s podświetlenia w kolorze stroju. */
+    /** A/B (od 3.79): zawodnik, który właśnie wszedł na boisko – wsunięcie i 10 s podświetlenia w kolorze piłki (od 3.87, wspólne dla obu drużyn). */
     private static void subHighlight(LinearLayout r, TextView n, TextView name, Espn.Player p, Espn.Team team,
                                      int side, float density) {
         if (EntriesView.subGlow(p) <= 0f) return;
         long age = android.os.SystemClock.uptimeMillis() - p.subAt;
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(team.color | 0xFF000000);
+        bg.setColor(EntriesView.SUB_BG);
         bg.setCornerRadius(2 * density);
         r.setBackground(bg);
-        int txt = team.textColor | 0xFF000000;
+        int txt = EntriesView.SUB_TXT;
+        // punkty i faule też ciemne na pomarańczu (niebieskie/pomarańczowe były nieczytelne)
+        java.util.List<TextView> extra = new java.util.ArrayList<>();
+        java.util.List<Integer> extraCol = new java.util.ArrayList<>();
+        for (int i = 0; i < r.getChildCount(); i++) {
+            View v = r.getChildAt(i);
+            if (v != n && v != name && v instanceof TextView) { extra.add((TextView) v); extraCol.add(((TextView) v).getCurrentTextColor()); }
+        }
         if (age < 350) Tv.slideIn(r, side, 0, 0, null);
         android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(Math.max(1, EntriesView.SUB_MS - age));
@@ -302,6 +309,7 @@ final class BarView {
             bg.setAlpha(Math.round(255 * g));
             n.setTextColor(Uniforms.mix(0xFFFFC94A, txt, g));
             name.setTextColor(Uniforms.mix(0xFFFFFFFF, txt, g));
+            for (int i = 0; i < extra.size(); i++) extra.get(i).setTextColor(Uniforms.mix(extraCol.get(i), txt, g));
             if (g > 0.5f) name.setShadowLayer(0, 0, 0, 0); else name.setShadowLayer(1, 0, density, 0xFF000000);
         });
         a.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -309,6 +317,7 @@ final class BarView {
                 r.setBackground(null);
                 n.setTextColor(0xFFFFC94A);
                 name.setTextColor(0xFFFFFFFF);
+                for (int i = 0; i < extra.size(); i++) extra.get(i).setTextColor(extraCol.get(i));
                 name.setShadowLayer(1, 0, density, 0xFF000000);
             }
         });

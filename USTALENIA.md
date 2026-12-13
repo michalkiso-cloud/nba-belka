@@ -41,3 +41,6 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 ## Wygląd „telewizyjny” (12.12.2026, 3.79)
 - Nazwiska NIE wersalikami (np. „V. Wembanyama” zajmuje za dużo miejsca) – ani na pasku, ani w składach.
 - Nie robimy: podświetlania zmiany statystyk na pasku, marginesów 5% od krawędzi. Animacje tylko jako opcja (domyślnie wyłączone).
+- Podświetlenie zmiany zawodnika (13.12, 3.87): NIE w kolorze stroju (przy czarnych strojach obu drużyn było niewidoczne),
+  tylko wspólny kolor piłki #EE6730 z prawie czarnym napisem (kontrast ok. 6:1; biały na tym pomarańczu tylko ok. 3:1).
+  Punkty i faule zawodnika też ciemnieją na czas podświetlenia (niebieski/pomarańczowy znikały na tle).

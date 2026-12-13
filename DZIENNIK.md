@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.87 – 13.12.2026: podświetlenie zmiany w kolorze piłki
+- Michał: przy czarnych strojach obu drużyn podświetlenie zmiany (kolor stroju) było niewidoczne. Teraz przez 10 s tło
+  jednakowe dla obu drużyn w kolorze piłki #EE6730, numer/nazwisko/punkty/faule prawie czarne (#141414); potem normalny wygląd.
+- Kod: `EntriesView.SUB_BG/SUB_TXT` (belka pozioma i pionowa), `BarView.subHighlight`.
+- Sprawdzić na TV: czy pomarańcz jest wyraźny i tekst czytelny (piątka w pionie i na belce).
+
 ## 3.86 – 13.12.2026: typ faulu na pasku, BONUS
 - Pasek (po angielsku): zwykłe faule (osobisty, przy rzucie, loose ball, take foul, clear path…) „FOUL”; „OFFENSIVE FOUL” (też szarża),
   „FLAGRANT 1/2”, „DOUBLE FOUL”; techniczne „TECHNICAL | n TF” (n = techniczne zawodnika w meczu), 3 s w obronie „TECHNICAL (DEF. 3 SEC)” bez licznika.
