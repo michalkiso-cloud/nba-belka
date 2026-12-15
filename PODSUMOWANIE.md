@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 13.12.2026, wersja 3.87)
+# NBA Belka – podsumowanie projektu (stan: 15.12.2026, wersja 3.88)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -25,6 +25,7 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
   play-by-play ESPN → punkt odniesienia; dalej czas wg `wallclock` ESPN.
 - Dopasowanie przede wszystkim **po punktach** (zbiórki/asysty bywają później poprawiane w ESPN).
 - **Spadek** dowolnej statystyki w odczycie = korekta stolika, nie akcja.
+- Odczyt różniący się tylko **dopisanymi zawodnikami** = panel się dorysowywał, nowy punkt wyjścia, nie akcja (3.88).
 - Start meczu: puste panel → szukanie rzutu sędziowskiego przeskokami 90 s (studio przed meczem);
   synchronizacja na rzucie sędziowskim: wpis „Jump Ball” ESPN, bez przesunięcia z ustawień (3.76/3.77 to zmieniały –
   Michał ich nie chciał; od 3.78 logika jak w 3.75).

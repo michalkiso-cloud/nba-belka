@@ -618,7 +618,22 @@ final class Live {
         status = "synchronizacja z panelem statystyk…";
         openPanel(0, ok -> {
             if (!ok) { failSync(); return; }
+            afterOpen(gap, 0);
+        });
+    }
+
+    /** Panel otwarty: pusty = przed meczem (rzut sędziowski), inaczej dopasowanie do przebiegu ESPN. */
+    private void afterOpen(int gap, int tries) {
+        if (mode != Mode.SYNC) return;
+        {
             PanelA11y pa = PanelA11y.instance;
+            if (gap < 0 && pa != null && pa.read() == null && shownIdx >= 1 && tries < 3) {
+                // mecz już trwał (coś było na belce) – panel po otwarciu bywa chwilę pusty, zanim się
+                // wczyta; to nie jest studio przed meczem (NOP–LAL 15.12: Guide → „czeka na rzut sędziowski”)
+                status = "czekam, aż panel się wczyta…";
+                h.postDelayed(() -> afterOpen(gap, tries + 1), 1000);
+                return;
+            }
             if (gap < 0 && pa != null && pa.read() == null) {
                 // pusty panel = przed meczem; skład pojawia się tuż po rzucie sędziowskim
                 if (Prefs.skipStudio(ctx) && !BelkaService.virtual && !pbp.gameId.equals(searchedFor)) {
@@ -656,7 +671,7 @@ final class Live {
                 beginWatch();
                 pollBreak();
             }, snaps);
-        });
+        }
     }
 
     // ---------------- szukanie rzutu sędziowskiego (przeskok przez studio) ----------------
@@ -789,6 +804,17 @@ final class Live {
             for (int k = 0; k < Math.min(x.length, y.length); k++) if (y[k] < x[k]) return true;
         }
         return false;
+    }
+
+    /** Czy nowy odczyt różni się od poprzedniego tylko dopisanymi zawodnikami (wartości wspólnych bez zmian). */
+    static boolean onlyAdded(String prev, String now) {
+        java.util.Map<String, int[]> a = parseSig(prev), b = parseSig(now);
+        if (b.size() <= a.size()) return false;
+        for (java.util.Map.Entry<String, int[]> e : a.entrySet()) {
+            int[] y = b.get(e.getKey());
+            if (y == null || !java.util.Arrays.equals(e.getValue(), y)) return false;
+        }
+        return true;
     }
 
     private static java.util.Map<String, int[]> parseSig(String sig) {
@@ -944,7 +970,10 @@ final class Live {
                 Recorder.log("read", "team", key, "sig", now, "partial", partial, "changed", prev != null && !prev.equals(now));
                 if (partial) {
                     // panel jeszcze się rysuje po przełączeniu – pomiń ten odczyt
-                } else if (prev == null || prev.equals(now)) {
+                } else if (prev == null || prev.equals(now) || onlyAdded(prev, now)) {
+                    // onlyAdded: poprzedni odczyt był niepełny (panel dopiero dorysowywał listę zawodników) –
+                    // dopisani zawodnicy to nie akcja, tylko nowy punkt wyjścia (NOP–LAL 15.12, 3.87)
+                    if (prev != null && !prev.equals(now)) Recorder.log("baseline", "team", key);
                     prevSig.put(key, now); prevT.put(key, nowT); prevCount.put(key, s.stats.size());
                     pending.remove(key);
                 } else {

@@ -1,5 +1,16 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.88 – 15.12.2026: fałszywa „zmiana” z niepełnego panelu, Guide w trakcie meczu
+- Nagranie Pelicans @ Lakers (3.87): po 2. przerwie w 1. kwarcie pierwszy odczyt panelu miał tylko 5 zawodników
+  (lista jeszcze się dorysowywała), a nie został uznany za niepełny. Następny, pełny odczyt („dopisani” zawodnicy
+  z punktami) wyglądał jak akcja → punkt odniesienia ok. 1 min za wcześnie: belka i pasek wyprzedzały obraz,
+  a po Guide cofały się (składy przeskakiwały). Teraz różnica tylko w dopisanych zawodnikach = nowy punkt wyjścia
+  (`Live.onlyAdded`, wpis `baseline` w nagraniu), nie akcja.
+- Guide w trakcie meczu: panel tuż po otwarciu bywa pusty → belka uznawała to za studio przed meczem
+  („panel czeka na rzut sędziowski”), zamykała i otwierała panel jeszcze raz. Teraz, gdy na belce już coś było,
+  czeka do 3 s, aż panel się wczyta (`Live.afterOpen`).
+- Sprawdzić: po przerwach i po Guide – czy w nagraniu są wpisy `baseline` zamiast fałszywego `change`, czy panel otwiera się raz.
+
 ## 3.87 – 13.12.2026: podświetlenie zmiany w kolorze piłki
 - Michał: przy czarnych strojach obu drużyn podświetlenie zmiany (kolor stroju) było niewidoczne. Teraz przez 10 s tło
   jednakowe dla obu drużyn w kolorze piłki #EE6730, numer/nazwisko/punkty/faule prawie czarne (#141414); potem normalny wygląd.
