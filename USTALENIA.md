@@ -23,7 +23,8 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - ESPN zapisuje wpisy przerwy/challenge czasem z momentu werdyktu → korekta na moment gwizdka (3.75).
 - Stolik poprawia statystyki (np. zbiórka przepisana na innego zawodnika) → spadek wartości = korekta (3.66).
 - Panel po otwarciu bywa chwilę pusty albo z niepełną listą zawodników (np. 5 z 12) – nie wolno tego brać za studio
-  przed meczem ani za akcję (Pelicans @ Lakers, 15.12, poprawione w 3.88).
+  przed meczem ani za akcję (Pelicans @ Lakers, 15.12, poprawione w 3.88). Przyczyna (Michał, 16.12): nowa wersja
+  aplikacji NBA wsuwa zawodników w panelu po kolei (animacja ok. 1–1,5 s).
 - Panel i ESPN mogą się na stałe różnić zbiórkami/asystami → dopasowanie przede wszystkim po punktach (3.65).
 - Przesunięcie z ustawień (Michał: −2 s) musi działać także przy synchronizacji na rzucie sędziowskim –
   bez niego (3.63–3.75) pasek był spóźniony do 1. przerwy (Jazz @ Lakers, 11.12). Przywrócone w 3.77.
