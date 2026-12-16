@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.89 – 16.12.2026: „SAS: BONUS” zamiast „TEAM: BONUS”
+- Michał: przy karze zamiast „TEAM: BONUS” skrót drużyny PRZECIWNEJ (tej, która rzuca wolne), np. faul CLE w karze → „SAS: BONUS”.
+  Przed karą bez zmian: „TEAM: n” (faule drużyny faulującej). Skrót z ESPN (header → competitors → team.abbreviation), jak na plakietkach.
+- Sprawdzić: napis przy 5. faulu w kwarcie / 2. faulu w ostatnich 2 min.
+
 ## 3.88 – 15.12.2026: fałszywa „zmiana” z niepełnego panelu, Guide w trakcie meczu
 - Nagranie Pelicans @ Lakers (3.87): po 2. przerwie w 1. kwarcie pierwszy odczyt panelu miał tylko 5 zawodników
   (lista jeszcze się dorysowywała), a nie został uznany za niepełny. Następny, pełny odczyt („dopisani” zawodnicy

@@ -156,6 +156,7 @@ final class Pbp {
         // mecz w trakcie: przebieg do tej chwili (NBA Belka odświeża go co kilkanaście sekund)
         Map<String, Map<String, String>> ft0 = new HashMap<>();
         Map<String, List<String>> ls0 = new HashMap<>();
+        Map<String, String> abbr0 = new HashMap<>(); // id drużyny → skrót (do „SAS: BONUS”)
         try {
             JSONArray bt = j.getJSONObject("boxscore").getJSONArray("teams");
             for (int t = 0; t < bt.length(); t++) {
@@ -173,6 +174,8 @@ final class Pbp {
                 for (int k = 0; ls != null && k < ls.length(); k++) q.add(ls.getJSONObject(k).optString("displayValue"));
                 q.add(c.optString("score"));
                 ls0.put(c.optString("id"), q);
+                JSONObject ct = c.optJSONObject("team");
+                if (ct != null) abbr0.put(c.optString("id"), ct.optString("abbreviation"));
             }
         } catch (Exception ignored) { }
         JSONArray plays = j.optJSONArray("plays");
@@ -318,7 +321,12 @@ final class Pbp {
                     // kara (rzuty wolne): ponad limit albo 2. faul drużyny w ostatnich 2 minutach
                     boolean pen = tf > limit || last2 >= 2;
                     if (pen) bonusTeams.add(tid);
-                    line += "  |  TEAM: " + (bonusTeams.contains(tid) ? "BONUS" : String.valueOf(tf));
+                    if (bonusTeams.contains(tid)) {
+                        // w karze: zamiast liczby fauli – skrót drużyny przeciwnej, która rzuca wolne („SAS: BONUS”)
+                        int tt = b.tIdx(tid);
+                        String opp = tt < 0 ? null : abbr0.get(b.teamIds[1 - tt]);
+                        line += "  |  " + (opp == null || opp.isEmpty() ? "OPP" : opp) + ": BONUS";
+                    } else line += "  |  TEAM: " + tf;
                 }
                 ev.add(new String[]{tid, line, "F"});
             }
