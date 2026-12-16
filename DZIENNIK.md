@@ -9,6 +9,7 @@
 - Guide w trakcie meczu: panel tuż po otwarciu bywa pusty → belka uznawała to za studio przed meczem
   („panel czeka na rzut sędziowski”), zamykała i otwierała panel jeszcze raz. Teraz, gdy na belce już coś było,
   czeka do 3 s, aż panel się wczyta (`Live.afterOpen`).
+- Michał na TV (16.12): „zdecydowanie lepiej”.
 - Sprawdzić: po przerwach i po Guide – czy w nagraniu są wpisy `baseline` zamiast fałszywego `change`, czy panel otwiera się raz.
 
 ## 3.87 – 13.12.2026: podświetlenie zmiany w kolorze piłki
