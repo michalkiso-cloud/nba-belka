@@ -1,5 +1,9 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.94 – 17.12.2026: większa pastylka drużyny w stylu Material
+- Michał: w Material pastylka ze skrótem drużyny na pasku wydarzeń trochę większa. Odstęp od krawędzi 2,5 dp (było 4), szersza (+3 dp z każdej strony), skrót o 8% większy.
+- Sprawdzić: czy pastylka nie wygląda na ściśniętą w pasku 36 dp.
+
 ## (bez nowego APK) – 17.12.2026: nowa korekta kolorów strojów
 - Michał zapytał, skąd jasność ×1,5 w `tools/stroje/generuj_stroje.py`: była dobrana na oko (od 3.55, bez pomiaru).
 - Pomiar 19 strojów ze zdjęć sklepu NBA (podgląd: podglad-tv/kolory-strojow.png/html). Nowa reguła `norm()`: kolorowe (nasycenie ≥ 0,3,
