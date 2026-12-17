@@ -129,7 +129,7 @@ final class Uniforms {
                 new int[]{mix(c, 0xFFFFFFFF, 0.25f), c, mix(c, 0xFF000000, 0.15f)});
         if (corners != null) g.setCornerRadii(radii(corners));
         if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(density)), t.borderColor);
-        return withEdges(g, 0xB3FFFFFF, 0x59000000, density, corners);
+        return withEdges(g, 0x00000000, 0x59000000, density, corners); // od 3.91 bez jasnej linii u góry
     }
 
     /** Ciemne tło tekstu z fazowaniem; alpha = krycie (np. 0xE6). */

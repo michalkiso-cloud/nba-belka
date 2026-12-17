@@ -92,7 +92,7 @@ final class Pbp {
     /** Wynik kwartami: idDrużyny → [Q1, Q2, …, razem]. */
     final Map<String, List<String>> lineScore = new HashMap<>(); // punkty zawodników na koniec meczu (do pobrania rekordów)
     /** Statystyki zespołów po akcji: [akcja][drużyna*TS + k]; drużyna 0/1 wg teamIds. */
-    static final int TS = 17; // FGM FGA 3PM 3PA FTM FTA REB AST STL BLK TOV PF OREB DREB PAINT TOVPTS BENCH
+    static final int TS = 21; // FGM FGA 3PM 3PA FTM FTA REB AST STL BLK TOV PF OREB DREB PAINT TOVPTS BENCH TECH LEAD LCHG PTS
     final String[] teamIds = new String[2];
     int[][] tstat;
     final String[] playId; // identyfikator akcji ESPN (do nagrań)
@@ -205,6 +205,7 @@ final class Pbp {
         java.util.Set<Integer> starterIdx = new java.util.HashSet<>();
         for (String st : starters) { Integer si = b.idx.get(st); if (si != null) starterIdx.add(si); }
         int offTovTeam = -1; // drużyna (0/1) w posiadaniu po stracie rywala
+        int lastLeader = 0;  // ostatnie prowadzenie: 1 drużyna 0, −1 drużyna 1 (remis nie zeruje)
         for (int i = 0; i < plays.length(); i++) {
             JSONObject p = plays.getJSONObject(i);
             String type = p.optJSONObject("type") == null ? "" : p.getJSONObject("type").optString("text");
@@ -284,6 +285,23 @@ final class Pbp {
                 else if (p.optBoolean("scoringPlay") && actor == offTovTeam && p.optInt("pointsAttempted") >= 2) offTovTeam = -1;
                 else if (type.startsWith("Free Throw") && actor == offTovTeam && text.matches(".*(1 of 1|2 of 2|3 of 3).*")) offTovTeam = -1;
                 else if (type.equals("End Period")) offTovTeam = -1;
+            }
+            // od 3.91 (tablica w przerwie jak na koniec meczu): faule techniczne, najwyższe prowadzenie, zmiany prowadzenia
+            boolean techT = (type.contains("Technical") || type.contains("Techfoul")) && !type.startsWith("Free Throw") && !type.contains("3-Second");
+            for (int k = 0; techT && k < Math.min(type.startsWith("Double") ? 2 : 1, who.size()); k++)
+                if (who.get(k) >= 0) { int tt = b.tIdx(b.pTeam[who.get(k)]); if (tt >= 0) ts[tt * TS + 17]++; }
+            if (p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
+                int tt = b.tIdx(b.pTeam[who.get(0)]);
+                if (tt >= 0) {
+                    ts[tt * TS + 20] += p.optInt("scoreValue");
+                    int d = ts[20] - ts[TS + 20], after = Integer.signum(d);
+                    if (after != 0) {
+                        if (lastLeader != 0 && after != lastLeader) { ts[19]++; ts[TS + 19]++; }
+                        lastLeader = after;
+                    }
+                    if (d > ts[18]) ts[18] = d;
+                    if (-d > ts[TS + 18]) ts[TS + 18] = -d;
+                }
             }
             b.tstat[i] = ts.clone();
             JSONObject perO = p.optJSONObject("period");
@@ -400,23 +418,28 @@ final class Pbp {
      * Wiersze tablicy na przerwie: {etykieta, goście, gospodarze, lepszy (−1 goście, 1 gospodarze, 0), wcięcie (Boolean)}.
      */
     List<Object[]> boardRows(int i, String awayId, String homeId) {
+        // od 3.91 ten sam układ co tablica na koniec meczu (finalRows); bez „Punktów z kontry” – nie da się ich policzyć z przebiegu
         List<Object[]> r = new ArrayList<>();
         int ta = tIdx(awayId), th = tIdx(homeId);
         if (ta < 0 || th < 0 || i < 0) return r;
         int[] v = tstat[i];
         int A = ta * TS, H = th * TS;
+        shot(r, "Rzuty z gry", v[A], v[A + 1], v[H], v[H + 1]);
+        shot(r, "Za trzy", v[A + 2], v[A + 3], v[H + 2], v[H + 3]);
+        shot(r, "Rzuty wolne", v[A + 4], v[A + 5], v[H + 4], v[H + 5]);
         cnt(r, "Zbiórki", v[A + 6], v[H + 6], true, false);
         cnt(r, "w ataku", v[A + 12], v[H + 12], true, true);
         cnt(r, "w obronie", v[A + 13], v[H + 13], true, true);
         cnt(r, "Asysty", v[A + 7], v[H + 7], true, false);
-        cnt(r, "Straty", v[A + 10], v[H + 10], false, false);
         cnt(r, "Przechwyty", v[A + 8], v[H + 8], true, false);
         cnt(r, "Bloki", v[A + 9], v[H + 9], true, false);
+        cnt(r, "Straty", v[A + 10], v[H + 10], false, false);
         cnt(r, "Faule", v[A + 11], v[H + 11], false, false);
-        shot(r, "Rzuty z gry", v[A], v[A + 1], v[H], v[H + 1]);
-        shot(r, "Za trzy", v[A + 2], v[A + 3], v[H + 2], v[H + 3]);
-        shot(r, "Rzuty wolne", v[A + 4], v[A + 5], v[H + 4], v[H + 5]);
-        cnt(r, "Punkty rezerwowych", v[A + 16], v[H + 16], true, false);
+        cnt(r, "Faule techniczne", v[A + 17], v[H + 17], false, true);
+        cnt(r, "Punkty spod kosza", v[A + 14], v[H + 14], true, false);
+        cnt(r, "Punkty po stratach", v[A + 15], v[H + 15], true, false);
+        cnt(r, "Najwyższe prowadzenie", v[A + 18], v[H + 18], true, false);
+        r.add(new Object[]{"Zmiany prowadzenia", String.valueOf(v[A + 19]), String.valueOf(v[H + 19]), 0, false});
         return r;
     }
 

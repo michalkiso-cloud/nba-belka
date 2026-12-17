@@ -298,7 +298,7 @@ final class Belka {
     private final Runnable hideBoard = this::hideBreakStats;
 
     void showBreakStats(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows, long ms) {
-        showBoard(title, away, home, rows, null, null, ms, false);
+        showBoard(title, away, home, rows, null, null, ms, true); // od 3.91 jak na koniec meczu
     }
 
     /** Tablica statystyk; lineA/lineH = wynik kwartami (tylko na koniec meczu), compact = mniejsze wiersze. */
@@ -415,7 +415,7 @@ final class Belka {
     private View teamHead(Espn.Team tm, float sd) {
         android.widget.TextView t = boardText(tm.abbr, 20, tm.textColor, true);
         t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setBackground(Uniforms.badge(tm, sd));
+        t.setBackground(Uniforms.bevelBadge(tm, sd, null)); // od 3.91 jak plakietka na belce
         t.setPadding(0, 0, 0, 0);
         t.setSingleLine(true);
         t.setIncludeFontPadding(false);

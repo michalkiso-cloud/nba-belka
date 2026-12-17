@@ -1,5 +1,13 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.91 – 17.12.2026: plakietki bez jasnej linii, tablica w przerwie jak na koniec meczu
+- Michał wybrał „bez jasnej linii”: `Uniforms.bevelBadge` bez białej kreski u góry (lustro 25%/15% i ciemna linia u dołu zostają).
+- Nagłówki drużyn na tablicach (przerwa i koniec meczu) w tym samym stylu co plakietka na belce (wcześniej płaskie `Uniforms.badge`).
+- Tablica w przerwie: kolejność wierszy jak `finalRows`, tryb compact. Liczone z przebiegu (Pbp.tstat, TS = 21): nowe faule techniczne,
+  najwyższe prowadzenie, zmiany prowadzenia; pokazane też (liczone wcześniej, ukryte) punkty spod kosza (z położenia rzutu) i po stratach.
+  Pominięte: punkty z kontry (brak w przebiegu), wynik kwartami (to wynik). Usunięte: punkty rezerwowych (nie ma ich na tablicy końcowej).
+- Sprawdzić: liczby w przerwie vs tablica końcowa ESPN (zwłaszcza spod kosza, po stratach, zmiany prowadzenia), czy 19 wierszy mieści się na ekranie.
+
 ## 3.90 – 17.12.2026: słabsze lustro na plakietkach
 - Michał: kolor plakietki (np. bordowe Miami w stroju Statement) wyraźnie inny niż płaskie tło tablic w przerwie.
   Lustro w `Uniforms.bevelBadge`: góra 25% bieli (było 38%), dół 15% ciemniej (było 20%); krawędzie bez zmian.
