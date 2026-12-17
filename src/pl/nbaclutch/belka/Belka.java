@@ -297,11 +297,12 @@ final class Belka {
     private View breakBoard;
     private final Runnable hideBoard = this::hideBreakStats;
 
-    void showBreakStats(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows, long ms) {
-        showBoard(title, away, home, rows, null, null, ms, true); // od 3.91 jak na koniec meczu
+    void showBreakStats(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows,
+                        java.util.List<String> lineA, java.util.List<String> lineH, long ms) {
+        showBoard(title, away, home, rows, lineA, lineH, ms, true); // od 3.91 jak na koniec meczu, od 3.92 z wynikiem kwartami do przerwy
     }
 
-    /** Tablica statystyk; lineA/lineH = wynik kwartami (tylko na koniec meczu), compact = mniejsze wiersze. */
+    /** Tablica statystyk; lineA/lineH = wynik kwartami (koniec meczu, od 3.92 też przerwa), compact = mniejsze wiersze. */
     void showBoard(String title, Espn.Team away, Espn.Team home, java.util.List<Object[]> rows,
                    java.util.List<String> lineA, java.util.List<String> lineH, long ms, boolean compact) {
         Recorder.log("board", "title", title);

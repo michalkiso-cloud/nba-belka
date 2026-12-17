@@ -278,7 +278,8 @@ final class Live {
             Espn.Lineup bl = Belka.get(ctx).lineup();
             if (bl != null) {
                 Belka.get(ctx).showBreakStats(breakTitle(g), bl.game.away, bl.game.home,
-                        pbp.boardRows(g, bl.game.away.id, bl.game.home.id), BOARD_MS);
+                        pbp.boardRows(g, bl.game.away.id, bl.game.home.id),
+                        pbp.lineAt(g, bl.game.away.id), pbp.lineAt(g, bl.game.home.id), BOARD_MS);
                 boardUntil = now + BOARD_MS;
             }
         }

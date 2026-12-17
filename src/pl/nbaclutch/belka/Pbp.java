@@ -102,6 +102,7 @@ final class Pbp {
     final boolean[][] on;        // [akcja][gracz] na boisku
     final boolean[][] played;    // [akcja][gracz] był już na boisku
     final String[] period;       // do statusu (kwarta)
+    final int[][] qScore;        // od 3.92: [akcja] = {kwarty, d0 q1, d1 q1, d0 q2, d1 q2, …} – wynik kwartami do tej akcji
     final List<Integer> gaps = new ArrayList<>(); // indeksy akcji, po których jest długa przerwa
     private final Map<String, Integer> idx = new HashMap<>();
 
@@ -127,6 +128,7 @@ final class Pbp {
         on = new boolean[nPlays][nPlayers];
         played = new boolean[nPlays][nPlayers];
         period = new String[nPlays];
+        qScore = new int[nPlays][];
     }
 
     static Pbp load(String gameId) throws Exception {
@@ -205,6 +207,7 @@ final class Pbp {
         java.util.Set<Integer> starterIdx = new java.util.HashSet<>();
         for (String st : starters) { Integer si = b.idx.get(st); if (si != null) starterIdx.add(si); }
         int offTovTeam = -1; // drużyna (0/1) w posiadaniu po stracie rywala
+        int[] qs = new int[1];   // wynik kwartami narastająco (jak qScore)
         int lastLeader = 0;  // ostatnie prowadzenie: 1 drużyna 0, −1 drużyna 1 (remis nie zeruje)
         for (int i = 0; i < plays.length(); i++) {
             JSONObject p = plays.getJSONObject(i);
@@ -302,6 +305,16 @@ final class Pbp {
                     if (d > ts[18]) ts[18] = d;
                     if (-d > ts[TS + 18]) ts[TS + 18] = -d;
                 }
+            }
+            {
+                JSONObject pq = p.optJSONObject("period");
+                int pn = pq == null ? 0 : pq.optInt("number");
+                if (pn > qs[0]) { int[] n = new int[1 + 2 * pn]; System.arraycopy(qs, 0, n, 0, qs.length); n[0] = pn; qs = n; }
+                if (pn > 0 && p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
+                    int tt = b.tIdx(b.pTeam[who.get(0)]);
+                    if (tt >= 0) qs[1 + 2 * (pn - 1) + tt] += p.optInt("scoreValue");
+                }
+                b.qScore[i] = qs.clone();
             }
             b.tstat[i] = ts.clone();
             JSONObject perO = p.optJSONObject("period");
@@ -440,6 +453,18 @@ final class Pbp {
         cnt(r, "Punkty po stratach", v[A + 15], v[H + 15], true, false);
         cnt(r, "Najwyższe prowadzenie", v[A + 18], v[H + 18], true, false);
         r.add(new Object[]{"Zmiany prowadzenia", String.valueOf(v[A + 19]), String.valueOf(v[H + 19]), 0, false});
+        return r;
+    }
+
+    /** Od 3.92: wynik kwartami do akcji i (kwarty rozegrane i bieżąca, na końcu suma) – jak lineScore na koniec meczu. */
+    List<String> lineAt(int i, String teamId) {
+        int t = tIdx(teamId);
+        if (t < 0 || i < 0 || i >= nPlays || qScore[i] == null || qScore[i][0] == 0) return null;
+        int[] q = qScore[i];
+        List<String> r = new ArrayList<>();
+        int sum = 0;
+        for (int k = 0; k < q[0]; k++) { int v = q[1 + 2 * k + t]; sum += v; r.add(String.valueOf(v)); }
+        r.add(String.valueOf(sum));
         return r;
     }
 
