@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.95 – 17.12.2026: pastylka drużyny w Material – tylko szersza
+- Michał: 3.94 zmieniła za dużo (chodziło tylko o to, by skrót nie dochodził do zaokrąglenia). Wysokość i czcionka jak w 3.93;
+  z każdej strony pastylki odstęp = promień zaokrąglenia + szerokość litery „L” (liczona dla bieżącej czcionki).
+- Sprawdzić: czy skrót (np. LAL) ma po bokach prosty odcinek przed zaokrągleniem.
+
 ## 3.94 – 17.12.2026: większa pastylka drużyny w stylu Material
 - Michał: w Material pastylka ze skrótem drużyny na pasku wydarzeń trochę większa. Odstęp od krawędzi 2,5 dp (było 4), szersza (+3 dp z każdej strony), skrót o 8% większy.
 - Sprawdzić: czy pastylka nie wygląda na ściśniętą w pasku 36 dp.

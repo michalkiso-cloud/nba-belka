@@ -213,13 +213,14 @@ final class Belka {
         float rad = mat ? barH / 2f : hc ? 0 : 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78); Material: pastylka
         if (mat) {
             // Material (3.93): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
-            int in = dp(2.5f * s); // 3.94: pastylka większa (było 4 dp odstępu; Michał)
+            int in = dp(4 * s);
             android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
                     Tv.flat(Tv.M_SURF, new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
             ld.setLayerInset(1, in, in, 0, in);
             badge.setBackground(ld);
-            badge.setPadding(dp(20 * s), 0, dp(16 * s), 0);
-            badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, badge.getTextSize() * 1.08f);
+            // 3.95 (Michał): przed zaokrągleniem z każdej strony odstęp szerokości litery „L”
+            int pr = (barH - 2 * in) / 2, lw = Math.round(badge.getPaint().measureText("L"));
+            badge.setPadding(in + pr + lw, 0, pr + lw, 0);
         } else {
             badge.setBackground(Tv.teamBadge(ctx, t, dens, new float[]{rad, 0, 0, rad}));
             badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
