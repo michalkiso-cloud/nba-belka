@@ -1,5 +1,16 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.93 – 17.12.2026: ustawienie „Styl” (dotychczasowy / Material / kontrast)
+- Michał wybrał z podglądu 7 trendów (podglad-tv/trendy-3.92.*) warianty 2 i 7 jako OPCJĘ, obok dotychczasowego wyglądu.
+  Nowe ustawienie „Styl” (`Prefs.style`, `Tv.mat/hc/teamBadge/panel/numColor`), niezależne od „Animacja” (bez/A/B).
+  - **Material**: pasek jako ciemna pastylka (#1D1B20, 93%), w niej płaska plakietka w kolorze stroju; kolumny składów z rogami 14 dp,
+    nagłówek-pastylka, numery w pastylkach w ciemnym odcieniu stroju; bez chipów przy statystykach, bez wyróżniania akcji na pasku.
+  - **Kontrast**: czarne, nieprzezroczyste tło, płaska plakietka, bez białych obwódek i kresek, numery żółte #FFD400, tekst paska o stopień grubszy,
+    bez żółtego wyróżnienia na pasku.
+  - W obu: bez linii w kolorze stroju z zestawu B i bez cienia pod napisami; podświetlenie zmiany zawodnika bez zmian (#EE6730).
+  - Tablice w przerwie i po meczu bez zmian; belka pozioma dostaje tylko tło i plakietkę stylu.
+- Sprawdzić na TV: czytelność obu stylów na jasnym parkiecie, wysokość paska w Material (36 dp), czy nic nie jest ucinane.
+
 ## 3.92 – 17.12.2026: wynik kwartami w przerwie (do chwili przerwy)
 - Michał: tablica w przerwie z wynikiem kwartami jak na koniec meczu, ale tylko do chwili przerwy.
   `Pbp.qScore` (wynik kwartami narastająco po każdej akcji, z scoreValue), `Pbp.lineAt(g, team)`; kwarty rozegrane + bieżąca, na końcu suma.

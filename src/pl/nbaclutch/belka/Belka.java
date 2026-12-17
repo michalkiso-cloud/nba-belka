@@ -208,18 +208,30 @@ final class Belka {
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
-        float rad = 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78)
-        badge.setBackground(Uniforms.bevelBadge(t, dens, new float[]{rad, 0, 0, rad}));
-        if (t.textColor == 0xFFFFFFFF) badge.setShadowLayer(2, 0, dens, 0x99000000);
-        badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
-        row.addView(badge, new android.widget.LinearLayout.LayoutParams(-2, dp(32 * s)));
+        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx);
+        int barH = dp((mat ? 36 : 32) * s);
+        float rad = mat ? barH / 2f : hc ? 0 : 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78); Material: pastylka
+        if (mat) {
+            // Material (3.93): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
+            int in = dp(4 * s);
+            android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                    Tv.flat(Tv.M_SURF, new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
+            ld.setLayerInset(1, in, in, 0, in);
+            badge.setBackground(ld);
+            badge.setPadding(dp(17 * s), 0, dp(13 * s), 0);
+        } else {
+            badge.setBackground(Tv.teamBadge(ctx, t, dens, new float[]{rad, 0, 0, rad}));
+            badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
+        }
+        if (t.textColor == 0xFFFFFFFF && !mat && !hc) badge.setShadowLayer(2, 0, dens, 0x99000000);
+        row.addView(badge, new android.widget.LinearLayout.LayoutParams(-2, barH));
         android.widget.TextView tx = new android.widget.TextView(ctx);
         tx.setText((String) e[1]);
-        tx.setTextColor(0xFFFFFFFF);
-        tx.setBackground(tvB
+        tx.setTextColor(Tv.nameColor(ctx));
+        tx.setBackground(tvB && !mat && !hc
                 ? Uniforms.withAccent(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}), t.color, dens, false, 0, (int) rad)
-                : Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}));
-        tx.setShadowLayer(1, 0, dens, 0xFF000000);
+                : Tv.panel(ctx, 0xE6, dens, new float[]{0, rad, rad, 0}));
+        if (!mat && !hc) tx.setShadowLayer(1, 0, dens, 0xFF000000);
         tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         tx.setGravity(Gravity.CENTER_VERTICAL);
         int wgt = Prefs.tWeight(ctx);
@@ -230,7 +242,8 @@ final class Belka {
             tx.setTypeface(Tv.barFont(ctx, wgt == 0 ? 400 : wgt == 1 ? 500 : 700));
             tx.setFontFeatureSettings("tnum");
             tx.setText(Tv.barText(ctx, (String) e[1]));
-            tx.setShadowLayer(3.5f * dens, 0, 2f * dens, 0xFF000000); // od 3.83 (3.82: 2,5/1,5): wyraźniejszy cień (Michał: „jakby go nie było”)
+            if (hc) tx.setTypeface(Tv.barFont(ctx, wgt == 2 ? 700 : 600)); // kontrast: o stopień grubsza
+            if (!mat && !hc) tx.setShadowLayer(3.5f * dens, 0, 2f * dens, 0xFF000000); // od 3.83 (3.82: 2,5/1,5): wyraźniejszy cień (Michał: „jakby go nie było”)
         }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);
@@ -239,7 +252,7 @@ final class Belka {
         // szerokość wyliczona z tekstu (z zapasem), żeby nic nie było obcinane;
         // gdy tekst nie mieści się na ekranie – mniejsza czcionka
         int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
-        float badgeW = badge.getPaint().measureText(t.abbr) + dp(24 * s);
+        float badgeW = badge.getPaint().measureText(t.abbr) + badge.getPaddingLeft() + badge.getPaddingRight();
         int maxText = (int) (screenW * 0.96f - badgeW);
         float tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
         if (tw > maxText) {
@@ -247,7 +260,7 @@ final class Belka {
             tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * k);
             tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
         }
-        row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), dp(32 * s)));
+        row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), barH));
 
         if (ticker != null) { try { wm.removeView(ticker); } catch (Exception ignored) { } ticker = null; }
         int pos = Prefs.posFor(ctx, curFeed);

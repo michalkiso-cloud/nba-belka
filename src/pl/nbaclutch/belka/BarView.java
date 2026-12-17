@@ -113,9 +113,9 @@ final class BarView {
         r.setOrientation(LinearLayout.HORIZONTAL);
         float dens = c.getResources().getDisplayMetrics().density;
         boolean tv = Tv.on(c);
-        r.setBackground(Tv.b(c)
+        r.setBackground(Tv.b(c) && Tv.style(c) == 0
                 ? Uniforms.withAccent(Uniforms.bevelDark(0xEB, dens, null), team.color, dens, true, 0, 0)
-                : Uniforms.bevelDark(0xEB, dens, null));
+                : Tv.panel(c, 0xEB, dens, null));
 
         TextView badge = new TextView(c);
         badge.setText(team.abbr);
@@ -125,8 +125,8 @@ final class BarView {
         badge.setGravity(Gravity.CENTER);
         badge.setSingleLine(true);
         badge.setIncludeFontPadding(false);
-        badge.setBackground(Uniforms.bevelBadge(team, dens, null));
-        if (team.textColor == 0xFFFFFFFF) badge.setShadowLayer(2, 0, dens, 0x99000000);
+        badge.setBackground(Tv.teamBadge(c, team, dens, null));
+        if (team.textColor == 0xFFFFFFFF && Tv.style(c) == 0) badge.setShadowLayer(2, 0, dens, 0x99000000);
         r.addView(badge, new LinearLayout.LayoutParams(badgeW, rowH));
 
         List<Espn.Player>[] sb = splitLists(players);
@@ -173,9 +173,11 @@ final class BarView {
                                float sd, int rowH, float textPx, float density, int side) {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setBackground(Uniforms.bevelDark(0xE6, density, null));
-        boolean tv = Tv.on(c), tvB = Tv.b(c);
-        if (tvB) Tv.shadow(col, 3 * density, 4 * density, true);
+        boolean tv = Tv.on(c), tvB = Tv.b(c), mat = Tv.mat(c), hc = Tv.hc(c);
+        float cr = mat ? 14 * sd : 3 * density;
+        col.setBackground(Tv.panel(c, 0xE6, density, mat ? new float[]{cr, cr, cr, cr} : null));
+        if (mat) { col.setPadding((int) (4 * sd), (int) (4 * sd), (int) (4 * sd), (int) (2 * sd)); Tv.shadow(col, cr, tvB ? 4 * density : 0, true); }
+        else if (tvB) Tv.shadow(col, cr, 4 * density, true);
 
         TextView head = new TextView(c);
         head.setText(team.abbr);
@@ -184,14 +186,18 @@ final class BarView {
         head.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
         head.setGravity(Gravity.CENTER);
         head.setIncludeFontPadding(false);
-        head.setBackground(Uniforms.bevelBadge(team, density, null));
-        if (team.textColor == 0xFFFFFFFF) head.setShadowLayer(2, 0, density, 0x99000000);
-        col.addView(head, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (rowH * 1.15f)));
+        int headH = (int) (rowH * (mat ? 1.3f : 1.15f));
+        float hr = mat ? headH / 2f : 0;
+        head.setBackground(Tv.teamBadge(c, team, density, mat ? new float[]{hr, hr, hr, hr} : null));
+        if (team.textColor == 0xFFFFFFFF && Tv.style(c) == 0) head.setShadowLayer(2, 0, density, 0x99000000);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, headH);
+        if (mat) hlp.bottomMargin = (int) (3 * sd);
+        col.addView(head, hlp);
 
         View accent = new View(c);
         accent.setBackgroundColor(0xFFC8102E);
         // od 3.80: w B bez linii pod skrótem drużyny (Michał: niepotrzebna)
-        if (!tvB) col.addView(accent, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) density)));
+        if (!tvB && Tv.style(c) == 0) col.addView(accent, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) density)));
 
         List<Espn.Player>[] sb = splitLists(players);
         boolean doSplit = split && !sb[0].isEmpty();
@@ -204,7 +210,7 @@ final class BarView {
         bp.setTextSize(textPx);
         float numW = 0;
         for (Espn.Player p : players) numW = Math.max(numW, bp.measureText(p.jersey == null ? "" : p.jersey));
-        int numPx = (int) Math.ceil(numW) + 2;
+        int numPx = (int) Math.ceil(numW) + 2 + (mat ? (int) (10 * sd) : 0);
 
         int padTop = (int) (2 * sd);
         col.addView(new View(c), new LinearLayout.LayoutParams(1, padTop));
@@ -230,28 +236,41 @@ final class BarView {
 
     private static View playerRow(Context c, Espn.Player p, int numPx, int rowH, float textPx, float sd,
                                   Espn.Team team, int side) {
-        boolean tv = Tv.on(c);
+        boolean tv = Tv.on(c), mat = Tv.mat(c), hc = Tv.hc(c);
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
-        r.setPadding((int) (7 * sd), 0, (int) (9 * sd), 0);
+        r.setPadding((int) ((mat ? 1 : 7) * sd), 0, (int) (9 * sd), 0);
+        if (mat) rowH = (int) (rowH * 1.12f);
 
         TextView n = new TextView(c);
         n.setText(p.jersey == null ? "" : p.jersey);
         n.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
-        n.setTextColor(0xFFFFC94A);
+        n.setTextColor(Tv.numColor(c, team));
         n.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
         if (tv) n.setFontFeatureSettings("tnum");
         n.setIncludeFontPadding(false);
         n.setSingleLine(true);
-        n.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        r.addView(n, new LinearLayout.LayoutParams(numPx, rowH));
+        if (mat) {
+            // Material: numer w „pastylce” w ciemnym odcieniu koloru stroju
+            n.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * 0.88f);
+            n.setGravity(Gravity.CENTER);
+            int ph = (int) (rowH * 0.84f);
+            n.setBackground(Tv.flat(Tv.numPill(team), new float[]{ph / 2f, ph / 2f, ph / 2f, ph / 2f}));
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(numPx, ph);
+            nlp.gravity = Gravity.CENTER_VERTICAL;
+            r.addView(n, nlp);
+        } else {
+            n.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+            r.addView(n, new LinearLayout.LayoutParams(numPx, rowH));
+        }
 
         TextView name = new TextView(c);
         name.setText(p.name);
         name.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
-        name.setTextColor(Color.WHITE);
-        name.setShadowLayer(1, 0, c.getResources().getDisplayMetrics().density, 0xFF000000);
+        name.setTextColor(Tv.nameColor(c));
+        if (!mat && !hc) name.setShadowLayer(1, 0, c.getResources().getDisplayMetrics().density, 0xFF000000);
         if (tv) name.setTypeface(Tv.cond(1));
+        if (hc) name.setTypeface(tv ? Tv.barFont(c, 600) : Typeface.DEFAULT_BOLD);
         name.setIncludeFontPadding(false);
         name.setSingleLine(true);
         name.setGravity(Gravity.CENTER_VERTICAL);
@@ -280,18 +299,19 @@ final class BarView {
             f.setGravity(Gravity.CENTER_VERTICAL);
             r.addView(f, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, rowH));
         }
-        if (tv) subHighlight(r, n, name, p, team, side, c.getResources().getDisplayMetrics().density);
+        if (tv) subHighlight(r, n, name, p, team, side, c.getResources().getDisplayMetrics().density, mat ? 8 : 2, !mat && !hc);
         return r;
     }
 
     /** A/B (od 3.79): zawodnik, który właśnie wszedł na boisko – wsunięcie i 10 s podświetlenia w kolorze piłki (od 3.87, wspólne dla obu drużyn). */
     private static void subHighlight(LinearLayout r, TextView n, TextView name, Espn.Player p, Espn.Team team,
-                                     int side, float density) {
+                                     int side, float density, int cornerDp, boolean nameShadow) {
+        final int numCol = n.getCurrentTextColor(), nameCol = name.getCurrentTextColor();
         if (EntriesView.subGlow(p) <= 0f) return;
         long age = android.os.SystemClock.uptimeMillis() - p.subAt;
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(EntriesView.SUB_BG);
-        bg.setCornerRadius(2 * density);
+        bg.setCornerRadius(cornerDp * density);
         r.setBackground(bg);
         int txt = EntriesView.SUB_TXT;
         // punkty i faule też ciemne na pomarańczu (niebieskie/pomarańczowe były nieczytelne)
@@ -307,18 +327,18 @@ final class BarView {
         a.addUpdateListener(an -> {
             float g = EntriesView.subGlow(p);
             bg.setAlpha(Math.round(255 * g));
-            n.setTextColor(Uniforms.mix(0xFFFFC94A, txt, g));
-            name.setTextColor(Uniforms.mix(0xFFFFFFFF, txt, g));
+            n.setTextColor(Uniforms.mix(numCol, txt, g));
+            name.setTextColor(Uniforms.mix(nameCol, txt, g));
             for (int i = 0; i < extra.size(); i++) extra.get(i).setTextColor(Uniforms.mix(extraCol.get(i), txt, g));
-            if (g > 0.5f) name.setShadowLayer(0, 0, 0, 0); else name.setShadowLayer(1, 0, density, 0xFF000000);
+            if (g > 0.5f || !nameShadow) name.setShadowLayer(0, 0, 0, 0); else name.setShadowLayer(1, 0, density, 0xFF000000);
         });
         a.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(android.animation.Animator an) {
                 r.setBackground(null);
-                n.setTextColor(0xFFFFC94A);
-                name.setTextColor(0xFFFFFFFF);
+                n.setTextColor(numCol);
+                name.setTextColor(nameCol);
                 for (int i = 0; i < extra.size(); i++) extra.get(i).setTextColor(extraCol.get(i));
-                name.setShadowLayer(1, 0, density, 0xFF000000);
+                if (nameShadow) name.setShadowLayer(1, 0, density, 0xFF000000);
             }
         });
         r.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {

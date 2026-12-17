@@ -79,12 +79,16 @@ final class Prefs {
     static final String[] ANIM_LABELS = {"bez animacji (jak dotychczas)", "A – wsuwanie + wąska czcionka", "B – jak A + linia w kolorze stroju, cień"};
     static int anim(Context c) { return Math.min(sp(c).getInt("anim", 0), ANIM_LABELS.length - 1); }
 
+    /** Styl belki i paska (od 3.93, podgląd trendy-3.92): 0 = dotychczasowy, 1 = Material, 2 = kontrast. */
+    static final String[] STYLE_LABELS = {"dotychczasowy (fazowany)", "Material (zaokrąglony)", "kontrast (czarny)"};
+    static int style(Context c) { return Math.min(sp(c).getInt("style", 0), STYLE_LABELS.length - 1); }
+
     static int mode(Context c) { return sp(c).getInt("mode", 0); }
     static int size(Context c) { return sp(c).getInt("size", 1); }
     static int speed(Context c) { return Math.min(sp(c).getInt("speed", 1), SPEED_MS.length - 1); }
 
     static int cycle(Context c, String key, int max) {
-        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2") || key.equals("anim")) ? 0 : key.equals("offset2") ? 4 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
+        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2") || key.equals("anim") || key.equals("style")) ? 0 : key.equals("offset2") ? 4 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
         int v = (sp(c).getInt(key, def) + 1) % max;
         sp(c).edit().putInt(key, v).apply();
         return v;

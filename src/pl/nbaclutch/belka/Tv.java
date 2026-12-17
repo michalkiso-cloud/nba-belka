@@ -25,6 +25,48 @@ final class Tv {
     static boolean on(Context c) { return Prefs.anim(c) >= 1; }
     static boolean b(Context c) { return Prefs.anim(c) == 2; }
 
+    // ---------------- styl (od 3.93): 0 dotychczasowy, 1 Material, 2 kontrast ----------------
+    static int style(Context c) { return Prefs.style(c); }
+    static boolean mat(Context c) { return Prefs.style(c) == 1; }
+    static boolean hc(Context c) { return Prefs.style(c) == 2; }
+    /** Material: ciemna powierzchnia (ok. 93%) i jasny tekst. */
+    static final int M_SURF = 0xEE1D1B20, M_TEXT = 0xFFE6E0E9;
+    static final int HC_BG = 0xFF000000, HC_NUM = 0xFFFFD400;
+
+    /** Kolor numerów w składzie. */
+    static int numColor(Context c, Espn.Team t) {
+        if (mat(c)) return Uniforms.mix(t.color | 0xFF000000, 0xFFFFFFFF, 0.72f);
+        if (hc(c)) return HC_NUM;
+        return 0xFFFFC94A;
+    }
+    /** Material: tło „pastylki” z numerem – ciemny odcień koloru stroju. */
+    static int numPill(Espn.Team t) { return Uniforms.mix(t.color | 0xFF000000, 0xFF000000, 0.55f); }
+    static int nameColor(Context c) { return mat(c) ? M_TEXT : 0xFFFFFFFF; }
+
+    static android.graphics.drawable.GradientDrawable flat(int color, float[] corners) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(color);
+        if (corners != null) {
+            float[] r = new float[8];
+            for (int i = 0; i < 4; i++) { r[2 * i] = corners[i]; r[2 * i + 1] = corners[i]; }
+            g.setCornerRadii(r);
+        }
+        return g;
+    }
+    /** Plakietka drużyny: fazowana (styl 0) albo płaska w kolorze stroju. */
+    static android.graphics.drawable.Drawable teamBadge(Context c, Espn.Team t, float dens, float[] corners) {
+        if (style(c) == 0) return Uniforms.bevelBadge(t, dens, corners);
+        android.graphics.drawable.GradientDrawable g = flat(t.color, corners);
+        if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(dens)), t.borderColor);
+        return g;
+    }
+    /** Tło tekstu: fazowana ciemna tabliczka (styl 0), powierzchnia Material albo czerń. */
+    static android.graphics.drawable.Drawable panel(Context c, int alpha, float dens, float[] corners) {
+        if (mat(c)) return flat(M_SURF, corners);
+        if (hc(c)) return flat(HC_BG, corners);
+        return Uniforms.bevelDark(alpha, dens, corners);
+    }
+
     /** Powiększenie tekstu przy węższej czcionce (mieści się przy podobnej szerokości). */
     static final float TEXT_K = 1.1f;
     static final float LINEUP_K = 1.08f;
