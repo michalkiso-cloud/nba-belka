@@ -119,14 +119,14 @@ final class Uniforms {
         return d;
     }
 
-    // ---------- wygląd „fazowanej tabliczki” (od 3.78): jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź ----------
+    // ---------- wygląd „fazowanej tabliczki” (od 3.78): jaśniejsza góra, ciemniejszy dół; od 3.90 słabsze lustro 25%/15%, jasna/ciemna krawędź ----------
 
     /** Plakietka drużyny w kolorze stroju na ten mecz, z fazowaniem. corners: {lewy-górny, prawy-górny, prawy-dolny, lewy-dolny} w px. */
     static android.graphics.drawable.Drawable bevelBadge(Espn.Team t, float density, float[] corners) {
         int c = t.color;
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{mix(c, 0xFFFFFFFF, 0.38f), c, mix(c, 0xFF000000, 0.20f)});
+                new int[]{mix(c, 0xFFFFFFFF, 0.25f), c, mix(c, 0xFF000000, 0.15f)});
         if (corners != null) g.setCornerRadii(radii(corners));
         if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(density)), t.borderColor);
         return withEdges(g, 0xB3FFFFFF, 0x59000000, density, corners);

@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.90 – 17.12.2026: słabsze lustro na plakietkach
+- Michał: kolor plakietki (np. bordowe Miami w stroju Statement) wyraźnie inny niż płaskie tło tablic w przerwie.
+  Lustro w `Uniforms.bevelBadge`: góra 25% bieli (było 38%), dół 15% ciemniej (było 20%); krawędzie bez zmian.
+  Podgląd wariantów: podglad-tv/lustro-warianty.html/png (odrzucone: ramka i faktura „jak w transmisji”).
+- Sprawdzić na TV: czy kolor na belce jest bliższy tłu z przerwy, a fazowanie nadal widoczne.
+
 ## 3.89 – 16.12.2026: „SAS: BONUS” zamiast „TEAM: BONUS”
 - Michał: przy karze zamiast „TEAM: BONUS” skrót drużyny PRZECIWNEJ (tej, która rzuca wolne), np. faul CLE w karze → „SAS: BONUS”.
   Przed karą bez zmian: „TEAM: n” (faule drużyny faulującej). Skrót z ESPN (header → competitors → team.abbreviation), jak na plakietkach.
