@@ -43,14 +43,21 @@ def extract(img_dir):
 
 
 def norm(h, fg=False):
-    """Grafiki są w cieniu: białe → f4f4f4, kolorowe jaśniej (×1,5), czarne bez zmian."""
+    """Korekta koloru z grafiki LockerVision (17.12.2026, pomiar 19 strojów ze zdjęć sklepu NBA):
+    białe → f4f4f4; szare/srebrne (małe nasycenie) jasność ×1,5; kolorowe (nasycenie ≥ 0,3, jasność > 0,25)
+    jasność ×1,2 i nasycenie ×1,15; ciemne bez zmian. Kolor numeru (fg) jak dawniej ×1,5. Śr. odchyłka od sklepu ΔE ok. 10,5 (było 14,4 przy ×1,5).
+    Odstają nadal stroje, które LockerVision renderuje za ciemno (np. MIA Statement) – patrz USTALENIA.md."""
     r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     H, S, V = colorsys.rgb_to_hsv(r, g, b)
     if S < 0.12 and V > 0.55:
         return 'f4f4f4'
-    V = min(1, V * 1.5) if V > 0.15 else V
-    if not fg:
-        S = min(1, S * 1.1)
+    if fg:  # kolor numeru (obwódka przy czarnych strojach) – bez zmian względem 3.55
+        V = min(1, V * 1.5) if V > 0.15 else V
+    elif S >= 0.3 and V > 0.25:
+        V = min(1, V * 1.2)
+        S = min(1, S * 1.15)
+    elif S < 0.12 and V > 0.15:
+        V = min(1, V * 1.5)
     r, g, b = colorsys.hsv_to_rgb(H, S, V)
     return '%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
 

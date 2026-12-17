@@ -35,6 +35,11 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Długość przerw (182 mecze, XI–XII 2026): bloki reklamowe (1. i 2. przerwa w kwarcie) prawie zawsze ≥ 2:55,
   kolejne przerwy zwykle < 2:55 i nie są wycinane; końce kwart zawsze traktowane jako długie.
 
+- Kolory strojów (17.12.2026): grafiki LockerVision mają różne oświetlenie dla każdego stroju (MIA Statement wyrenderowane jako
+  brązowawy bordo, w sklepie czerwień #8a1426). Sprawdzone i odrzucone jako wspólna reguła (walidacja „bez jednego”): macierz barw 3×3,
+  korekta zależna od odcienia, krzywa Lab, kolory marki klubu, odczyt oświetlonej części grafiki – wszystkie gorsze od prostej
+  reguły ×1,2 / nasycenie ×1,15. Ręcznej tabeli kolorów Michał nie chce (co sezon brak bazy).
+
 ## Pomysły odrzucone przez Michała
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
 - Automatyczne aktualizacje APK przez GitHub – aktualizacje zostają ręcznie (Termux).

@@ -1,5 +1,13 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## (bez nowego APK) – 17.12.2026: nowa korekta kolorów strojów
+- Michał zapytał, skąd jasność ×1,5 w `tools/stroje/generuj_stroje.py`: była dobrana na oko (od 3.55, bez pomiaru).
+- Pomiar 19 strojów ze zdjęć sklepu NBA (podgląd: podglad-tv/kolory-strojow.png/html). Nowa reguła `norm()`: kolorowe (nasycenie ≥ 0,3,
+  jasność > 0,25) jasność ×1,2 i nasycenie ×1,15; białe f4f4f4; szare/srebrne ×1,5; ciemne bez zmian; kolor numeru jak dawniej.
+  Śr. odchyłka od sklepu ΔE 14,4 → 10,5 (przepalone czerwienie HOU/PHI/WAS i niebieskie wyraźnie bliżej).
+- Przeliczone `assets/uniforms.txt` – belka pobierze je sama (raz na dobę), bez instalacji APK.
+- Sprawdzić na TV: kolory plakietek, zwłaszcza Memphis Statement i złoty Lakers (teraz trochę bledsze) oraz ciemne granaty (mogą dostać obwódkę).
+
 ## 3.93 – 17.12.2026: ustawienie „Styl” (dotychczasowy / Material / kontrast)
 - Michał wybrał z podglądu 7 trendów (podglad-tv/trendy-3.92.*) warianty 2 i 7 jako OPCJĘ, obok dotychczasowego wyglądu.
   Nowe ustawienie „Styl” (`Prefs.style`, `Tv.mat/hc/teamBadge/panel/numColor`), niezależne od „Animacja” (bez/A/B).
