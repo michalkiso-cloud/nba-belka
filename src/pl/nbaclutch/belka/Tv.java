@@ -41,7 +41,8 @@ final class Tv {
     }
     /** Material: tło „pastylki” z numerem – ciemny odcień koloru stroju. */
     static int numPill(Espn.Team t) { return Uniforms.mix(t.color | 0xFF000000, 0xFF000000, 0.55f); }
-    static int nameColor(Context c) { return mat(c) ? M_TEXT : 0xFFFFFFFF; }
+    /** Od 3.96 we wszystkich stylach czysta biel (Michał: #E6E0E9 w Material za słabo widoczny na TV). */
+    static int nameColor(Context c) { return 0xFFFFFFFF; }
 
     static android.graphics.drawable.GradientDrawable flat(int color, float[] corners) {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();

@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.96 – 18.12.2026: Material – biały tekst
+- Michał: przygaszony tekst Material (#E6E0E9) słabo widoczny na TV. Pasek i nazwiska w składach teraz czysta biel jak w dotychczasowym (`Tv.nameColor`).
+  Cienia pod tekstem w Material nadal brak (Michał: nie pasuje do tego stylu). Nic więcej nie zmieniono.
+- Sprawdzić: czytelność paska Material na TV.
+
 ## 3.95 – 17.12.2026: pastylka drużyny w Material – tylko szersza
 - Michał: 3.94 zmieniła za dużo (chodziło tylko o to, by skrót nie dochodził do zaokrąglenia). Wysokość i czcionka jak w 3.93;
   z każdej strony pastylki odstęp = promień zaokrąglenia + szerokość litery „L” (liczona dla bieżącej czcionki).
