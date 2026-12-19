@@ -188,10 +188,21 @@ final class Belka {
         return tx.getPaint().measureText(text);
     }
 
+    /** Paski w trakcie chowania – nie dostają już cienia (3.97). */
+    private final java.util.Set<View> hidingRows = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private void tvHideEvent(View v, Runnable end) {
         Object[] tag = (Object[]) v.getTag();
         View badge = (View) tag[0], tx = (View) tag[1];
         int dir = (Integer) tag[2];
+        // 3.97: cień (elevation) jest liczony z obrysu całego paska, więc przy zwijaniu zostawał sam jako „poświata” –
+        // gaśnie razem z początkiem chowania
+        if (badge.getParent() instanceof View) {
+            View row = (View) badge.getParent();
+            hidingRows.add(row);
+            row.animate().cancel();
+            row.animate().setListener(null).z(0).setStartDelay(0).setDuration(120).start();
+        }
         Tv.collapse(tx, () -> Tv.slideOut(badge, 0, dir, 0, end));
     }
 
@@ -277,7 +288,7 @@ final class Belka {
             f.addView(row);
             win = f;
             final android.widget.LinearLayout r0 = row;
-            row.postDelayed(() -> r0.setElevation(4 * dens), 560);
+            row.postDelayed(() -> { if (!hidingRows.contains(r0)) r0.setElevation(4 * dens); }, 560);
         }
         if (tv) win.setTag(new Object[]{badge, tx, dir});
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(

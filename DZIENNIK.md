@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.97 – 19.12.2026: bez „poświaty” po zniknięciu paska (zestaw B)
+- Michał: przy chowaniu animowanego paska zostawała poświata. Przyczyna: cień (elevation 4 dp) liczony z obrysu całego paska –
+  tekst się zwijał, plakietka chowała, a cień prostokąta zostawał do usunięcia okna. Teraz cień gaśnie (120 ms) na początku chowania,
+  a pasek chowany przed upływem 560 ms w ogóle cienia nie dostaje (`Belka.tvHideEvent`, `hidingRows`). Nic więcej nie zmieniono.
+- Sprawdzić: czy po zniknięciu paska nic nie zostaje; czy cień przy wyświetlaniu jest jak wcześniej.
+
 ## 3.96 – 18.12.2026: Material – biały tekst
 - Michał: przygaszony tekst Material (#E6E0E9) słabo widoczny na TV. Pasek i nazwiska w składach teraz czysta biel jak w dotychczasowym (`Tv.nameColor`).
   Cienia pod tekstem w Material nadal brak (Michał: nie pasuje do tego stylu). Nic więcej nie zmieniono.
