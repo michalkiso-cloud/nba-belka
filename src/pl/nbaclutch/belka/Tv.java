@@ -26,9 +26,13 @@ final class Tv {
     static boolean b(Context c) { return Prefs.anim(c) == 2; }
 
     // ---------------- styl (od 3.93): 0 dotychczasowy, 1 Material, 2 kontrast ----------------
-    static int style(Context c) { return Prefs.style(c); }
-    static boolean mat(Context c) { return Prefs.style(c) == 1; }
-    static boolean hc(Context c) { return Prefs.style(c) == 2; }
+    /** Rodzaj wyglądu: 0 dotychczasowy, 1 Material (też „Material z lustrem”), 2 kontrast, 3 szkło. */
+    static int style(Context c) { int s = Prefs.style(c); return s == 3 ? 1 : s == 4 ? 3 : s; }
+    static boolean mat(Context c) { return style(c) == 1; }
+    static boolean hc(Context c) { return style(c) == 2; }
+    static boolean glass(Context c) { return style(c) == 3; }
+    /** Kształt zaokrąglony (pastylki, karty): Material i szkło. */
+    static boolean round(Context c) { int s = style(c); return s == 1 || s == 3; }
     /** Material: ciemna powierzchnia (ok. 93%) i jasny tekst. */
     static final int M_TEXT = 0xFFE6E0E9;
     /** Tło Material z kryciem z ustawień (od 3.99). */
@@ -40,6 +44,7 @@ final class Tv {
     static int numColor(Context c, Espn.Team t) {
         if (mat(c)) return Uniforms.mix(t.color | 0xFF000000, 0xFFFFFFFF, 0.72f);
         if (hc(c)) return HC_NUM;
+        if (glass(c)) return 0xFFFFE39A;
         return 0xFFFFC94A;
     }
     /** Material: tło „pastylki” z numerem – ciemny odcień koloru stroju. */
@@ -58,8 +63,9 @@ final class Tv {
         return g;
     }
     /** Plakietka drużyny: fazowana (styl 0) albo płaska w kolorze stroju. */
-    static boolean mirror(Context c) { int m = Prefs.mirror(c); return m == 0 ? style(c) == 0 : m == 1; }
+    static boolean mirror(Context c) { int m = Prefs.mirror(c); return m == 0 ? (style(c) == 0 || Prefs.style(c) == 3) : m == 1; }
     static android.graphics.drawable.Drawable teamBadge(Context c, Espn.Team t, float dens, float[] corners) {
+        if (glass(c) && Prefs.mirror(c) == 0) return glassBadge(t, dens, corners);
         if (mirror(c)) return Uniforms.bevelBadge(t, dens, corners);
         android.graphics.drawable.GradientDrawable g = flat(t.color, corners);
         if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(dens)), t.borderColor);
@@ -69,7 +75,49 @@ final class Tv {
     static android.graphics.drawable.Drawable panel(Context c, int alpha, float dens, float[] corners) {
         if (mat(c)) return flat(mSurf(c), corners);
         if (hc(c)) return flat(HC_BG, corners);
+        if (glass(c)) return glassPanel(dens, corners, 0);
         return Uniforms.bevelDark(alpha, dens, corners);
+    }
+
+    // ---------------- szkło (od 4.00, podgląd trendy-3.92 wariant 1) ----------------
+    // Android 10 na TV nie rozmywa tła pod nakładką (rozmycie okien dopiero od Androida 12) – szkło bez rozmycia:
+    // półprzezroczysta biel z jaśniejszą górą, jasna krawędź i połysk na górnej krawędzi.
+
+    /** Tło szkła; base = dodatkowe ciemne podbicie pod spodem (0 = brak), np. na tablicy dla czytelności. */
+    static android.graphics.drawable.Drawable glassPanel(float dens, float[] corners, int base) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x38FFFFFF, 0x0FFFFFFF, 0x1FFFFFFF});
+        float[] cr = corners == null ? new float[4] : corners;
+        g.setCornerRadii(new float[]{cr[0], cr[0], cr[1], cr[1], cr[2], cr[2], cr[3], cr[3]});
+        g.setStroke(Math.max(1, Math.round(dens)), 0x33FFFFFF);
+        android.graphics.drawable.Drawable top = shine(cr, dens, 0xA6FFFFFF);
+        if (base != 0) {
+            android.graphics.drawable.GradientDrawable b = flat(base, cr);
+            return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{b, g, top});
+        }
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{g, top});
+    }
+
+    /** Plakietka jak zabarwione szkło: kolor stroju rozjaśniony u góry, lekko przezroczysty u dołu, połysk na górnej krawędzi. */
+    static android.graphics.drawable.Drawable glassBadge(Espn.Team t, float dens, float[] corners) {
+        int c = t.color | 0xFF000000;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Uniforms.mix(c, 0xFFFFFFFF, 0.35f), (c & 0x00FFFFFF) | 0xD9000000});
+        float[] cr = corners == null ? new float[4] : corners;
+        g.setCornerRadii(new float[]{cr[0], cr[0], cr[1], cr[1], cr[2], cr[2], cr[3], cr[3]});
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{g, shine(cr, dens, 0xA6FFFFFF)});
+    }
+
+    /** Jasna linia na górnej krawędzi (wcięta o promień zaokrąglenia). */
+    private static android.graphics.drawable.Drawable shine(float[] cr, float dens, int color) {
+        android.graphics.drawable.ColorDrawable d = new android.graphics.drawable.ColorDrawable(color);
+        android.graphics.drawable.LayerDrawable l = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{d});
+        l.setLayerGravity(0, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL);
+        l.setLayerHeight(0, Math.max(1, Math.round(dens)));
+        l.setLayerInsetLeft(0, (int) cr[0]);
+        l.setLayerInsetRight(0, (int) cr[1]);
+        return l;
     }
 
     /** Powiększenie tekstu przy węższej czcionce (mieści się przy podobnej szerokości). */

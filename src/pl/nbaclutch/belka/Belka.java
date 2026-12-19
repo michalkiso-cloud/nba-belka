@@ -219,14 +219,14 @@ final class Belka {
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
-        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx);
-        int barH = dp((mat ? 36 : 32) * s);
-        float rad = mat ? barH / 2f : hc ? 0 : 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78); Material: pastylka
-        if (mat) {
-            // Material (3.93): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
+        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx), pill = mat || glass, plain = Tv.style(ctx) == 0;
+        int barH = dp((pill ? 36 : 32) * s);
+        float rad = pill ? barH / 2f : hc ? 0 : 3 * dens; // fazowana tabliczka z zaokrąglonymi rogami (od 3.78); Material: pastylka
+        if (pill) {
+            // Material (3.93), szkło (4.00): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
             int in = dp(4 * s);
             android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                    Tv.flat(Tv.mSurf(ctx), new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
+                    glass ? Tv.glassPanel(dens, new float[]{rad, 0, 0, rad}, 0) : Tv.flat(Tv.mSurf(ctx), new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
             ld.setLayerInset(1, in, in, 0, in);
             badge.setBackground(ld);
             // 3.95 (Michał): przed zaokrągleniem z każdej strony odstęp szerokości litery „L”
@@ -236,12 +236,12 @@ final class Belka {
             badge.setBackground(Tv.teamBadge(ctx, t, dens, new float[]{rad, 0, 0, rad}));
             badge.setPadding(dp(12 * s), 0, dp(12 * s), 0);
         }
-        if (t.textColor == 0xFFFFFFFF && !mat && !hc) badge.setShadowLayer(2, 0, dens, 0x99000000);
+        if (t.textColor == 0xFFFFFFFF && !mat && !hc) badge.setShadowLayer(2, 0, dens, 0x99000000); // też szkło
         row.addView(badge, new android.widget.LinearLayout.LayoutParams(-2, barH));
         android.widget.TextView tx = new android.widget.TextView(ctx);
         tx.setText((String) e[1]);
         tx.setTextColor(Tv.nameColor(ctx));
-        tx.setBackground(tvB && !mat && !hc
+        tx.setBackground(tvB && plain
                 ? Uniforms.withAccent(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}), t.color, dens, false, 0, (int) rad)
                 : Tv.panel(ctx, 0xE6, dens, new float[]{0, rad, rad, 0}));
         if (!mat && !hc) tx.setShadowLayer(1, 0, dens, 0xFF000000);
@@ -342,9 +342,11 @@ final class Belka {
             box.setOrientation(android.widget.LinearLayout.VERTICAL);
             if (st == 0) root.setBackgroundColor(0xB0070B14); // półprzezroczyste – mecz widać pod spodem
             else {
-                // 3.99: tablica w stylu paska – Material: ciemna karta z dużym zaokrągleniem; kontrast: czarna, kanciasta
-                float r = st == 1 ? 22 * sd : 0;
-                box.setBackground(Tv.flat(st == 1 ? Tv.M_CARD : Tv.HC_BG, new float[]{r, r, r, r}));
+                // 3.99: tablica w stylu paska – Material: ciemna karta z dużym zaokrągleniem; kontrast: czarna, kanciasta;
+                // 4.00 szkło: szklana karta na ciemnym podbiciu (bez rozmycia tła tekst byłby nieczytelny)
+                float r = st == 1 || st == 3 ? 22 * sd : 0;
+                box.setBackground(st == 3 ? Tv.glassPanel(sd, new float[]{r, r, r, r}, 0xA6101418)
+                        : Tv.flat(st == 1 ? Tv.M_CARD : Tv.HC_BG, new float[]{r, r, r, r}));
                 int p = (int) (18 * sd);
                 box.setPadding(p, (int) (14 * sd), p, (int) (14 * sd));
             }
@@ -388,7 +390,7 @@ final class Belka {
                 android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 if (!sub) {
-                    if (st == 1) row.setBackground(Tv.flat(0x14FFFFFF, new float[]{8 * sd, 8 * sd, 8 * sd, 8 * sd}));
+                    if (st == 1 || st == 3) row.setBackground(Tv.flat(0x14FFFFFF, new float[]{8 * sd, 8 * sd, 8 * sd, 8 * sd}));
                     else row.setBackgroundColor(st == 2 ? 0x24FFFFFF : 0x1AFFFFFF);
                 }
                 android.widget.TextView l = boardText((String) r[0], sub ? fSub : fBig, sub ? boardSub() : 0xFFFFFFFF, false);
@@ -444,7 +446,7 @@ final class Belka {
     private int boardStyle;
 
     /** Kolor tekstu pomocniczego (tytuł, podwiersze): w kontraście jaśniejszy. */
-    private int boardSub() { return boardStyle == 2 ? 0xFFD0D0D0 : boardStyle == 1 ? 0xFFC9C5CE : 0xFFB8C4D6; }
+    private int boardSub() { return boardStyle == 2 ? 0xFFD0D0D0 : boardStyle == 1 ? 0xFFC9C5CE : boardStyle == 3 ? 0xFFD8DEE8 : 0xFFB8C4D6; }
 
     private android.widget.TextView boardText(String s, float sp, int color, boolean bold) {
         android.widget.TextView t = new android.widget.TextView(ctx);
@@ -456,6 +458,7 @@ final class Belka {
             // Material / kontrast: ta sama Roboto Condensed co pasek; kontrast o stopień grubszy
             t.setTypeface(Tv.barFont(ctx, bold ? 700 : boardStyle == 2 ? 600 : 500));
             t.setFontFeatureSettings("tnum");
+            if (boardStyle == 3) t.setShadowLayer(3 * ctx.getResources().getDisplayMetrics().density, 0, ctx.getResources().getDisplayMetrics().density, 0xC0000000);
         } else if (bold) t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         return t;
     }
@@ -463,7 +466,7 @@ final class Belka {
     private View teamHead(Espn.Team tm, float sd) {
         android.widget.TextView t = boardText(tm.abbr, 20, tm.textColor, true);
         t.setTypeface(boardStyle == 0 ? android.graphics.Typeface.DEFAULT_BOLD : Tv.barFont(ctx, 800));
-        float r = boardStyle == 1 ? 19 * sd : 0; // Material: pastylka
+        float r = boardStyle == 1 || boardStyle == 3 ? 19 * sd : 0; // Material i szkło: pastylka
         t.setBackground(Tv.teamBadge(ctx, tm, sd, r > 0 ? new float[]{r, r, r, r} : null)); // od 3.91 jak plakietka na belce, od 3.99 wg stylu i lustra
         t.setPadding(0, 0, 0, 0);
         t.setSingleLine(true);

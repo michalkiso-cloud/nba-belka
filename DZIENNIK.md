@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.00 – 19.12.2026: style „Material z lustrem” i „szkło”
+- Michał: cztery wyglądy z podglądu tablicy zostają (dotychczasowy, Material, kontrast, Material z lustrem), szkło (wariant 1 z trendy-3.92) jako piąty.
+  „Styl”: 0 dotychczasowy, 1 Material, 2 kontrast, 3 Material z lustrem (Material + plakietki z lustrem), 4 szkło. `Tv.style()` zwraca rodzaj (3→1, 4→3).
+- Szkło: półprzezroczysta biel z jaśniejszą górą (22%→6%→12%), jasna obwódka i połysk na górnej krawędzi, pastylki i karty z rogami 16–22 dp,
+  plakietki jak zabarwione szkło, numery #FFE39A, wyraźny cień pod tekstem. Bez rozmycia tła (Android 10 na TV go nie ma – dopiero Android 12).
+  Tablica w przerwie: szklana karta na ciemnym podbiciu 65% (dla czytelności).
+- Ustawienie „Lustro na plakietkach” zostaje (jak w stylu / tak / nie); w szkle „jak w stylu” = szklane plakietki.
+- Sprawdzić: czytelność szkła na jasnym parkiecie (najsłabsza z wariantów), tablica w szkle.
+
 ## 3.99 – 19.12.2026: tablica w przerwie wg stylu, wybór lustra, Material 85%
 - Tablica statystyk (przerwa i koniec meczu) zgodna ze stylem: dotychczasowy bez zmian; Material – ciemna karta (#1D1B20, 93%) z rogami 22 dp,
   wiersze w zaokrąglonych pasach, nagłówki drużyn jako pastylki, Roboto Condensed, biały tekst; kontrast – czarna nieprzezroczysta karta,

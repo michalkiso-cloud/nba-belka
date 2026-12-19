@@ -173,10 +173,10 @@ final class BarView {
                                float sd, int rowH, float textPx, float density, int side) {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        boolean tv = Tv.on(c), tvB = Tv.b(c), mat = Tv.mat(c), hc = Tv.hc(c);
-        float cr = mat ? 14 * sd : 3 * density;
-        col.setBackground(Tv.panel(c, 0xE6, density, mat ? new float[]{cr, cr, cr, cr} : null));
-        if (mat) { col.setPadding((int) (4 * sd), (int) (4 * sd), (int) (4 * sd), (int) (2 * sd)); Tv.shadow(col, cr, tvB ? 4 * density : 0, true); }
+        boolean tv = Tv.on(c), tvB = Tv.b(c), mat = Tv.mat(c), hc = Tv.hc(c), rnd = Tv.round(c);
+        float cr = mat ? 14 * sd : Tv.glass(c) ? 16 * sd : 3 * density;
+        col.setBackground(Tv.panel(c, 0xE6, density, rnd ? new float[]{cr, cr, cr, cr} : null));
+        if (rnd) { col.setPadding((int) (4 * sd), (int) (4 * sd), (int) (4 * sd), (int) (2 * sd)); Tv.shadow(col, cr, tvB ? 4 * density : 0, true); }
         else if (tvB) Tv.shadow(col, cr, 4 * density, true);
 
         TextView head = new TextView(c);
@@ -186,12 +186,12 @@ final class BarView {
         head.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
         head.setGravity(Gravity.CENTER);
         head.setIncludeFontPadding(false);
-        int headH = (int) (rowH * (mat ? 1.3f : 1.15f));
-        float hr = mat ? headH / 2f : 0;
-        head.setBackground(Tv.teamBadge(c, team, density, mat ? new float[]{hr, hr, hr, hr} : null));
+        int headH = (int) (rowH * (rnd ? 1.3f : 1.15f));
+        float hr = rnd ? headH / 2f : 0;
+        head.setBackground(Tv.teamBadge(c, team, density, rnd ? new float[]{hr, hr, hr, hr} : null));
         if (team.textColor == 0xFFFFFFFF && Tv.style(c) == 0) head.setShadowLayer(2, 0, density, 0x99000000);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, headH);
-        if (mat) hlp.bottomMargin = (int) (3 * sd);
+        if (rnd) hlp.bottomMargin = (int) (3 * sd);
         col.addView(head, hlp);
 
         View accent = new View(c);
@@ -271,6 +271,7 @@ final class BarView {
         if (!mat && !hc) name.setShadowLayer(1, 0, c.getResources().getDisplayMetrics().density, 0xFF000000);
         if (tv) name.setTypeface(Tv.cond(1));
         if (hc) name.setTypeface(tv ? Tv.barFont(c, 600) : Typeface.DEFAULT_BOLD);
+        if (Tv.glass(c)) name.setShadowLayer(3 * c.getResources().getDisplayMetrics().density, 0, c.getResources().getDisplayMetrics().density, 0xC0000000); // szkło: mocniejszy cień
         name.setIncludeFontPadding(false);
         name.setSingleLine(true);
         name.setGravity(Gravity.CENTER_VERTICAL);
@@ -299,7 +300,7 @@ final class BarView {
             f.setGravity(Gravity.CENTER_VERTICAL);
             r.addView(f, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, rowH));
         }
-        if (tv) subHighlight(r, n, name, p, team, side, c.getResources().getDisplayMetrics().density, mat ? 8 : 2, !mat && !hc);
+        if (tv) subHighlight(r, n, name, p, team, side, c.getResources().getDisplayMetrics().density, Tv.round(c) ? 8 : 2, !mat && !hc);
         return r;
     }
 
