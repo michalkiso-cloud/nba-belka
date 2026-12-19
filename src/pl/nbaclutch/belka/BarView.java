@@ -307,6 +307,7 @@ final class BarView {
     private static void subHighlight(LinearLayout r, TextView n, TextView name, Espn.Player p, Espn.Team team,
                                      int side, float density, int cornerDp, boolean nameShadow) {
         final int numCol = n.getCurrentTextColor(), nameCol = name.getCurrentTextColor();
+        final boolean keepNum = n.getBackground() != null; // numer ma własne tło (pastylka w Material)
         if (EntriesView.subGlow(p) <= 0f) return;
         long age = android.os.SystemClock.uptimeMillis() - p.subAt;
         GradientDrawable bg = new GradientDrawable();
@@ -327,7 +328,7 @@ final class BarView {
         a.addUpdateListener(an -> {
             float g = EntriesView.subGlow(p);
             bg.setAlpha(Math.round(255 * g));
-            n.setTextColor(Uniforms.mix(numCol, txt, g));
+            if (!keepNum) n.setTextColor(Uniforms.mix(numCol, txt, g)); // Material: numer w ciemnej pastylce zostaje jasny (3.98)
             name.setTextColor(Uniforms.mix(nameCol, txt, g));
             for (int i = 0; i < extra.size(); i++) extra.get(i).setTextColor(Uniforms.mix(extraCol.get(i), txt, g));
             if (g > 0.5f || !nameShadow) name.setShadowLayer(0, 0, 0, 0); else name.setShadowLayer(1, 0, density, 0xFF000000);

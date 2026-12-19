@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.98 – 19.12.2026: Material – numer przy zmianie zawodnika zostaje jasny
+- Michał: przy podświetleniu zmiany (pomarańcz) numer w ciemnej pastylce zmieniał kolor na ciemny i był nieczytelny.
+  Teraz numer z własnym tłem (pastylka Material) nie zmienia koloru; nazwisko, punkty i faule jak dotąd. Nic więcej nie zmieniono.
+- Sprawdzić: zmiana zawodnika w Material – numer czytelny przez całe podświetlenie.
+
 ## 3.97 – 19.12.2026: bez „poświaty” po zniknięciu paska (zestaw B)
 - Michał: przy chowaniu animowanego paska zostawała poświata. Przyczyna: cień (elevation 4 dp) liczony z obrysu całego paska –
   tekst się zwijał, plakietka chowała, a cień prostokąta zostawał do usunięcia okna. Teraz cień gaśnie (120 ms) na początku chowania,
