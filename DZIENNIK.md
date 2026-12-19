@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 3.99 – 19.12.2026: tablica w przerwie wg stylu, wybór lustra, Material 85%
+- Tablica statystyk (przerwa i koniec meczu) zgodna ze stylem: dotychczasowy bez zmian; Material – ciemna karta (#1D1B20, 93%) z rogami 22 dp,
+  wiersze w zaokrąglonych pasach, nagłówki drużyn jako pastylki, Roboto Condensed, biały tekst; kontrast – czarna nieprzezroczysta karta,
+  kanciaste nagłówki, tekst o stopień grubszy (600), jaśniejszy tekst pomocniczy. W Material/kontrast bez przyciemnienia całego ekranu.
+- Nowe ustawienie „Lustro na plakietkach”: jak w stylu (domyślnie; lustro tylko w dotychczasowym) / tak (w każdym stylu) / nie (płaskie).
+  Dotyczy plakietek na pasku, w składach i na tablicach (`Tv.mirror`, `Tv.teamBadge`).
+- Material: nowe ustawienie „Material – krycie tła” (składy i pasek) 50–100% co 5, domyślnie 85% (wcześniej stałe 93%). Tablica w przerwie: 93%.
+- Sprawdzić: tablica w przerwie w Material i kontraście (czy 19 wierszy mieści się na ekranie z kartą), lustro w Material/kontraście.
+
 ## 3.98 – 19.12.2026: Material – numer przy zmianie zawodnika zostaje jasny
 - Michał: przy podświetleniu zmiany (pomarańcz) numer w ciemnej pastylce zmieniał kolor na ciemny i był nieczytelny.
   Teraz numer z własnym tłem (pastylka Material) nie zmienia koloru; nazwisko, punkty i faule jak dotąd. Nic więcej nie zmieniono.

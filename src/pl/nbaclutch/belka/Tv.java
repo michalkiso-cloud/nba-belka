@@ -30,7 +30,10 @@ final class Tv {
     static boolean mat(Context c) { return Prefs.style(c) == 1; }
     static boolean hc(Context c) { return Prefs.style(c) == 2; }
     /** Material: ciemna powierzchnia (ok. 93%) i jasny tekst. */
-    static final int M_SURF = 0xEE1D1B20, M_TEXT = 0xFFE6E0E9;
+    static final int M_TEXT = 0xFFE6E0E9;
+    /** Tło Material z kryciem z ustawień (od 3.99). */
+    static int mSurf(Context c) { return (Math.round(Prefs.MALPHA[Prefs.mAlpha(c)] * 2.55f) << 24) | 0x1D1B20; }
+    static final int M_CARD = 0xEE1D1B20; // tablica w przerwie: 93%
     static final int HC_BG = 0xFF000000, HC_NUM = 0xFFFFD400;
 
     /** Kolor numerów w składzie. */
@@ -55,15 +58,16 @@ final class Tv {
         return g;
     }
     /** Plakietka drużyny: fazowana (styl 0) albo płaska w kolorze stroju. */
+    static boolean mirror(Context c) { int m = Prefs.mirror(c); return m == 0 ? style(c) == 0 : m == 1; }
     static android.graphics.drawable.Drawable teamBadge(Context c, Espn.Team t, float dens, float[] corners) {
-        if (style(c) == 0) return Uniforms.bevelBadge(t, dens, corners);
+        if (mirror(c)) return Uniforms.bevelBadge(t, dens, corners);
         android.graphics.drawable.GradientDrawable g = flat(t.color, corners);
         if (t.borderColor != 0) g.setStroke(Math.max(1, Math.round(dens)), t.borderColor);
         return g;
     }
     /** Tło tekstu: fazowana ciemna tabliczka (styl 0), powierzchnia Material albo czerń. */
     static android.graphics.drawable.Drawable panel(Context c, int alpha, float dens, float[] corners) {
-        if (mat(c)) return flat(M_SURF, corners);
+        if (mat(c)) return flat(mSurf(c), corners);
         if (hc(c)) return flat(HC_BG, corners);
         return Uniforms.bevelDark(alpha, dens, corners);
     }

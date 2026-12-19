@@ -83,12 +83,19 @@ final class Prefs {
     static final String[] STYLE_LABELS = {"dotychczasowy (fazowany)", "Material (zaokrąglony)", "kontrast (czarny)"};
     static int style(Context c) { return Math.min(sp(c).getInt("style", 0), STYLE_LABELS.length - 1); }
 
+    /** Lustro (jaśniejsza góra / ciemniejszy dół) na plakietkach drużyn, od 3.99: 0 = jak w stylu (tylko dotychczasowy), 1 = zawsze, 2 = nigdy. */
+    static final String[] MIRROR_LABELS = {"jak w stylu", "tak (w każdym stylu)", "nie (płaskie)"};
+    /** Material: krycie tła składów i paska, od 3.99 – 50…100% co 5, domyślnie 85%. */
+    static final int[] MALPHA = {50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100};
+    static int mAlpha(Context c) { return Math.min(sp(c).getInt("mAlpha", 7), MALPHA.length - 1); }
+    static int mirror(Context c) { return Math.min(sp(c).getInt("mirror", 0), MIRROR_LABELS.length - 1); }
+
     static int mode(Context c) { return sp(c).getInt("mode", 0); }
     static int size(Context c) { return sp(c).getInt("size", 1); }
     static int speed(Context c) { return Math.min(sp(c).getInt("speed", 1), SPEED_MS.length - 1); }
 
     static int cycle(Context c, String key, int max) {
-        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2") || key.equals("anim") || key.equals("style")) ? 0 : key.equals("offset2") ? 4 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
+        int def = (key.equals("mode") || key.equals("pos") || key.equals("align") || key.equals("tSize2") || key.equals("anim") || key.equals("style") || key.equals("mirror")) ? 0 : key.equals("offset2") ? 4 : key.equals("mAlpha") ? 7 : key.equals("uniBright") ? 2 : 1; // anchorN: domyślnie 1 = 2 akcje
         int v = (sp(c).getInt(key, def) + 1) % max;
         sp(c).edit().putInt(key, v).apply();
         return v;

@@ -226,7 +226,7 @@ final class Belka {
             // Material (3.93): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
             int in = dp(4 * s);
             android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                    Tv.flat(Tv.M_SURF, new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
+                    Tv.flat(Tv.mSurf(ctx), new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
             ld.setLayerInset(1, in, in, 0, in);
             badge.setBackground(ld);
             // 3.95 (Michał): przed zaokrągleniem z każdej strony odstęp szerokości litery „L”
@@ -336,13 +336,21 @@ final class Belka {
             if (!sessionAlive || !canOverlay()) return;
             hideBreakStats();
             float sd = ctx.getResources().getDisplayMetrics().density;
+            int st = Tv.style(ctx); boardStyle = st;
             android.widget.FrameLayout root = new android.widget.FrameLayout(ctx);
-            root.setBackgroundColor(0xB0070B14); // półprzezroczyste – mecz widać pod spodem
             android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
             box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            if (st == 0) root.setBackgroundColor(0xB0070B14); // półprzezroczyste – mecz widać pod spodem
+            else {
+                // 3.99: tablica w stylu paska – Material: ciemna karta z dużym zaokrągleniem; kontrast: czarna, kanciasta
+                float r = st == 1 ? 22 * sd : 0;
+                box.setBackground(Tv.flat(st == 1 ? Tv.M_CARD : Tv.HC_BG, new float[]{r, r, r, r}));
+                int p = (int) (18 * sd);
+                box.setPadding(p, (int) (14 * sd), p, (int) (14 * sd));
+            }
             int colL = (int) (230 * sd), colV = (int) (120 * sd), rowH = (int) ((compact ? 20 : 25) * sd);
             float fBig = compact ? 14 : 16, fSub = compact ? 12.5f : 14;
-            android.widget.TextView t = boardText(title, 15, 0xFFB8C4D6, false);
+            android.widget.TextView t = boardText(title, 15, boardSub(), false);
             t.setPadding(0, 0, 0, (int) (6 * sd));
             box.addView(t, new android.widget.LinearLayout.LayoutParams(colL + 2 * colV, -2));
             android.widget.LinearLayout head = new android.widget.LinearLayout(ctx);
@@ -363,8 +371,8 @@ final class Belka {
                     lr.addView(nm, new android.widget.LinearLayout.LayoutParams((int) (90 * sd), (int) (28 * sd)));
                     for (int k = 0; k < q.size(); k++) {
                         boolean tot = k == q.size() - 1;
-                        android.widget.TextView c = boardText(q.get(k), tot ? fBig + 4 : fBig + 1, tot ? 0xFFFFFFFF : 0xFFDDE3EC, tot);
-                        if (tot) c.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                        android.widget.TextView c = boardText(q.get(k), tot ? fBig + 4 : fBig + 1, tot || st != 0 ? 0xFFFFFFFF : 0xFFDDE3EC, tot);
+                        if (tot) c.setTypeface(st == 0 ? android.graphics.Typeface.DEFAULT_BOLD : Tv.barFont(ctx, 700));
                         lr.addView(c, new android.widget.LinearLayout.LayoutParams(qw, (int) (28 * sd)));
                     }
                     box.addView(lr);
@@ -379,8 +387,11 @@ final class Belka {
                 int better = (Integer) r[3];
                 android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                if (!sub) row.setBackgroundColor(0x1AFFFFFF);
-                android.widget.TextView l = boardText((String) r[0], sub ? fSub : fBig, sub ? 0xFFB8C4D6 : 0xFFFFFFFF, false);
+                if (!sub) {
+                    if (st == 1) row.setBackground(Tv.flat(0x14FFFFFF, new float[]{8 * sd, 8 * sd, 8 * sd, 8 * sd}));
+                    else row.setBackgroundColor(st == 2 ? 0x24FFFFFF : 0x1AFFFFFF);
+                }
+                android.widget.TextView l = boardText((String) r[0], sub ? fSub : fBig, sub ? boardSub() : 0xFFFFFFFF, false);
                 l.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
                 l.setPadding((int) ((sub ? 26 : 12) * sd), 0, 0, 0);
                 row.addView(l, new android.widget.LinearLayout.LayoutParams(colL, rowH));
@@ -408,12 +419,12 @@ final class Belka {
     /** Wartość w tablicy; lepsza pogrubiona z pomarańczowym znacznikiem jak w statystykach meczu. */
     private View val(String v, boolean best, boolean sub, float size) {
         android.widget.TextView t = boardText(best ? v + " ◂" : v + "   ", size,
-                best ? 0xFFFFFFFF : (sub ? 0xFFB8C4D6 : 0xFFDDE3EC), best);
+                best || boardStyle != 0 && !sub ? 0xFFFFFFFF : (sub ? boardSub() : 0xFFDDE3EC), best);
         if (best) {
             android.text.SpannableString sp = new android.text.SpannableString(v + " ◂");
             sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFF8A3D), v.length() + 1, v.length() + 2, 0);
             t.setText(sp);
-            t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            t.setTypeface(boardStyle == 0 ? android.graphics.Typeface.DEFAULT_BOLD : Tv.barFont(ctx, 700));
         }
         t.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         t.setPadding(0, 0, (int) (10 * ctx.getResources().getDisplayMetrics().density), 0);
@@ -429,20 +440,31 @@ final class Belka {
         }).start();
     }
 
+    /** Styl tablicy (0 dotychczasowy, 1 Material, 2 kontrast) – ustalany przy jej tworzeniu. */
+    private int boardStyle;
+
+    /** Kolor tekstu pomocniczego (tytuł, podwiersze): w kontraście jaśniejszy. */
+    private int boardSub() { return boardStyle == 2 ? 0xFFD0D0D0 : boardStyle == 1 ? 0xFFC9C5CE : 0xFFB8C4D6; }
+
     private android.widget.TextView boardText(String s, float sp, int color, boolean bold) {
         android.widget.TextView t = new android.widget.TextView(ctx);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
-        if (bold) t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        if (boardStyle != 0) {
+            // Material / kontrast: ta sama Roboto Condensed co pasek; kontrast o stopień grubszy
+            t.setTypeface(Tv.barFont(ctx, bold ? 700 : boardStyle == 2 ? 600 : 500));
+            t.setFontFeatureSettings("tnum");
+        } else if (bold) t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         return t;
     }
 
     private View teamHead(Espn.Team tm, float sd) {
         android.widget.TextView t = boardText(tm.abbr, 20, tm.textColor, true);
-        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setBackground(Uniforms.bevelBadge(tm, sd, null)); // od 3.91 jak plakietka na belce
+        t.setTypeface(boardStyle == 0 ? android.graphics.Typeface.DEFAULT_BOLD : Tv.barFont(ctx, 800));
+        float r = boardStyle == 1 ? 19 * sd : 0; // Material: pastylka
+        t.setBackground(Tv.teamBadge(ctx, tm, sd, r > 0 ? new float[]{r, r, r, r} : null)); // od 3.91 jak plakietka na belce, od 3.99 wg stylu i lustra
         t.setPadding(0, 0, 0, 0);
         t.setSingleLine(true);
         t.setIncludeFontPadding(false);
