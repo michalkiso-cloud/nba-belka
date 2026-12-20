@@ -1,4 +1,4 @@
-﻿# Channel3 – sprawdzenie zasobu strojów NBA (132 zapytania). Wymaga: $k = "TWOJ_KLUCZ"
+# Channel3 - check NBA jerseys (132 queries). Needs: $k = "YOUR_KEY"
 $lista = @(
 "ATL_association-edition|Atlanta Hawks Association Edition swingman jersey",
 "ATL_city-edition|Atlanta Hawks City Edition swingman jersey",
