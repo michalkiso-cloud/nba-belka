@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright pillow && python -m playwright install --with-deps chromium
-      - run: python tools/stroje/zmierz_sklep.py --wszystkie
+      - run: python tools/stroje/zmierz_sklep.py --wszystkie --test
       - name: Zapisz wynik
         run: |
           if git diff --quiet && [ -z "$(git status --porcelain)" ]; then echo "Bez zmian"; exit 0; fi

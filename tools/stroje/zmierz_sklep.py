@@ -71,7 +71,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(user_agent=UA, viewport={'width': 1280, 'height': 1600})
-        for k in lista:
+        for k in (lista[:3] if '--test' in sys.argv else lista):
             team, ed = names.get(k.split('_')[0], k.split('_')[0]), edycja(k)
             q = f'{team} {ed} Edition swingman jersey'
             try:
@@ -86,7 +86,10 @@ async def main():
             # najnowszy sezon w nazwie (np. 2026/27) na początek
             kand.sort(key=lambda t: -max([int(y) for y in re.findall(r'20(\d\d)/\d\d', t[0])] or [0]))
             if not kand:
-                print('brak produktu', k, '| zapytanie:', q); continue
+                tyt = await pg.title()
+                print('brak produktu', k, '| zapytanie:', q, '| strona:', tyt, '| obrazków:', len(tiles),
+                      '|', [a for a, s in tiles if a][:3])
+                continue
             alt, src = kand[0]
             src = re.sub(r'([?&])w=\d+', r'\1w=600', src)
             try:
