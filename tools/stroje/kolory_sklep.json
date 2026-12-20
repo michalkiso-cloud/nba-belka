@@ -1,6 +1,6 @@
 {
  "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Mierzyć co sezon tylko stroje kolorowe i srebrne/szare; białe i czarne/ciemne pomijać. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji).",
- "_pomiar": "17.12.2026 OK (ręcznie, 17 strojów)",
+ "_pomiar": "20.12.2026 BŁĄD: brak przeglądarki w chmurze (czeka 23 do zmierzenia)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",

@@ -1,4 +1,4 @@
-#info;data=2026-12-20;sklep=17;mierzyc=40;pomiar=17.12.2026 OK (ręcznie, 17 strojów)
+#info;data=2026-12-20;sklep=17;mierzyc=40;pomiar=20.12.2026 BŁĄD: brak przeglądarki w chmurze (czeka 23 do zmierzenia)
 2026-10-20|BOS|DET|086047|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|PHI|NY|1c449f|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|OKC|SA|165ea8|ffffff||f4f4f4|10223a||Icon|Association

@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Pomiar strojów – 20.12.2026 (bez nowego APK): nieudany
+- Zaplanowany pomiar sklepu NBA nie ruszył: w tym przebiegu nie było przeglądarki w chmurze, a Claude in Chrome nie był połączony.
+  `_pomiar` = „20.12.2026 BŁĄD: brak przeglądarki w chmurze (czeka 23 do zmierzenia)”; uniforms.txt przeliczony (sklep=17 z 40).
+- Czeka 23 stroje: ATL/CHA/CLE/ORL/PHI/TOR/UTA Icon, BOS/DET/LAC/MIA/UTA/WAS City, DEN/IND/LAC/NOP/POR/WAS Statement,
+  DEN/IND/SAS Classic, DET Specter.
+
 ## 4.03 – 20.12.2026: stan strojów na ekranie ustawień
 - Michał: w aplikacji, przy pozostałych informacjach, ile strojów pobrano / ile nie, albo jaki błąd wystąpił.
 - Ekran ustawień (`MainActivity`, `Uniforms.summary`): „Stroje: N meczów – ostatnio dd.MM HH:mm pobrano N meczów” albo
