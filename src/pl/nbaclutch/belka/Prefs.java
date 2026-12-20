@@ -52,7 +52,6 @@ final class Prefs {
     static int offset(Context c) { return Math.min(sp(c).getInt("offset2", 4), OFFSET_S.length - 1); }
     /** Transmisja na żywo: ile ms cofa jedno naciśnięcie (mierzone po każdym cofnięciu) i którym klawiszem (21 ◀, 89 przewijanie). */
     static long liveStepMs(Context c) { return sp(c).getLong("liveStepMs", 10000); }
-    static boolean liveStepKnown(Context c) { return sp(c).contains("liveStepMs"); }
     static void setLiveStepMs(Context c, long v) { sp(c).edit().putLong("liveStepMs", v).apply(); }
     static int liveKey(Context c) { return sp(c).getInt("liveKey", 21); }
     static void setLiveKey(Context c, int v) { sp(c).edit().putInt("liveKey", v).apply(); }

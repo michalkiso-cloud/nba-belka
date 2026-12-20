@@ -339,8 +339,7 @@ final class Live {
         long step = Prefs.liveStepMs(ctx);
         long back = LIVE_TARGET_LAG_MS - lag;
         int n = (int) Math.max(1, Math.min(RW_MAX_PRESSES, (back + step / 2) / step));
-        // krok jeszcze niezmierzony (Michał: 3× ◀ cofnęło ok. 2,5 min) – najpierw 2 naciśnięcia na próbę, dalej wg pomiaru
-        if (!Prefs.liveStepKnown(ctx)) n = Math.min(n, 2);
+        // Michał (20.12): krótkie ◀ = 10 s; przytrzymanie = przewijanie 2x/4x/8x – dlatego tylko krótkie naciśnięcia
         StringBuilder cmd = new StringBuilder();
         for (int i = 0; i < n; i++) cmd.append("input keyevent ").append(key).append("; sleep 0.4; ");
         long dur = n * (RW_GAP_MS + 150) + 3000; // adb connect + naciśnięcia

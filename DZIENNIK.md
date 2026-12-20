@@ -1,12 +1,16 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.08 – 20.12.2026: cofanie na żywo krótkimi ◀ po 10 s (bez próby 2 naciśnięć)
+- Michał: krótkie ◀ cofa o 10 s; przytrzymanie przewija 2x/4x/8x (jego „3× ◀ ≈ 157 s” z nagrania to było przytrzymanie). Domyślny krok 10 s
+  z 4.06 był więc dobry – usunięte ograniczenie „najpierw 2 naciśnięcia” z 4.07. Próg zapasu 100 s z 4.07 zostaje.
+- Sprawdzić: `liveRewindResult` gotMs ≈ presses × 10 s.
+
 ## 4.07 – 20.12.2026: na żywo próg 100 s, ostrożne pierwsze cofnięcie
 - Nagrania Wizards – Nets (4.05 ×3, 4.06 ×1): przy zapasie ok. 50 s (po synchronizacji dokładnej) ok. 1/3 wpisów pojawiała się tuż po
   odświeżeniu ESPN (dane nie nadążały; losowo ~10%) – stąd opóźnione wpisy. Przy zapasie 94–230 s (4.06) żadnego takiego przypadku.
   → `LIVE_MIN_LAG_MS` 60 → 100 s (cel nadal 3 min).
 - 4.06 nie cofało, bo zapas był 67 s i 94 s (> 60 s) – działało zgodnie z progiem. Michał cofał sam: 3× ◀ (z OK między) ≈ +157 s,
-  1× ▶ ≈ −176 s (chyba skok do live). Krok ◀ na żywo jest więc duży (ok. 50 s?), nie 10 s → gdy kroku jeszcze nie zmierzono,
-  pierwsze cofnięcie to tylko 2 naciśnięcia, dalej wg pomiaru (`Prefs.liveStepKnown`).
+  1× ▶ ≈ −176 s (chyba skok do live). (Michał: to było przytrzymanie – patrz 4.08.)
 - Sprawdzić: w nagraniu `liveRewind` / `liveRewindResult` (gotMs, presses) – jaki krok wyszedł, czy zapas po cofnięciu 2–4 min.
 
 ## 4.06 – 20.12.2026: transmisja na żywo – belka sama cofa o ok. 3 min
