@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Spectery z Channel3 – 20.12.2026 (bez nowego APK)
+- Spectery ATL DET LAL NYK SAC: średnia (Lab) głównego koloru 3–5 produktów Channel3; na zmierzonych BOS/GSW/PHI ΔE 1,6–3,2.
+  DET Specter teraz ciemnoszary 333337 (kNN dawał czerwony). Stan 108/132, brak tylko City DET.
+- Raport zasobu Channel3: tools/stroje/channel3-zasob.md (123/132 edycji znalezione).
+
 ## City 2026-27 = powroty: CHA, GSW, SAC – 20.12.2026 (bez nowego APK)
 - City 2026-27 (10-lecie) to dawne wzory (artykuł archiwum …/news/…/550/ podaje źródła; Charlotte potwierdził Michał). Zmierzone ze zdjęć
   produktów oryginałów w archiwum: CHA (City 2017-18) 28272e, GSW (2023-24) 1e1e1a, SAC (2020-21) 16181e. Wcześniej OKC (2023-24).
@@ -294,5 +299,3 @@
 - Dodano `tools/build_apt.sh` (budowanie APK bez Android SDK). APK 3.76 podpisane NOWYM kluczem
   (stary `nbatv.keystore` niedostępny) – jednorazowa reinstalacja.
 - Sprawdzić: nagranie od początku meczu – czy wpis `tipRefine`, potem `anchor` na 1. akcji i czy pasek trafia w czas.
-
-- 20.12.2026 (stroje, cz. 6): Spectery ATL DET LAL NYK SAC z Channel3 – średnia (Lab) głównego koloru 3–5 produktów; ta metoda na zmierzonych BOS/GSW/PHI daje ΔE 1,6–3,2. DET Specter teraz ciemnoszary 333337 (kNN dawał czerwony). Stan 108/132, brak tylko City DET. Raport zasobu Channel3: tools/stroje/channel3-zasob.md (123/132 edycji znalezione).
