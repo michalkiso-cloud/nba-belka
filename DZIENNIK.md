@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Pełny pomiar strojów – 20.12.2026, część 4: archiwum (bez nowego APK)
+- basketballjerseyarchive.com: zdjęcia produktów na białym tle tylko dla 3 brakujących City: ATL 232326, NYK 232527, POR f2e3ce
+  (wzory zgodne z LV). Razem 89 ze 132.
+- Brak 20: City BKN CHA DET GSW LAC LAL MEM MIL NOP OKC PHX SAC SAS TOR WAS (w archiwum tylko render LV na manekinie lub plener),
+  Specter ATL DET LAL NYK SAC (gradient/wzór). Zostają z korektą ×1,5 z LV.
+
 ## Pełny pomiar strojów – 20.12.2026, część 3 (bez nowego APK)
 - Sklep znów działał (ok. 15:50): po jednym wyszukiwaniu na drużynę, 30 s przerwy. Dodane 13: MIN Statement, NOP Icon, NYK Statement,
   ORL Statement, PHI Specter, PHX Icon/Statement, POR Icon, SAC Icon/Statement, SAS Icon, TOR Statement, UTA Statement. Razem 86 ze 132.
