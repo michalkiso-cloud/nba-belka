@@ -58,8 +58,12 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
      1. dzień roboczy miesiąca XI–VI uzupełniający, po błędzie ponawia się w dni 1–5 / 15–19): Claude w Chrome Michała mierzy kolory
      ze zdjęć produktów nbastore.eu (+ basketballjerseyarchive.com) → `kolory_sklep.json` i wynik w `_pomiar` (OK / BŁĄD).
      Wymaga włączonego komputera. Prompt: `/mnt/project-files/harmonogram/pomiar-strojow-prompt.txt`.
+  2a. **GitHub Actions `stroje-channel3`** (od 4.05; godzinę przed zadaniem z Chrome): `channel3_pomiar.py` pobiera kolory z API
+     Channel3 (sekret `CHANNEL3_API_KEY`, darmowe 1000 zapytań/mies.), przyjmuje tylko zgodne z LockerVision, resztę wpisuje do
+     `_sprawdzic`; stan w `_channel3` (OK / BŁĄD) → `c3=` w nagłówku uniforms.txt.
   3. **Aplikacja** (`Uniforms.java`) pobiera `uniforms.txt` z GitHuba najwyżej raz na 20 h i pokazuje na ekranie ustawień stan
-     pobrania (albo błąd), ile strojów ma kolor ze sklepu i wynik ostatniego pomiaru (od 4.03).
+     pobrania (albo błąd), ile strojów ma kolor ze sklepu i wynik ostatniego pomiaru (od 4.03). Od 4.05 ostrzeżenie ⚠ (ustawienia +
+     komunikat na TV raz dziennie przy starcie meczu): brak pobrania od 3 dni, BŁĄD Channel3 albo Channel3 bez odświeżenia 45 dni w XI–VI.
   Kolor na belce: zmierzony ze sklepu, a gdy go brak – z grafiki LockerVision przeliczonej przez `z_pomiarow()` (3 najbliższe zmierzone stroje w Lab, ich poprawka; białe zawsze f4f4f4).
 - `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK z Android SDK (klucz
   `nbatv.keystore` poza repozytorium; hasło „android”). `tools/build_apt.sh` – budowanie bez SDK

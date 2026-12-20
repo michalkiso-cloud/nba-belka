@@ -1,5 +1,13 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.05 – 20.12.2026: Channel3 automatycznie + ostrzeżenie o strojach
+- Nowe: `tools/stroje/channel3_pomiar.py` + workflow `stroje-channel3` (15.10 pełny, 1. dnia XI–VI uzupełniający, 6:47 PL, sekret
+  `CHANNEL3_API_KEY`). Kolor = średnia zgodnych produktów; KONTROLA z LockerVision (ΔE do przewidywania z LV, odcień, jasność, biały/ciemny).
+  Test na pliku z 20.12: przyjęte 73, odrzucone przez kontrolę ~13 złych (stare City, inne edycje) – trafiają do `_sprawdzic` dla zadania z Chrome.
+- Aplikacja: ⚠ na ekranie ustawień + komunikat na TV (raz dziennie przy starcie meczu), gdy plik strojów nie pobiera się od 3 dni,
+  Channel3 zgłosił BŁĄD (klucz, limit, brak odpowiedzi) albo nie odświeżał od 45 dni w sezonie (XI–VI).
+- Sprawdzić: ekran ustawień pokazuje linię „Channel3: …” po pierwszym przebiegu.
+
 ## Spectery z Channel3 – 20.12.2026 (bez nowego APK)
 - Spectery ATL DET LAL NYK SAC: średnia (Lab) głównego koloru 3–5 produktów Channel3; na zmierzonych BOS/GSW/PHI ΔE 1,6–3,2.
   DET Specter teraz ciemnoszary 333337 (kNN dawał czerwony). Stan 108/132, brak tylko City DET.

@@ -66,13 +66,9 @@ final class Uniforms {
         StringBuilder b = new StringBuilder("Stroje: ").append(map.size()).append(" meczów");
         String st = Prefs.sp(c).getString("uniStatus", null);
         b.append(" – ").append(st != null ? "ostatnio " + st : "jeszcze nie pobierano (wersja wbudowana)");
-        String d = "", sk = "", mz = "", pm = "";
-        for (String kv : info.split(";")) {
-            int i = kv.indexOf('=');
-            if (i < 0) continue;
-            String k = kv.substring(0, i), v = kv.substring(i + 1);
-            if (k.equals("data")) d = v; else if (k.equals("sklep")) sk = v; else if (k.equals("mierzyc")) mz = v; else if (k.equals("pomiar")) pm = v;
-        }
+        String w = warning(c);
+        if (w != null) b.insert(0, "⚠ " + w + "\n");
+        String d = field("data"), sk = field("sklep"), mz = field("mierzyc"), pm = field("pomiar"), c3 = field("c3");
         int a, n;
         try { a = Integer.parseInt(sk); n = Integer.parseInt(mz); } catch (Exception e) { a = -1; n = 0; }
         if (a >= 0) {
@@ -81,7 +77,52 @@ final class Uniforms {
             if (!pm.isEmpty()) b.append("\nOstatni pomiar sklepu: ").append(pm);
             if (!d.isEmpty()) b.append(" (plik z ").append(d).append(")");
         }
+        if (!c3.isEmpty()) b.append("\nChannel3: ").append(c3);
         return b.toString();
+    }
+
+    private static String field(String key) {
+        for (String kv : info.split(";")) {
+            int i = kv.indexOf('=');
+            if (i > 0 && kv.substring(0, i).equals(key)) return kv.substring(i + 1);
+        }
+        return "";
+    }
+
+    /** Ostrzeżenie o strojach (null = wszystko dobrze): aplikacja nie pobiera pliku od 3 dni albo Channel3
+     *  zgłosił błąd / nie odświeżał kolorów od 45 dni w sezonie (XI–VI). */
+    static String warning(Context c) {
+        load(c);
+        long ok = Prefs.sp(c).getLong("uniOk", 0);
+        String st = Prefs.sp(c).getString("uniStatus", "");
+        long now = System.currentTimeMillis();
+        if (st.contains("błąd") && (ok == 0 || now - ok > 3 * 86400_000L))
+            return "Nie udało się pobrać strojów (" + st + ")" + (ok > 0 ? " – kolory z " + fmt(ok) : "");
+        String c3 = field("c3");
+        if (c3.startsWith("BŁĄD")) return "Channel3 nie działa: " + c3.substring(4).trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d\\d)\\.(\\d\\d)\\.(\\d{4})").matcher(c3);
+        if (m.find()) {
+            java.time.LocalDate d = java.time.LocalDate.of(Integer.parseInt(m.group(3)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1)));
+            java.time.LocalDate t = java.time.LocalDate.now();
+            int mo = t.getMonthValue();
+            if ((mo >= 11 || mo <= 6) && d.plusDays(45).isBefore(t)) return "Channel3 nie odświeżał kolorów strojów od " + m.group() + " – sprawdź GitHub Actions";
+        }
+        return null;
+    }
+
+    private static String fmt(long ms) {
+        return new java.text.SimpleDateFormat("dd.MM", java.util.Locale.ROOT).format(new java.util.Date(ms));
+    }
+
+    /** Raz na dobę przy starcie meczu: ostrzeżenie jako komunikat na ekranie TV. */
+    static void notifyIfNeeded(Context c) {
+        String w = warning(c);
+        if (w == null) return;
+        String today = java.time.LocalDate.now().toString();
+        if (today.equals(Prefs.sp(c).getString("uniWarnDay", ""))) return;
+        Prefs.sp(c).edit().putString("uniWarnDay", today).apply();
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                android.widget.Toast.makeText(c.getApplicationContext(), "Belka – stroje: " + w, android.widget.Toast.LENGTH_LONG).show());
     }
 
     /** Raz na dobę: pobierz aktualny plik z GitHuba (w tle). */
@@ -113,6 +154,7 @@ final class Uniforms {
                 if (tmp.renameTo(local(app))) {
                     synchronized (Uniforms.class) { map = m; }
                     status(app, "pobrano " + m.size() + " meczów");
+                    Prefs.sp(app).edit().putLong("uniOk", System.currentTimeMillis()).apply();
                 } else status(app, "błąd zapisu pliku");
             } catch (Exception e) {
                 status(app, "błąd pobierania: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " – " + e.getMessage() : ""));

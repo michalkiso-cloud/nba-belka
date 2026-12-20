@@ -1,0 +1,40 @@
+name: stroje-channel3
+# Kolory strojów z Channel3 (API katalogu produktów) z kontrolą zgodności z LockerVision.
+# 15.10 pomiar pełny, 1. dnia miesiąca XI–VI uzupełniający (tylko stroje bez koloru).
+# Stroje, które nie przejdą kontroli, trafiają do "_sprawdzic" w kolory_sklep.json – sprawdza je
+# zadanie z Chrome (godzinę później). Klucz: sekret repozytorium CHANNEL3_API_KEY.
+on:
+  schedule:
+    - cron: '47 5 15 10 *'
+    - cron: '47 5 1 1-6,11,12 *'
+  workflow_dispatch:
+    inputs:
+      tryb: { description: 'pelny / uzupelnij', default: 'uzupelnij' }
+permissions:
+  contents: write
+jobs:
+  channel3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Pomiar z Channel3
+        env:
+          CHANNEL3_API_KEY: ${{ secrets.CHANNEL3_API_KEY }}
+        run: |
+          TRYB="${{ github.event.inputs.tryb }}"
+          if [ -z "$TRYB" ]; then [ "$(date -u +%m-%d)" = "10-15" ] && TRYB=pelny || TRYB=uzupelnij; fi
+          python tools/stroje/channel3_pomiar.py --tryb "$TRYB"
+          python tools/stroje/generuj_stroje.py
+          cat tools/stroje/channel3-raport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Zapisz zmiany
+        run: |
+          if git diff --quiet; then echo "Bez zmian"; exit 0; fi
+          git config user.name "nba-belka-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/stroje assets/uniforms.txt
+          git commit -m "Stroje: Channel3 $(date -u +%F)"
+          git push
+      - name: Błąd Channel3 = czerwony przebieg (GitHub wyśle maila)
+        run: "! grep -q '\"_channel3\": \"BŁĄD' tools/stroje/kolory_sklep.json"

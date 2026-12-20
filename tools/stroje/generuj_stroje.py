@@ -154,9 +154,11 @@ def main():
     # nagłówek dla aplikacji (ekran ustawień): ile kolorowych strojów ma kolor ze sklepu NBA
     kol = [k for k, v in raw.items() if mierzyc(v['bg'])]
     ks = os.path.join(HERE, 'kolory_sklep.json')
-    pomiar = json.load(open(ks, encoding='utf-8')).get('_pomiar', '') if os.path.exists(ks) else ''
+    meta = json.load(open(ks, encoding='utf-8')) if os.path.exists(ks) else {}
     info = '#info;data=%s;sklep=%d;mierzyc=%d;pomiar=%s' % (
-        datetime.date.today().isoformat(), sum(1 for k in kol if k in shop), len(kol), str(pomiar).replace(';', ','))
+        datetime.date.today().isoformat(), sum(1 for k in kol if k in shop), len(kol), str(meta.get('_pomiar', '')).replace(';', ','))
+    if meta.get('_channel3'):  # stan pomiaru z Channel3 (OK/BŁĄD) – aplikacja ostrzega o błędzie
+        info += ';c3=' + str(meta['_channel3']).replace(';', ',')
     body = '\n'.join(lines) + '\n'
     if os.path.exists(out):  # bez zmian w meczach i kolorach → zostaw plik (i datę), żeby nie było codziennych commitów
         old = open(out).read().split('\n', 1)

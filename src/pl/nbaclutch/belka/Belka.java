@@ -634,6 +634,7 @@ final class Belka {
     private void setLineup(Espn.Lineup l) {
         lineup = l;
         String uni = Uniforms.apply(ctx, l.game); // kolory strojów z LockerVision
+        Uniforms.notifyIfNeeded(ctx);
         status = "Mecz: " + l.game.label() + "  (ESPN " + l.game.id + ", " + l.away.size() + " + " + l.home.size()
                 + " zawodników" + (l.fromRoster ? ", z kadry drużyn" : "") + ")"
                 + (uni != null ? "\nStroje: " + uni : "\nStroje: brak w pliku – kolory klubów");
