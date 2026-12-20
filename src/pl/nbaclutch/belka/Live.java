@@ -79,6 +79,7 @@ final class Live {
         fails = 0;
         refining = false;
         finalShown = false;
+        rwPending = false; rwGaveUp = false;
         stableSince = SystemClock.elapsedRealtime();
         Belka.get(ctx).setLive(null);
     }
@@ -162,6 +163,7 @@ final class Live {
         // na własnym zegarze przewinięcia pilotem nie widać – po strzałkach / przewijaniu synchronizuj od nowa
         if (BelkaService.virtual && Keys.lastSeekKeyT > handledSeekKeyT && mode == Mode.TRACK) {
             handledSeekKeyT = Keys.lastSeekKeyT;
+            if (rwPending) { rwPending = false; Recorder.log("liveRewindCancel"); } // przewijasz sam – pomiar kroku nieważny
             if (anchorPos >= 0) {
                 anchorPos = -1; fails = 0; nextSyncAt = now + 2500;
                 status = "przewinięto – ponowna synchronizacja";
@@ -259,7 +261,9 @@ final class Live {
         if (liveSession && !pbp.completed && stable && now - ownSeekT > 15000) {
             long lag = System.currentTimeMillis() - pred; // ile jesteś za rzeczywistym przebiegiem meczu
             if (lag < LIVE_MIN_LAG_MS && BelkaService.virtual) {
-                status = "za blisko transmisji na żywo – cofnij o 2–3 minuty";
+                // od 4.06: odtwarzacz nie przyjmuje skoku do pozycji – „naciskamy” ◀ i mierzymy efekt po synchronizacji
+                if (rwGaveUp) status = "za blisko transmisji na żywo – cofnij ręcznie o 2–3 minuty";
+                else { liveRewind(lag, now); return; }
             } else if (lag < LIVE_MIN_LAG_MS) {
                 long back = LIVE_TARGET_LAG_MS - lag;
                 ownSeekT = now;
@@ -322,6 +326,52 @@ final class Live {
     static final long LIVE_MIN_LAG_MS = 60_000;     // bliżej niż minuta za meczem → cofnięcie
     static final long LIVE_TARGET_LAG_MS = 180_000; // …do 3 minut za meczem
     private boolean liveSession, liveLoading;
+    // cofanie transmisji na żywo klawiszami (4.06)
+    private boolean rwPending, rwGaveUp;
+    private long rwLagBefore;
+    private int rwPresses, rwKey;
+    static final int RW_MAX_PRESSES = 24;
+    static final long RW_GAP_MS = 400;
+
+    /** Transmisja na żywo, za blisko meczu: naciśnij klawisz cofania tyle razy, by zapas wyniósł ok. 3 min, potem synchronizuj od nowa. */
+    private void liveRewind(long lag, long now) {
+        int key = Prefs.liveKey(ctx);
+        long step = Prefs.liveStepMs(ctx);
+        long back = LIVE_TARGET_LAG_MS - lag;
+        int n = (int) Math.max(1, Math.min(RW_MAX_PRESSES, (back + step / 2) / step));
+        StringBuilder cmd = new StringBuilder();
+        for (int i = 0; i < n; i++) cmd.append("input keyevent ").append(key).append("; sleep 0.4; ");
+        long dur = n * (RW_GAP_MS + 150) + 3000; // adb connect + naciśnięcia
+        Keys.busyUntil = now + dur + 2000;
+        if (!Keys.shell(ctx, cmd.toString())) {
+            rwGaveUp = true;
+            status = "za blisko transmisji na żywo – cofnij ręcznie o 2–3 minuty (Termux: " + Keys.lastError + ")";
+            return;
+        }
+        ownSeekT = now;
+        rwPending = true; rwLagBefore = lag; rwPresses = n; rwKey = key;
+        anchorPos = -1; fails = 0; nextSyncAt = now + dur + 2000;
+        stableSince = now + dur;
+        Recorder.log("liveRewind", "lagMs", lag, "backMs", back, "presses", n, "key", key, "stepMs", step);
+        status = "za blisko transmisji na żywo – cofam o ok. " + Math.round(n * step / 1000.0) + " s";
+    }
+
+    /** Po synchronizacji: ile naprawdę cofnęło – zapamiętaj krok jednego naciśnięcia (albo zmień klawisz / poddaj się). */
+    private void liveRewindMeasured(long lagNow) {
+        rwPending = false;
+        long got = lagNow - rwLagBefore;
+        Recorder.log("liveRewindResult", "gotMs", got, "presses", rwPresses, "key", rwKey);
+        if (got < 5000) {
+            if (rwKey == 21) { Prefs.setLiveKey(ctx, 89); return; } // strzałka nie cofa – spróbuj klawisza przewijania
+            Prefs.setLiveKey(ctx, 21);
+            rwGaveUp = true;
+            h.post(() -> android.widget.Toast.makeText(ctx, "NBA Belka: nie umiem cofnąć transmisji na żywo – cofnij ręcznie o 2–3 minuty",
+                    android.widget.Toast.LENGTH_LONG).show());
+            return;
+        }
+        long step = Math.max(2000, Math.min(120000, got / Math.max(1, rwPresses)));
+        Prefs.setLiveStepMs(ctx, step);
+    }
     private long rawZeroSince, handledSeekKeyT;
     private long liveRefreshAt;
 
@@ -844,6 +894,8 @@ final class Live {
         lastPos = BelkaService.positionMs();
         lastPosT = SystemClock.elapsedRealtime();
         shownIdx = -2;
+        if (rwPending && BelkaService.virtual)
+            liveRewindMeasured(System.currentTimeMillis() - (anchorWall - Prefs.OFFSET_S[Prefs.offset(ctx)] * 1000L));
     }
 
     private void failSync() {

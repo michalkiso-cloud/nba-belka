@@ -1,5 +1,16 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.06 – 20.12.2026: transmisja na żywo – belka sama cofa o ok. 3 min
+- Michał (Wizards – Nets na żywo): po dogonieniu transmisji belka nie cofnęła się i wpisy szły z dużym opóźnieniem (ESPN wpisuje akcje
+  z opóźnieniem). Przyczyna: od 3.74 na własnym zegarze (odtwarzacz podaje pozycję 0) cofanie było wyłączone – tylko status „cofnij o 2–3 minuty”
+  w ustawieniach, niewidoczny na TV; `seekTo` działał tylko na nagraniach z pozycją.
+- Teraz (`Live.liveRewind`): przy zapasie < 1 min belka „naciska” ◀ (keyevent 21) przez Termux tyle razy, by zapas był ok. 3 min
+  (krok domyślnie 10 s, najwyżej 24 naciśnięcia), potem synchronizuje od nowa i mierzy, ile naprawdę cofnęło → zapamiętuje krok (`liveStepMs`).
+  Gdy ◀ nic nie zmienia (< 5 s) – próbuje klawisza przewijania (89); gdy i on nie działa – komunikat na TV „cofnij ręcznie”. W czasie serii
+  naciśnięć `Keys.busyUntil` – GuideKeys nie bierze ich za pilota. W nagraniu: `liveRewind`, `liveRewindResult`.
+- Sprawdzić (mecz na żywo, nagranie włączone): czy po dogonieniu live obraz cofa się o ok. 3 min, ile wyszło `gotMs` / naciśnięcie,
+  czy pierwsze ◀ tylko pokazuje pasek odtwarzacza (wtedy krok wyjdzie trochę mniejszy – samo się wyrówna przy kolejnym cofnięciu).
+
 ## 4.05 – 20.12.2026: Channel3 automatycznie + ostrzeżenie o strojach
 - Nowe: `tools/stroje/channel3_pomiar.py` + workflow `stroje-channel3` (15.10 pełny, 1. dnia XI–VI uzupełniający, 6:47 PL, sekret
   `CHANNEL3_API_KEY`). Kolor = średnia zgodnych produktów; KONTROLA z LockerVision (ΔE do przewidywania z LV, odcień, jasność, biały/ciemny).

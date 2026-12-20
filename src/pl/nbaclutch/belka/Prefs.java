@@ -50,6 +50,11 @@ final class Prefs {
     static int anchorN(Context c) { return Math.min(sp(c).getInt("anchorN", 1), 2); }
     static final int[] OFFSET_S = {-4, -3, -2, -1, 0, 1, 2, 3, 4};
     static int offset(Context c) { return Math.min(sp(c).getInt("offset2", 4), OFFSET_S.length - 1); }
+    /** Transmisja na żywo: ile ms cofa jedno naciśnięcie (mierzone po każdym cofnięciu) i którym klawiszem (21 ◀, 89 przewijanie). */
+    static long liveStepMs(Context c) { return sp(c).getLong("liveStepMs", 10000); }
+    static void setLiveStepMs(Context c, long v) { sp(c).edit().putLong("liveStepMs", v).apply(); }
+    static int liveKey(Context c) { return sp(c).getInt("liveKey", 21); }
+    static void setLiveKey(Context c, int v) { sp(c).edit().putInt("liveKey", v).apply(); }
     static int clickVariant(Context c) { return sp(c).getInt("clickVariant", -1); }
     static void setClickVariant(Context c, int v) { sp(c).edit().putInt("clickVariant", v).apply(); }
     static final String[] TWEIGHT_LABELS = {"zwykła", "półgruba", "gruba"};

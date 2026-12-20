@@ -24,7 +24,7 @@ public class GuideKeys extends AccessibilityService {
         if (e.getKeyCode() != KeyEvent.KEYCODE_GUIDE) {
             // każdy inny klawisz: zapamiętaj, że używasz pilota (NBA Belka wtedy nie otwiera panelu)
             long now = SystemClock.elapsedRealtime();
-            if (e.getAction() == KeyEvent.ACTION_DOWN && now - Keys.lastPressT > 4000) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && now - Keys.lastPressT > 4000 && now > Keys.busyUntil) {
                 Keys.lastUserKeyT = now;
                 int k = e.getKeyCode();
                 if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT
