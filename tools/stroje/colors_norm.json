@@ -1,6 +1,6 @@
 {
 "ATL_association-edition": {
-"bg": "cbcdd9",
+"bg": "f4f4f4",
 "fg": "ff6c56"
 },
 "ATL_city-edition": {
@@ -20,7 +20,7 @@
 "fg": "ffb44f"
 },
 "BOS_association-edition": {
-"bg": "c5cad5",
+"bg": "f4f4f4",
 "fg": "31a87f"
 },
 "BOS_city-edition": {
@@ -40,7 +40,7 @@
 "fg": "8bc4a0"
 },
 "BKN_association-edition": {
-"bg": "cacdd9",
+"bg": "f4f4f4",
 "fg": "706d6f"
 },
 "BKN_city-edition": {
@@ -48,7 +48,7 @@
 "fg": "f4f4f4"
 },
 "BKN_classic-edition": {
-"bg": "cccdda",
+"bg": "f4f4f4",
 "fg": "e62a5b"
 },
 "BKN_icon-edition": {
@@ -60,7 +60,7 @@
 "fg": "f4f4f4"
 },
 "CHA_association-edition": {
-"bg": "c4c7d3",
+"bg": "f4f4f4",
 "fg": "2ac1e3"
 },
 "CHA_city-edition": {
@@ -76,7 +76,7 @@
 "fg": "f4f4f4"
 },
 "CHI_association-edition": {
-"bg": "c7c9d4",
+"bg": "f4f4f4",
 "fg": "df5164"
 },
 "CHI_city-edition": {
@@ -92,7 +92,7 @@
 "fg": "c16c78"
 },
 "CLE_association-edition": {
-"bg": "ccced9",
+"bg": "f4f4f4",
 "fg": "ae5b63"
 },
 "CLE_city-edition": {
@@ -108,7 +108,7 @@
 "fg": "dca96b"
 },
 "DAL_association-edition": {
-"bg": "ccceda",
+"bg": "f4f4f4",
 "fg": "767f9c"
 },
 "DAL_city-edition": {
@@ -124,7 +124,7 @@
 "fg": "f4f4f4"
 },
 "DEN_association-edition": {
-"bg": "cccedb",
+"bg": "f4f4f4",
 "fg": "bd6161"
 },
 "DEN_city-edition": {
@@ -144,7 +144,7 @@
 "fg": "ffb82c"
 },
 "DET_association-edition": {
-"bg": "c7c9d4",
+"bg": "f4f4f4",
 "fg": "fa1052"
 },
 "DET_city-edition": {
@@ -164,7 +164,7 @@
 "fg": "f356a9"
 },
 "GSW_association-edition": {
-"bg": "c8cad8",
+"bg": "f4f4f4",
 "fg": "8f96a2"
 },
 "GSW_city-edition": {
@@ -184,7 +184,7 @@
 "fg": "ffc62b"
 },
 "HOU_association-edition": {
-"bg": "cdcfdb",
+"bg": "f4f4f4",
 "fg": "ff364c"
 },
 "HOU_city-edition": {
@@ -200,7 +200,7 @@
 "fg": "ff2640"
 },
 "IND_association-edition": {
-"bg": "cccfd9",
+"bg": "f4f4f4",
 "fg": "9c937f"
 },
 "IND_city-edition": {
@@ -220,7 +220,7 @@
 "fg": "6c909c"
 },
 "LAC_association-edition": {
-"bg": "ccceda",
+"bg": "f4f4f4",
 "fg": "c74969"
 },
 "LAC_city-edition": {
@@ -236,7 +236,7 @@
 "fg": "312c54"
 },
 "LAL_association-edition": {
-"bg": "c7c9d4",
+"bg": "f4f4f4",
 "fg": "9f6095"
 },
 "LAL_city-edition": {
@@ -256,7 +256,7 @@
 "fg": "fff0cb"
 },
 "MEM_association-edition": {
-"bg": "cccfda",
+"bg": "f4f4f4",
 "fg": "5e6988"
 },
 "MEM_city-edition": {
@@ -272,7 +272,7 @@
 "fg": "274060"
 },
 "MIA_association-edition": {
-"bg": "ccceda",
+"bg": "f4f4f4",
 "fg": "a25262"
 },
 "MIA_city-edition": {

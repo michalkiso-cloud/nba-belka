@@ -101,7 +101,8 @@ def main():
     if img_dir:
         json.dump(raw, open(os.path.join(HERE, 'colors.json'), 'w'), indent=0)
     shop = sklep()
-    cols = {k: {'bg': shop.get(k) or norm(v['bg']), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
+    # białe zawsze czysta biel f4f4f4, także gdy pomiar sklepu wyszedł lekko niebieskawy (decyzja Michała 20.12.2026)
+    cols = {k: {'bg': 'f4f4f4' if norm(v['bg']) == 'f4f4f4' else (shop.get(k) or norm(v['bg'])), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
     json.dump(cols, open(os.path.join(HERE, 'colors_norm.json'), 'w'), indent=0)
     lines, missing = [], set()
     for ln in open(plan, encoding='utf-8'):
