@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Pełny pomiar strojów – 20.12.2026, część 3 (bez nowego APK)
+- Sklep znów działał (ok. 15:50): po jednym wyszukiwaniu na drużynę, 30 s przerwy. Dodane 13: MIN Statement, NOP Icon, NYK Statement,
+  ORL Statement, PHI Specter, PHX Icon/Statement, POR Icon, SAC Icon/Statement, SAS Icon, TOR Statement, UTA Statement. Razem 86 ze 132.
+- Brak 23: City ATL BKN CHA DET GSW LAC LAL MEM MIL NOP NYK OKC PHX POR SAC SAS TOR WAS (sklep EU nie ma City 2026-27; SAS ma tylko stare
+  błękitne City – nie pasuje), Specter ATL (brak), DET/LAL/NYK/SAC (gradient/pasy – pominięte). Te zostają z korektą ×1,5 z LV.
+- Poprawka: klucze w kolory_sklep.json muszą mieć końcówkę „-edition” (jak w colors.json).
+
 ## Pełny pomiar strojów – 20.12.2026, część 1 (bez nowego APK)
 - Michał: pełny pomiar jak 15.10 (wszystkie stroje, także białe i ciemne; ich kolor też idzie na belkę).
 - Zmierzone w nbastore.eu 35 białych/ciemnych (ATL–MIA): białe Association wychodzą ok. c5c9d4–cdcfdb (zdjęcia sklepu mają

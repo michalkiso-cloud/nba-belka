@@ -1,6 +1,6 @@
 {
  "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Od sezonu 2027-28 (pomiar pełny 15.10) mierzyć WSZYSTKIE stroje, także białe i czarne/ciemne – ich kolor też idzie na belkę (decyzja Michała 20.12.2026); do tego czasu zmierzone tylko kolorowe i srebrne/szare. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12). Uzupełnienie: basketballjerseyarchive.com, ale tylko zdjęcia produktów na białym tle – zdjęcia na manekinie to rendery LockerVision (Credits: lockervision.nba.com), nie mierzyć ich.",
- "_pomiar": "20.12.2026 OK częściowo: 73 ze 132 (białe zawsze f4f4f4; sklep blokuje – brak 36 ciemnych/City, dokończy pomiar 4.01)",
+ "_pomiar": "20.12.2026 OK częściowo: 86 ze 132 (białe zawsze f4f4f4; brak 23: 18 City – nie ma ich w sklepie EU, 5 Specter z gradientem lub bez zdjęcia)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",
@@ -367,6 +367,71 @@
  },
  "MIL_statement-edition": {
   "bg": "212326",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MIN_statement-edition": {
+  "bg": "222326",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "NOP_icon-edition": {
+  "bg": "212436",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "NYK_statement-edition": {
+  "bg": "222327",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "ORL_statement-edition": {
+  "bg": "232428",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "PHI_nba-specter-edition": {
+  "bg": "232426",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "PHX_icon-edition": {
+  "bg": "3f3b60",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "PHX_statement-edition": {
+  "bg": "262729",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "POR_icon-edition": {
+  "bg": "212326",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "SAC_icon-edition": {
+  "bg": "232427",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "SAC_statement-edition": {
+  "bg": "422d6a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "SAS_icon-edition": {
+  "bg": "222426",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "TOR_statement-edition": {
+  "bg": "242527",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "UTA_statement-edition": {
+  "bg": "262729",
   "sezon": "2026-27",
   "zmierzono": "2026-12-20"
  }
