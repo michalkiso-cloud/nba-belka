@@ -1,4 +1,4 @@
-#info;data=2026-12-20;sklep=38;mierzyc=40;pomiar=20.12.2026 OK częściowo: 103 ze 132 (białe zawsze f4f4f4, brak 6: City DET, Specter ATL DET LAL NYK SAC)
+#info;data=2026-12-20;sklep=39;mierzyc=40;pomiar=20.12.2026 OK częściowo: 108 ze 132 (białe zawsze f4f4f4, brak 1: City DET, Spectery ATL DET LAL NYK SAC z Channel3)
 2026-10-20|BOS|DET|086047|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|PHI|NY|233266|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|OKC|SA|165ea8|ffffff||f4f4f4|10223a||Icon|Association
@@ -289,19 +289,19 @@
 2026-11-29|LAL|MEM|f4f4f4|10223a||8fb2db|10223a||Association|Statement
 2026-11-29|BOS|SA|086047|ffffff||222426|ffffff|f4f4f4|Icon|Icon
 2026-11-29|PHX|UTAH|262729|ffffff||f4f4f4|10223a||Statement|Association
-2026-11-29|ORL|DET|f4f4f4|10223a||882015|ffffff||Association|NBA Specter
-2026-11-29|ATL|NY|f4f4f4|10223a||232532|ffffff|e27b13|Association|NBA Specter
+2026-11-29|ORL|DET|f4f4f4|10223a||333337|ffffff||Association|NBA Specter
+2026-11-29|ATL|NY|f4f4f4|10223a||282830|ffffff||Association|NBA Specter
 2026-11-29|DEN|TOR|f4f4f4|10223a||b40215|ffffff||Association|Icon
 2026-11-29|NO|POR|212436|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-11-29|LAC|GS|f4f4f4|10223a||26282c|ffffff||Association|NBA Specter
-2026-11-29|MIN|SAC|f4f4f4|10223a||191f23|ffffff|7563af|Association|NBA Specter
+2026-11-29|MIN|SAC|f4f4f4|10223a||242223|ffffff|7563af|Association|NBA Specter
 2026-11-30|WSH|CHA|1f2434|ffffff|ff2a4e|f4f4f4|10223a||Statement|Association
 2026-11-30|DEN|DET|212435|ffffff|ffce37|f4f4f4|10223a||Icon|Association
 2026-11-30|OKC|BKN|dc3328|ffffff||f4f4f4|10223a||Statement|Association
 2026-11-30|LAL|HOU|f8c00a|10223a||b3041a|ffffff||Icon|Icon
 2026-11-30|BOS|DAL|f4f4f4|10223a||22418b|ffffff||Association|Icon
 2026-11-30|SA|MIL|222426|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
-2026-11-30|NO|SAC|f4f4f4|10223a||191f23|ffffff|7563af|Association|NBA Specter
+2026-11-30|NO|SAC|f4f4f4|10223a||242223|ffffff|7563af|Association|NBA Specter
 2026-12-01|IND|CLE|edce3d|10223a||f4f4f4|10223a||Statement|Association
 2026-12-01|MEM|PHI|f4f4f4|10223a||232426|ffffff|be9561|Association|NBA Specter
 2026-12-01|ATL|MIA|f4f4f4|10223a||262729|ffffff||Association|Icon
@@ -317,7 +317,7 @@
 2026-12-02|NY|MIL|f4f4f4|10223a||2e453b|ffffff||Association|Icon
 2026-12-02|LAL|NO|f8c00a|10223a||b6051a|ffffff||Icon|Statement
 2026-12-02|BKN|OKC|202125|ffffff|f4f4f4|dc3328|ffffff||Statement|Statement
-2026-12-02|IND|ATL|edce3d|10223a||1c2328|ffffff|889bb7|Statement|NBA Specter
+2026-12-02|IND|ATL|edce3d|10223a||25272b|ffffff||Statement|NBA Specter
 2026-12-02|TOR|SA|242527|ffffff|ff959d|f4f4f4|10223a||Statement|Association
 2026-12-02|SAC|PHX|422d6a|ffffff||f4f4f4|10223a||Statement|Association
 2026-12-02|MIN|LAC|f4f4f4|10223a||282b39|ffffff||Association|Icon
@@ -370,7 +370,7 @@
 2026-12-13|LAC|SA|282b39|ffffff||abacae|10223a||Icon|Statement
 2026-12-13|NO|SAC|212436|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-12-14|TOR|CHA|f4f4f4|10223a||3d3461|ffffff||Association|Statement
-2026-12-14|BKN|DET|f4f4f4|10223a||882015|ffffff||Association|NBA Specter
+2026-12-14|BKN|DET|f4f4f4|10223a||333337|ffffff||Association|NBA Specter
 2026-12-14|PHI|ORL|233266|ffffff||f4f4f4|10223a||Icon|Association
 2026-12-14|WSH|BOS|b0020f|ffffff||232829|ffffff||Icon|NBA Specter
 2026-12-14|MIA|CHI|f4f4f4|10223a||292126|ffffff|c16c78|Association|Statement
@@ -379,7 +379,7 @@
 2026-12-14|NY|HOU|13377c|ffffff||b3041a|ffffff||Icon|Icon
 2026-12-14|ATL|PHX|f4f4f4|10223a||3f3b60|ffffff||Association|Icon
 2026-12-14|MIN|UTAH|f4f4f4|10223a||262729|ffffff||Association|Statement
-2026-12-14|NO|LAL|b6051a|ffffff||4a3b68|ffffff||Statement|NBA Specter
+2026-12-14|NO|LAL|b6051a|ffffff||323033|ffffff||Statement|NBA Specter
 2026-12-15|SA|CLE|f4f4f4|10223a||252628|ffffff|dca96b|Association|Statement
 2026-12-15|DEN|POR|f4f4f4|10223a||212326|ffffff|f4f4f4|Association|Icon
 2026-12-16|WSH|BOS|1f2434|ffffff|ff2a4e|f4f4f4|10223a||Statement|Association
@@ -403,7 +403,7 @@
 2026-12-18|GS|TOR|f4f4f4|10223a||242527|ffffff|ff959d|Association|Statement
 2026-12-18|UTAH|BOS|44256a|ffffff||f4f4f4|10223a||Icon|Association
 2026-12-18|ORL|BKN|28458a|ffffff||f4f4f4|10223a||Icon|Classic
-2026-12-18|CLE|DET|f4f4f4|10223a||882015|ffffff||Association|NBA Specter
+2026-12-18|CLE|DET|f4f4f4|10223a||333337|ffffff||Association|NBA Specter
 2026-12-18|LAC|MIA|282b39|ffffff||f4f4f4|10223a||Icon|Association
 2026-12-18|HOU|MEM|b3041a|ffffff||f4f4f4|10223a||Icon|Association
 2026-12-18|PHX|MIL|f4f4f4|10223a||2e453b|ffffff||Association|Icon
@@ -432,25 +432,25 @@
 2026-12-21|PHX|MIN|262729|ffffff||f4f4f4|10223a||Statement|Association
 2026-12-21|MEM|NO|212638|ffffff|9ab1d9|f4f4f4|10223a||Icon|Association
 2026-12-21|MIL|SA|f4f4f4|10223a||222426|ffffff|f4f4f4|Association|Icon
-2026-12-21|IND|LAL|edce3d|10223a||4a3b68|ffffff||Statement|NBA Specter
+2026-12-21|IND|LAL|edce3d|10223a||323033|ffffff||Statement|NBA Specter
 2026-12-21|DEN|LAC|f4f4f4|10223a||282b39|ffffff||Association|Icon
 2026-12-22|TOR|WSH|242527|ffffff|ff959d|f4f4f4|10223a||Statement|Association
 2026-12-22|DET|OKC|02327e|ffffff||dc3328|ffffff||Icon|Statement
 2026-12-22|DAL|GS|f4f4f4|10223a||26282c|ffffff||Association|NBA Specter
-2026-12-23|DET|ATL|f4f4f4|10223a||1c2328|ffffff|889bb7|Association|NBA Specter
+2026-12-23|DET|ATL|f4f4f4|10223a||25272b|ffffff||Association|NBA Specter
 2026-12-23|CHA|ORL|04859a|ffffff||232428|ffffff|afc3eb|Icon|Statement
 2026-12-23|CLE|WSH|f4f4f4|10223a||1f2434|ffffff|ff2a4e|Association|Statement
 2026-12-23|POR|BOS|212326|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-12-23|SA|BKN|222426|ffffff|f4f4f4|f4f4f4|10223a||Icon|Classic
 2026-12-23|CHI|MIA|f4f4f4|10223a||8a1426|ffffff||Association|Statement
-2026-12-23|UTAH|NY|f4f4f4|10223a||232532|ffffff|e27b13|Association|NBA Specter
+2026-12-23|UTAH|NY|f4f4f4|10223a||282830|ffffff||Association|NBA Specter
 2026-12-23|HOU|PHI|f4f4f4|10223a||c00a25|ffffff||Association|Statement
 2026-12-23|TOR|MEM|b40215|ffffff||212638|ffffff|9ab1d9|Icon|Icon
 2026-12-23|MIN|MIL|f4f4f4|10223a||2e453b|ffffff||Association|Icon
 2026-12-23|OKC|NO|f4f4f4|10223a||212436|ffffff|f4f4f4|Association|Icon
 2026-12-23|IND|PHX|edce3d|10223a||3f3b60|ffffff||Statement|Icon
-2026-12-23|DEN|LAL|f4f4f4|10223a||4a3b68|ffffff||Association|NBA Specter
-2026-12-23|DAL|SAC|f4f4f4|10223a||191f23|ffffff|7563af|Association|NBA Specter
+2026-12-23|DEN|LAL|f4f4f4|10223a||323033|ffffff||Association|NBA Specter
+2026-12-23|DAL|SAC|f4f4f4|10223a||242223|ffffff|7563af|Association|NBA Specter
 2026-12-23|GS|LAC|16397d|ffffff||b30217|ffffff||Icon|Statement
 2026-12-25|SA|NY|222426|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-12-25|MIA|BOS|262729|ffffff||086047|ffffff||Icon|Icon
@@ -468,7 +468,7 @@
 2026-12-27|OKC|HOU|f4f4f4|10223a||b3041a|ffffff||Association|Icon
 2026-12-27|WSH|CLE|1f2434|ffffff|ff2a4e|f4f4f4|10223a||Statement|Association
 2026-12-27|CHA|MIA|04859a|ffffff||262729|ffffff||Icon|Icon
-2026-12-27|BKN|NY|f4f4f4|10223a||232532|ffffff|e27b13|Classic|NBA Specter
+2026-12-27|BKN|NY|f4f4f4|10223a||282830|ffffff||Classic|NBA Specter
 2026-12-27|MIL|ORL|2e453b|ffffff||f4f4f4|10223a||Icon|Association
 2026-12-27|UTAH|SAC|f4f4f4|10223a||422d6a|ffffff||Association|Statement
 2026-12-27|POR|DET|f4f4f4|10223a||23232b|ffffff|f356a9|Association|Statement
@@ -481,7 +481,7 @@
 2026-12-28|CLE|BOS|252628|ffffff|dca96b|f4f4f4|10223a||Statement|Association
 2026-12-28|GS|PHX|f4f4f4|10223a||262729|ffffff||Association|Statement
 2026-12-28|MIN|DEN|f4f4f4|10223a||1a3d82|ffffff||Association|Statement
-2026-12-29|CHI|ATL|b80619|ffffff||1c2328|ffffff|889bb7|Icon|NBA Specter
+2026-12-29|CHI|ATL|b80619|ffffff||25272b|ffffff||Icon|NBA Specter
 2026-12-29|ORL|CHA|f4f4f4|10223a||3d3461|ffffff||Association|Statement
 2026-12-29|LAC|IND|b30217|ffffff||1f2a5d|ffffff||Statement|Classic
 2026-12-29|MIA|DAL|f4f4f4|10223a||232637|ffffff||Association|Statement
