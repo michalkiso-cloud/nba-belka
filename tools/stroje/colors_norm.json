@@ -44,7 +44,7 @@
 "fg": "706d6f"
 },
 "BKN_city-edition": {
-"bg": "1b1819",
+"bg": "27282a",
 "fg": "f4f4f4"
 },
 "BKN_classic-edition": {
@@ -224,7 +224,7 @@
 "fg": "c74969"
 },
 "LAC_city-edition": {
-"bg": "2499ff",
+"bg": "4184b8",
 "fg": "ffd8d0"
 },
 "LAC_icon-edition": {
@@ -240,7 +240,7 @@
 "fg": "9f6095"
 },
 "LAL_city-edition": {
-"bg": "1c171c",
+"bg": "242527",
 "fg": "eeac48"
 },
 "LAL_icon-edition": {
@@ -260,7 +260,7 @@
 "fg": "5e6988"
 },
 "MEM_city-edition": {
-"bg": "07244c",
+"bg": "282b3c",
 "fg": "f4f4f4"
 },
 "MEM_icon-edition": {
@@ -292,7 +292,7 @@
 "fg": "6a7969"
 },
 "MIL_city-edition": {
-"bg": "f6ddaf",
+"bg": "ded4b2",
 "fg": "346948"
 },
 "MIL_icon-edition": {
@@ -324,7 +324,7 @@
 "fg": "8a8788"
 },
 "NOP_city-edition": {
-"bg": "1c191a",
+"bg": "252628",
 "fg": "95f328"
 },
 "NOP_icon-edition": {
@@ -412,7 +412,7 @@
 "fg": "9f615d"
 },
 "PHX_city-edition": {
-"bg": "1b1819",
+"bg": "27282a",
 "fg": "ffa062"
 },
 "PHX_icon-edition": {
@@ -464,7 +464,7 @@
 "fg": "6c6a6c"
 },
 "SAS_city-edition": {
-"bg": "1c1718",
+"bg": "282a2b",
 "fg": "ffa99a"
 },
 "SAS_classic-edition": {
@@ -484,7 +484,7 @@
 "fg": "d02e43"
 },
 "TOR_city-edition": {
-"bg": "1c191a",
+"bg": "232426",
 "fg": "ff7f85"
 },
 "TOR_icon-edition": {
@@ -516,7 +516,7 @@
 "fg": "3a3a4e"
 },
 "WAS_city-edition": {
-"bg": "ff3d7a",
+"bg": "ec527d",
 "fg": "f4f4f4"
 },
 "WAS_icon-edition": {

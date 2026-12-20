@@ -1,6 +1,6 @@
 {
  "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Od sezonu 2027-28 (pomiar pełny 15.10) mierzyć WSZYSTKIE stroje, także białe i czarne/ciemne – ich kolor też idzie na belkę (decyzja Michała 20.12.2026); do tego czasu zmierzone tylko kolorowe i srebrne/szare. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12). Uzupełnienie: basketballjerseyarchive.com, ale tylko zdjęcia produktów na białym tle – zdjęcia na manekinie to rendery LockerVision (Credits: lockervision.nba.com), nie mierzyć ich.",
- "_pomiar": "20.12.2026 OK częściowo: 89 ze 132 (białe zawsze f4f4f4; brak 20: 15 City tylko jako render LV, 5 Specter z gradientem)",
+ "_pomiar": "20.12.2026 OK częściowo: 99 ze 132 (białe zawsze f4f4f4; brak 10: City CHA DET GSW OKC SAC, Specter ATL DET LAL NYK SAC)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",
@@ -452,5 +452,65 @@
   "sezon": "2026-27",
   "zmierzono": "2026-12-20",
   "zrodlo": "basketballjerseyarchive.com"
+ },
+ "BKN_city-edition": {
+  "bg": "27282a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "LAC_city-edition": {
+  "bg": "4184b8",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "LAL_city-edition": {
+  "bg": "242527",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "MEM_city-edition": {
+  "bg": "282b3c",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "MIL_city-edition": {
+  "bg": "ded4b2",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "NOP_city-edition": {
+  "bg": "252628",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "PHX_city-edition": {
+  "bg": "27282a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "SAS_city-edition": {
+  "bg": "282a2b",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "TOR_city-edition": {
+  "bg": "232426",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
+ },
+ "WAS_city-edition": {
+  "bg": "ec527d",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com/news/550 (zdjęcia Nike)"
  }
 }

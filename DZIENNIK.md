@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Pełny pomiar strojów – 20.12.2026, część 5: zdjęcia Nike (bez nowego APK)
+- Artykuł archiwum „Official Pictures: All Nike NBA 26-27 City Edition Jerseys” (basketballjerseyarchive.com/news/…/550/) ma oficjalne
+  zdjęcia produktów Nike na jasnym tle. Dodane City: BKN 27282a, LAC 4184b8, LAL 242527, MEM 282b3c, MIL ded4b2, NOP 252628,
+  PHX 27282a, SAS 282a2b, TOR 232426, WAS ec527d (wzory zgodne z LV). Kontrola: ATL/NYK/POR z tego artykułu ≈ wcześniejsze pomiary. Razem 99 ze 132.
+- Pominięte: GSW (makieta archiwum, nie zdjęcie Nike), DET/OKC/SAC (manekin LV), CHA (brak zdjęcia). Spectery ATL DET LAL NYK SAC (gradient).
+
 ## Pełny pomiar strojów – 20.12.2026, część 4: archiwum (bez nowego APK)
 - basketballjerseyarchive.com: zdjęcia produktów na białym tle tylko dla 3 brakujących City: ATL 232326, NYK 232527, POR f2e3ce
   (wzory zgodne z LV). Razem 89 ze 132.
