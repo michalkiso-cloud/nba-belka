@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## City 2026-27 = powroty: CHA, GSW, SAC – 20.12.2026 (bez nowego APK)
+- City 2026-27 (10-lecie) to dawne wzory (artykuł archiwum …/news/…/550/ podaje źródła; Charlotte potwierdził Michał). Zmierzone ze zdjęć
+  produktów oryginałów w archiwum: CHA (City 2017-18) 28272e, GSW (2023-24) 1e1e1a, SAC (2020-21) 16181e. Wcześniej OKC (2023-24).
+- DET (= City 2021-22) ma w archiwum tylko zdjęcie na ciemnym tle (wychodzi pomarańczowawy bb170b) – nie mierzone. Razem 103 ze 132.
+
 ## OKC City z Channel3 – 20.12.2026 (bez nowego APK)
 - Michał założył konto Channel3 (API danych produktów, darmowe 1000 zapytań/mies.; klucz trzyma u siebie). City 2026-27 to powroty
   dawnych wzorów: OKC 2026-27 = wzór City 2023-24 (granat, pomarańczowe „OKC”, żółta lamówka). Zmierzone ze zdjęcia Nike: 101521. Razem 100 ze 132.

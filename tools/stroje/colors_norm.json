@@ -64,7 +64,7 @@
 "fg": "2ac1e3"
 },
 "CHA_city-edition": {
-"bg": "202225",
+"bg": "28272e",
 "fg": "878385"
 },
 "CHA_icon-edition": {
@@ -168,7 +168,7 @@
 "fg": "8f96a2"
 },
 "GSW_city-edition": {
-"bg": "212325",
+"bg": "1e1e1a",
 "fg": "ffc425"
 },
 "GSW_icon-edition": {
@@ -444,7 +444,7 @@
 "fg": "3a2d3f"
 },
 "SAC_city-edition": {
-"bg": "202225",
+"bg": "16181e",
 "fg": "3ca1ff"
 },
 "SAC_icon-edition": {
