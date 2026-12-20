@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.01 – 20.12.2026: pasek Material/szkło bez uskoku tła
+- Michał (zdjęcie z TV, Material): na styku tła pod pastylką drużyny i tła pod statystykami widoczny uskok. Tło było z dwóch kawałków
+  (pod plakietką i pod tekstem). Teraz jedno tło całego paska rysuje `PillRow` (do prawej krawędzi widocznego tekstu, razem z plakietką
+  przy wsuwaniu); plakietka ma już tylko kolorową pastylkę. Dotyczy Material, Material z lustrem i szkła. Nic więcej nie zmieniono.
+- Sprawdzić: brak uskoku; animacja wejścia/wyjścia paska w A/B (tło rozwija się z tekstem).
+
 ## 4.00 – 19.12.2026: style „Material z lustrem” i „szkło”
 - Michał: cztery wyglądy z podglądu tablicy zostają (dotychczasowy, Material, kontrast, Material z lustrem), szkło (wariant 1 z trendy-3.92) jako piąty.
   „Styl”: 0 dotychczasowy, 1 Material, 2 kontrast, 3 Material z lustrem (Material + plakietki z lustrem), 4 szkło. `Tv.style()` zwraca rodzaj (3→1, 4→3).

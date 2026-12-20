@@ -210,7 +210,7 @@ final class Belka {
         Espn.Team t = (Espn.Team) e[0];
         boolean tv = Tv.on(ctx), tvB = Tv.b(ctx);
         float s = Prefs.TSIZE_SCALE[Prefs.tSize(ctx)];
-        android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
+        android.widget.LinearLayout row = Tv.round(ctx) && !Tv.hc(ctx) ? new PillRow(ctx) : new android.widget.LinearLayout(ctx); // 4.01: pastylka jednym tłem
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         android.widget.TextView badge = new android.widget.TextView(ctx);
         badge.setText(t.abbr);
@@ -225,10 +225,9 @@ final class Belka {
         if (pill) {
             // Material (3.93), szkło (4.00): wspólna ciemna „pastylka”, w niej plakietka w kolorze stroju z odstępem 4 dp
             int in = dp(4 * s);
-            android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                    glass ? Tv.glassPanel(dens, new float[]{rad, 0, 0, rad}, 0) : Tv.flat(Tv.mSurf(ctx), new float[]{rad, 0, 0, rad}), Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in})});
-            ld.setLayerInset(1, in, in, 0, in);
-            badge.setBackground(ld);
+            // od 4.01 ciemne/szklane tło całego paska rysuje PillRow jednym kształtem; plakietka ma tylko kolorową pastylkę
+            badge.setBackground(new android.graphics.drawable.InsetDrawable(
+                    Tv.teamBadge(ctx, t, dens, new float[]{rad - in, rad - in, rad - in, rad - in}), in, in, 0, in));
             // 3.95 (Michał): przed zaokrągleniem z każdej strony odstęp szerokości litery „L”
             int pr = (barH - 2 * in) / 2, lw = Math.round(badge.getPaint().measureText("L"));
             badge.setPadding(in + pr + lw, 0, pr + lw, 0);
@@ -241,7 +240,9 @@ final class Belka {
         android.widget.TextView tx = new android.widget.TextView(ctx);
         tx.setText((String) e[1]);
         tx.setTextColor(Tv.nameColor(ctx));
-        tx.setBackground(tvB && plain
+        if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
+                : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, tx);
+        else tx.setBackground(tvB && plain
                 ? Uniforms.withAccent(Uniforms.bevelDark(0xE6, dens, new float[]{0, rad, rad, 0}), t.color, dens, false, 0, (int) rad)
                 : Tv.panel(ctx, 0xE6, dens, new float[]{0, rad, rad, 0}));
         if (!mat && !hc) tx.setShadowLayer(1, 0, dens, 0xFF000000);
