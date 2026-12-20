@@ -1,6 +1,6 @@
 {
- "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Mierzyć co sezon tylko stroje kolorowe i srebrne/szare; białe i czarne/ciemne pomijać. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12).",
- "_pomiar": "20.12.2026 OK (zmierzono 15, nie znaleziono 8: City BOS, DET, LAC, MIA, UTA, WAS; IND Classic; DET Specter – wzór bez jednolitego tła)",
+ "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Mierzyć co sezon tylko stroje kolorowe i srebrne/szare; białe i czarne/ciemne pomijać. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12). Uzupełnienie: basketballjerseyarchive.com, ale tylko zdjęcia produktów na białym tle – zdjęcia na manekinie to rendery LockerVision (Credits: lockervision.nba.com), nie mierzyć ich.",
+ "_pomiar": "20.12.2026 OK (zmierzono 19: 15 sklep + 4 archiwum; nie znaleziono 4: City DET, LAC, WAS; DET Specter)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",
@@ -160,5 +160,29 @@
   "bg": "a0a1a4",
   "sezon": "2026-27",
   "zmierzono": "2026-12-20"
+ },
+ "BOS_city-edition": {
+  "bg": "075b42",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com (zdjęcie produktu)"
+ },
+ "MIA_city-edition": {
+  "bg": "66b4d8",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com (zdjęcie produktu)"
+ },
+ "UTA_city-edition": {
+  "bg": "828385",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com (zdjęcie produktu)"
+ },
+ "IND_classic-edition": {
+  "bg": "1f2a5d",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20",
+  "zrodlo": "basketballjerseyarchive.com (zdjęcie produktu)"
  }
 }

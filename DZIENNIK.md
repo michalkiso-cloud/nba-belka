@@ -4,8 +4,11 @@
 - Pierwszy przebieg (rano) nieudany: brak przeglądarki w chmurze. Powtórzony po południu w Chrome Michała (Claude in Chrome);
   z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog), mierzono tam: mediana dominującego koloru tułowia ze zdjęcia produktu.
 - Zmierzono 15: Icon ATL, CHA, CLE, ORL, PHI, TOR, UTA; Statement DEN, IND, LAC, NOP, POR, WAS; Classic DEN, SAS. Razem 32 z 40.
-- Nie znaleziono 8: City 2026-27 (BOS, DET, LAC, MIA, UTA, WAS – sklep EU ma najwyżej 2025/26), IND Classic; DET Specter pominięty
-  (gradient czerń–płomienie, bez jednolitego tła). Te zostają z korektą ×1,5.
+- Uzupełnione z basketballjerseyarchive.com (pomysł Michała), tylko zdjęcia produktów: City BOS 075b42, MIA 66b4d8, UTA 828385; IND Classic 1f2a5d.
+  Razem 36 z 40. Nie zmierzono 4: City DET i LAC (w archiwum tylko rendery LockerVision na manekinie = te same kolory co LV), City WAS
+  (zdjęcie w plenerze), DET Specter (gradient). Zostają z korektą ×1,5.
+- Weryfikacja 15 ze sklepu EU: odcienie zgodne z LV (różnica ≤ 12°); TOR Icon, UTA Icon, WAS Statement – w archiwum ten sam wzór 2026-27
+  co w sklepie (różnica kolorów wynika z ciemnych renderów LV). Archiwum mocno limituje ruch (Cloudflare 1015) – chodzić powoli.
 - Sprawdzić na TV: kolory nowych 15 (zwłaszcza DEN Statement 1a3d82 i WAS Statement 1f2434 – granatowe, ciemniejsze niż ×1,5).
 
 ## 4.03 – 20.12.2026: stan strojów na ekranie ustawień

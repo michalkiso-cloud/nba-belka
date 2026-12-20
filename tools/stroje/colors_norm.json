@@ -24,7 +24,7 @@
 "fg": "31a87f"
 },
 "BOS_city-edition": {
-"bg": "00913f",
+"bg": "075b42",
 "fg": "ffd943"
 },
 "BOS_icon-edition": {
@@ -208,7 +208,7 @@
 "fg": "4680b7"
 },
 "IND_classic-edition": {
-"bg": "1c449f",
+"bg": "1f2a5d",
 "fg": "ffebd8"
 },
 "IND_icon-edition": {
@@ -276,7 +276,7 @@
 "fg": "a25262"
 },
 "MIA_city-edition": {
-"bg": "2ac4ff",
+"bg": "66b4d8",
 "fg": "ffb9f1"
 },
 "MIA_icon-edition": {
@@ -500,7 +500,7 @@
 "fg": "7c55ba"
 },
 "UTA_city-edition": {
-"bg": "a3a4a8",
+"bg": "828385",
 "fg": "f4f4f4"
 },
 "UTA_icon-edition": {

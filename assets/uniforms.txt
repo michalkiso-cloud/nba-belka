@@ -1,4 +1,4 @@
-#info;data=2026-12-20;sklep=32;mierzyc=40;pomiar=20.12.2026 OK (zmierzono 15, nie znaleziono 8: City BOS, DET, LAC, MIA, UTA, WAS, IND Classic, DET Specter – wzór bez jednolitego tła)
+#info;data=2026-12-20;sklep=36;mierzyc=40;pomiar=20.12.2026 OK (zmierzono 19: 15 sklep + 4 archiwum, nie znaleziono 4: City DET, LAC, WAS, DET Specter)
 2026-10-20|BOS|DET|086047|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|PHI|NY|233266|ffffff||f4f4f4|10223a||Icon|Association
 2026-10-20|OKC|SA|165ea8|ffffff||f4f4f4|10223a||Icon|Association
@@ -36,7 +36,7 @@
 2026-10-24|NO|DEN|f4f4f4|10223a||33384c|ffffff||Association|Icon
 2026-10-24|GS|PHX|f4f4f4|10223a||1d1352|ffffff|f4f4f4|Association|Icon
 2026-10-25|LAL|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
-2026-10-25|IND|BKN|1c449f|ffffff||f4f4f4|10223a||Classic|Classic
+2026-10-25|IND|BKN|1f2a5d|ffffff||f4f4f4|10223a||Classic|Classic
 2026-10-25|ORL|NY|f4f4f4|10223a||1c191a|ffffff|ff8712|Association|Statement
 2026-10-25|TOR|MIN|f4f4f4|10223a||1e346a|ffffff||Association|Icon
 2026-10-25|LAC|OKC|b30217|ffffff||f4f4f4|10223a||Statement|Association
@@ -46,7 +46,7 @@
 2026-10-26|MIN|CLE|f4f4f4|10223a||1b1819|ffffff|dca96b|Association|Statement
 2026-10-26|CHI|BOS|1f181b|ffffff|c16c78|086047|ffffff||Statement|Icon
 2026-10-26|DAL|MIA|072349|ffffff|f4f4f4|f4f4f4|10223a||Statement|Association
-2026-10-26|IND|MIL|1c449f|ffffff||f4f4f4|10223a||Classic|Association
+2026-10-26|IND|MIL|1f2a5d|ffffff||f4f4f4|10223a||Classic|Association
 2026-10-26|PHX|OKC|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-10-26|ATL|HOU|1e1e1e|ffffff|ffb44f|b3041a|ffffff||Statement|Icon
 2026-10-26|MEM|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
@@ -88,7 +88,7 @@
 2026-10-31|MIN|SA|f4f4f4|10223a||212121|ffffff|f4f4f4|Association|Icon
 2026-10-31|OKC|HOU|f4f4f4|10223a||1c191a|ffffff|ff2640|Association|Statement
 2026-11-01|BOS|ORL|f4f4f4|10223a||28458a|ffffff||Association|Icon
-2026-11-01|BKN|IND|f4f4f4|10223a||1c449f|ffffff||Classic|Classic
+2026-11-01|BKN|IND|f4f4f4|10223a||1f2a5d|ffffff||Classic|Classic
 2026-11-01|LAC|GS|072349|ffffff|ff3155|f4f4f4|10223a||Icon|Association
 2026-11-01|TOR|LAL|b40215|ffffff||f4f4f4|10223a||Icon|Association
 2026-11-02|OKC|CLE|f4f4f4|10223a||1b1819|ffffff|dca96b|Association|Statement
@@ -111,7 +111,7 @@
 2026-11-04|MIL|BOS|1b1819|ffffff|fae8ba|f4f4f4|10223a||Statement|Association
 2026-11-04|CHA|BKN|04859a|ffffff||1c191a|ffffff|f4f4f4|Icon|Icon
 2026-11-04|CHI|NY|b80619|ffffff||f4f4f4|10223a||Icon|Association
-2026-11-04|IND|MEM|1c449f|ffffff||f4f4f4|10223a||Classic|Association
+2026-11-04|IND|MEM|1f2a5d|ffffff||f4f4f4|10223a||Classic|Association
 2026-11-04|UTAH|NO|f4f4f4|10223a||373c55|ffffff||Association|Icon
 2026-11-04|CLE|OKC|f4f4f4|10223a||165ea8|ffffff||Association|Icon
 2026-11-04|MIN|HOU|1e346a|ffffff||f4f4f4|10223a||Icon|Association
@@ -149,7 +149,7 @@
 2026-11-09|CLE|CHA|1b1819|ffffff|dca96b|04859a|ffffff||Statement|Icon
 2026-11-09|WSH|DET|b0020f|ffffff||f4f4f4|10223a||Icon|Association
 2026-11-09|MEM|TOR|313646|ffffff||f4f4f4|10223a||Icon|Association
-2026-11-09|IND|DAL|1c449f|ffffff||f4f4f4|10223a||Classic|Association
+2026-11-09|IND|DAL|1f2a5d|ffffff||f4f4f4|10223a||Classic|Association
 2026-11-09|DEN|HOU|1a3d82|ffffff||f4f4f4|10223a||Statement|Association
 2026-11-09|SA|PHX|f4f4f4|10223a||1d1352|ffffff|f4f4f4|Association|Icon
 2026-11-09|NO|GS|b6051a|ffffff||16397d|ffffff||Statement|Icon
@@ -245,7 +245,7 @@
 2026-11-22|ORL|WSH|f4f4f4|10223a||b0020f|ffffff||Association|Icon
 2026-11-22|DEN|CHI|33384c|ffffff||f4f4f4|10223a||Icon|Association
 2026-11-22|DAL|UTAH|22418b|ffffff||f4f4f4|10223a||Icon|Association
-2026-11-22|IND|NY|1c449f|ffffff||f4f4f4|10223a||Classic|Association
+2026-11-22|IND|NY|1f2a5d|ffffff||f4f4f4|10223a||Classic|Association
 2026-11-22|BOS|GS|f4f4f4|10223a||16397d|ffffff||Association|Icon
 2026-11-23|MEM|CHA|313646|ffffff||f4f4f4|10223a||Icon|Association
 2026-11-23|POR|PHI|f4f4f4|10223a||233266|ffffff||Association|Icon
@@ -365,7 +365,7 @@
 2026-12-12|ATL|POR|1e1e1e|ffffff|ffb44f|b50217|ffffff||Statement|Statement
 2026-12-13|BOS|BKN|086047|ffffff||1c191a|ffffff|f4f4f4|Icon|Icon
 2026-12-13|TOR|OKC|f4f4f4|10223a||165ea8|ffffff||Association|Icon
-2026-12-13|DET|IND|f4f4f4|10223a||1c449f|ffffff||Association|Classic
+2026-12-13|DET|IND|f4f4f4|10223a||1f2a5d|ffffff||Association|Classic
 2026-12-13|HOU|CHI|1c191a|ffffff|ff2640|f4f4f4|10223a||Statement|Association
 2026-12-13|LAC|SA|072349|ffffff|ff3155|abacae|10223a||Icon|Statement
 2026-12-13|NO|SAC|373c55|ffffff||f4f4f4|10223a||Icon|Association
@@ -473,7 +473,7 @@
 2026-12-27|UTAH|SAC|f4f4f4|10223a||3a2e4e|ffffff||Association|Statement
 2026-12-27|POR|DET|f4f4f4|10223a||1c191a|ffffff|f356a9|Association|Statement
 2026-12-27|ATL|SA|b60217|ffffff||f4f4f4|10223a||Icon|Association
-2026-12-27|IND|DEN|1c449f|ffffff||eb5325|ffffff||Classic|Classic
+2026-12-27|IND|DEN|1f2a5d|ffffff||eb5325|ffffff||Classic|Classic
 2026-12-27|MIN|GS|f4f4f4|10223a||1d1a1b|ffffff|ffc62b|Association|Statement
 2026-12-27|PHI|LAC|c00a25|ffffff||f4f4f4|10223a||Statement|Association
 2026-12-27|MEM|LAL|8fb2db|10223a||f4f4f4|10223a||Statement|Association
@@ -483,7 +483,7 @@
 2026-12-28|MIN|DEN|f4f4f4|10223a||1a3d82|ffffff||Association|Statement
 2026-12-29|CHI|ATL|b80619|ffffff||13151a|ffffff|889bb7|Icon|NBA Specter
 2026-12-29|ORL|CHA|f4f4f4|10223a||1d1352|ffffff|f4f4f4|Association|Statement
-2026-12-29|LAC|IND|b30217|ffffff||1c449f|ffffff||Statement|Classic
+2026-12-29|LAC|IND|b30217|ffffff||1f2a5d|ffffff||Statement|Classic
 2026-12-29|MIA|DAL|f4f4f4|10223a||072349|ffffff|f4f4f4|Association|Statement
 2026-12-29|SA|MEM|212121|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2026-12-29|MIL|OKC|4a5d4c|ffffff||f4f4f4|10223a||Icon|Association
@@ -547,7 +547,7 @@
 2027-01-06|UTAH|BKN|44256a|ffffff||f4f4f4|10223a||Icon|Association
 2027-01-06|OKC|PHI|dc3328|ffffff||f4f4f4|10223a||Statement|Association
 2027-01-06|POR|NO|b50217|ffffff||373c55|ffffff||Statement|Icon
-2027-01-06|IND|SA|1c449f|ffffff||a0a1a4|ffffff||Classic|Classic
+2027-01-06|IND|SA|1f2a5d|ffffff||a0a1a4|ffffff||Classic|Classic
 2027-01-06|NY|GS|13377c|ffffff||f4f4f4|10223a||Icon|Association
 2027-01-07|IND|ATL|f4f4f4|10223a||1e1e1e|ffffff|ffb44f|Association|Statement
 2027-01-07|DEN|CHA|f4f4f4|10223a||04859a|ffffff||Association|Icon
@@ -571,7 +571,7 @@
 2027-01-08|NY|SAC|f4f4f4|10223a||1a1718|ffffff|f4f4f4|Association|Icon
 2027-01-09|DEN|CLE|33384c|ffffff||f4f4f4|10223a||Icon|Association
 2027-01-09|HOU|BKN|1c191a|ffffff|ff2640|f4f4f4|10223a||Statement|Classic
-2027-01-09|MIL|IND|f4f4f4|10223a||1c449f|ffffff||Association|Classic
+2027-01-09|MIL|IND|f4f4f4|10223a||1f2a5d|ffffff||Association|Classic
 2027-01-09|CHI|GS|b80619|ffffff||16397d|ffffff||Icon|Icon
 2027-01-09|CHA|POR|f4f4f4|10223a||b50217|ffffff||Association|Statement
 2027-01-09|BOS|LAC|1b191b|ffffff|8bc4a0|b30217|ffffff||Statement|Statement
@@ -610,7 +610,7 @@
 2027-01-14|MIA|NY|f4f4f4|10223a||1c1919|ffffff|ff9376|Association|City
 2027-01-14|MIN|CHI|1c1a1c|ffffff|d7ffeb|f4f4f4|10223a||Statement|City
 2027-01-14|MEM|DEN|f4f4f4|10223a||33384c|ffffff||Association|Icon
-2027-01-14|CHA|UTAH|04859a|ffffff||a3a4a8|ffffff||Icon|City
+2027-01-14|CHA|UTAH|04859a|ffffff||828385|ffffff||Icon|City
 2027-01-14|ORL|LAL|f4f4f4|10223a||1c171c|ffffff|eeac48|City|City
 2027-01-14|LAC|SAC|f4f4f4|10223a||1a1718|ffffff|f4f4f4|Association|Icon
 2027-01-15|GS|ATL|f4f4f4|10223a||1e1e1e|ffffff|ffb44f|Association|Statement
@@ -632,7 +632,7 @@
 2027-01-17|TOR|CHI|1d1d1d|ffffff|ff959d|f4f4f4|10223a||Statement|Association
 2027-01-17|POR|OKC|1d191b|ffffff|f4f4f4|165ea8|ffffff||Icon|Icon
 2027-01-17|SAC|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
-2027-01-17|GS|MIA|1d1a1b|ffffff|ffc62b|2ac4ff|10223a||Statement|City
+2027-01-17|GS|MIA|1d1a1b|ffffff|ffc62b|66b4d8|10223a||Statement|City
 2027-01-17|ORL|DEN|f4f4f4|10223a||1a3d82|ffffff||City|Statement
 2027-01-17|MIL|LAL|4a5d4c|ffffff||f4f4f4|10223a||Icon|Association
 2027-01-18|DET|CLE|ed0423|ffffff||1b1819|ffffff|dca96b|City|Statement
@@ -651,15 +651,15 @@
 2027-01-19|LAL|SAC|f8c00a|10223a||1c191a|ffffff|3ca1ff|Icon|City
 2027-01-20|POR|ATL|b50217|ffffff||1d1a1b|ffffff|f4f4f4|Statement|City
 2027-01-20|CHI|BKN|b80619|ffffff||1c191a|ffffff|f4f4f4|Icon|Icon
-2027-01-20|IND|BOS|f4f4f4|10223a||00913f|ffffff||City|City
+2027-01-20|IND|BOS|f4f4f4|10223a||075b42|ffffff||City|City
 2027-01-20|TOR|NY|1d1d1d|ffffff|ff959d|f4f4f4|10223a||Statement|Association
 2027-01-20|HOU|MIN|b3041a|ffffff||f4f4f4|10223a||Icon|City
 2027-01-20|OKC|NO|f4f4f4|10223a||b6051a|ffffff||Association|Statement
 2027-01-20|MEM|PHX|8fb2db|10223a||1b1819|ffffff|ffa062|Statement|City
 2027-01-20|LAC|UTAH|b30217|ffffff||1c191a|ffffff|f4f4f4|Statement|Statement
-2027-01-20|MIA|SA|2ac4ff|10223a||f4f4f4|10223a||City|Association
+2027-01-20|MIA|SA|66b4d8|10223a||f4f4f4|10223a||City|Association
 2027-01-20|MIL|SAC|f4f4f4|10223a||1c191a|ffffff|3ca1ff|Association|City
-2027-01-21|PHI|BOS|f4f4f4|10223a||00913f|ffffff||City|City
+2027-01-21|PHI|BOS|f4f4f4|10223a||075b42|ffffff||City|City
 2027-01-21|CLE|BKN|f4f4f4|10223a||1c191a|ffffff|f4f4f4|Association|Icon
 2027-01-21|WSH|DEN|1f2434|ffffff|ff2a4e|eb5325|ffffff||Statement|Classic
 2027-01-21|LAL|GS|1c171c|ffffff|eeac48|f4f4f4|10223a||City|Association
@@ -677,7 +677,7 @@
 2027-01-23|PHI|CHI|f4f4f4|10223a||1f181b|ffffff|c16c78|City|Statement
 2027-01-23|TOR|BKN|f4f4f4|10223a||1b1819|ffffff|f4f4f4|Association|City
 2027-01-23|CHA|BOS|f4f4f4|10223a||1b191b|ffffff|8bc4a0|Association|Statement
-2027-01-23|ATL|MIA|f4f4f4|10223a||2ac4ff|10223a||Association|City
+2027-01-23|ATL|MIA|f4f4f4|10223a||66b4d8|10223a||Association|City
 2027-01-23|CLE|DAL|5f0710|ffffff||f4f4f4|10223a||Icon|City
 2027-01-23|MIL|DEN|1b1819|ffffff|fae8ba|f4f4f4|10223a||Statement|City
 2027-01-24|POR|SA|1d191b|ffffff|f4f4f4|abacae|10223a||Icon|Statement
@@ -699,7 +699,7 @@
 2027-01-26|CHI|IND|b80619|ffffff||f4f4f4|10223a||Icon|City
 2027-01-26|PHX|NY|f4f4f4|10223a||1c191a|ffffff|ff8712|Association|Statement
 2027-01-26|HOU|SA|f4f4f4|10223a||212121|ffffff|f4f4f4|City|Icon
-2027-01-26|MIL|UTAH|f4f4f4|10223a||a3a4a8|ffffff||Association|City
+2027-01-26|MIL|UTAH|f4f4f4|10223a||828385|ffffff||Association|City
 2027-01-26|WSH|POR|ff3d7a|ffffff||ffe5b7|10223a||City|City
 2027-01-26|OKC|LAL|165ea8|ffffff||f8c00a|10223a||Icon|Icon
 2027-01-27|DET|CLE|ed0423|ffffff||f4f4f4|10223a||City|City
@@ -718,17 +718,17 @@
 2027-01-28|PHI|NO|f4f4f4|10223a||1c191a|ffffff|95f328|Association|City
 2027-01-28|MEM|OKC|07244c|ffffff|f4f4f4|f4f4f4|10223a||City|Association
 2027-01-28|GS|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
-2027-01-28|MIA|MIL|2ac4ff|10223a||f6ddaf|10223a||City|City
+2027-01-28|MIA|MIL|66b4d8|10223a||f6ddaf|10223a||City|City
 2027-01-29|CLE|TOR|f4f4f4|10223a||1c191a|ffffff|ff7f85|Association|City
 2027-01-29|PHX|BOS|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2027-01-29|LAC|BKN|b30217|ffffff||1c191a|ffffff|f4f4f4|Statement|Statement
 2027-01-29|DET|DAL|ed0423|ffffff||f4f4f4|10223a||City|City
 2027-01-29|ORL|HOU|28458a|ffffff||b3041a|ffffff||Icon|Icon
 2027-01-29|CHA|MIN|04859a|ffffff||1c1a1c|ffffff|d7ffeb|Icon|Statement
-2027-01-30|PHI|MIA|f4f4f4|10223a||2ac4ff|10223a||Association|City
+2027-01-30|PHI|MIA|f4f4f4|10223a||66b4d8|10223a||Association|City
 2027-01-30|DEN|OKC|33384c|ffffff||f4f4f4|10223a||Icon|Association
 2027-01-30|SA|GS|1c1718|ffffff|ffa99a|f4f4f4|10223a||City|Association
-2027-01-30|WSH|IND|f4f4f4|10223a||1c449f|ffffff||Association|Classic
+2027-01-30|WSH|IND|f4f4f4|10223a||1f2a5d|ffffff||Association|Classic
 2027-01-30|NO|CLE|373c55|ffffff||f4f4f4|10223a||Icon|City
 2027-01-30|ATL|MIL|f4f4f4|10223a||4a5d4c|ffffff||Association|Icon
 2027-01-30|LAL|NY|f8c00a|10223a||1c1919|ffffff|ff9376|Icon|City
@@ -746,7 +746,7 @@
 2027-02-01|NY|BKN|f4f4f4|10223a||1c191a|ffffff|f4f4f4|Association|Statement
 2027-02-01|MIA|IND|f4f4f4|10223a||edce3d|10223a||Association|Statement
 2027-02-01|MEM|MIL|f4f4f4|10223a||1b1819|ffffff|fae8ba|Association|Statement
-2027-02-01|CLE|UTAH|f4f4f4|10223a||a3a4a8|ffffff||Association|City
+2027-02-01|CLE|UTAH|f4f4f4|10223a||828385|ffffff||Association|City
 2027-02-01|SA|GS|f4f4f4|10223a||1d1a1b|ffffff|ffc62b|Association|Statement
 2027-02-02|CHI|DET|b80619|ffffff||02327e|ffffff||Icon|Icon
 2027-02-02|NO|ORL|b6051a|ffffff||28458a|ffffff||Statement|Icon
@@ -779,7 +779,7 @@
 2027-02-05|HOU|PHX|f4f4f4|10223a||1b1819|ffffff|ffa062|Association|City
 2027-02-05|IND|OKC|edce3d|10223a||0d1e3d|ffffff|ff4634|Statement|City
 2027-02-06|UTAH|DAL|f4f4f4|10223a||072349|ffffff|f4f4f4|Association|Statement
-2027-02-06|MIA|MIN|2ac4ff|10223a||f4f4f4|10223a||City|Association
+2027-02-06|MIA|MIN|66b4d8|10223a||f4f4f4|10223a||City|Association
 2027-02-06|POR|MEM|f4f4f4|10223a||07244c|ffffff|f4f4f4|Association|City
 2027-02-06|WSH|BKN|f4f4f4|10223a||1c191a|ffffff|f4f4f4|Association|Statement
 2027-02-06|ORL|CLE|1d1a1b|ffffff|afc3eb|f4f4f4|10223a||Statement|Association
@@ -792,7 +792,7 @@
 2027-02-07|UTAH|MIN|f4f4f4|10223a||1e346a|ffffff||Association|Icon
 2027-02-07|LAC|DAL|f4f4f4|10223a||22418b|ffffff||Association|Icon
 2027-02-07|CHA|TOR|f4f4f4|10223a||1d1d1d|ffffff|ff959d|Association|Statement
-2027-02-07|BOS|PHI|00913f|ffffff||f4f4f4|10223a||City|City
+2027-02-07|BOS|PHI|075b42|ffffff||f4f4f4|10223a||City|City
 2027-02-07|NY|OKC|1c191a|ffffff|ff8712|165ea8|ffffff||Statement|Icon
 2027-02-07|HOU|SAC|1c191a|ffffff|ff2640|f4f4f4|10223a||Statement|Association
 2027-02-08|MIA|ATL|8a1426|ffffff||f4f4f4|10223a||Statement|Association
@@ -814,8 +814,8 @@
 2027-02-09|DET|LAC|1c191a|ffffff|f356a9|b30217|ffffff||Statement|Statement
 2027-02-10|NO|ATL|f4f4f4|10223a||1e1e1e|ffffff|ffb44f|Association|Statement
 2027-02-10|CLE|IND|5f0710|ffffff||f4f4f4|10223a||Icon|City
-2027-02-10|MIA|WSH|2ac4ff|10223a||1f2434|ffffff|ff2a4e|City|Statement
-2027-02-10|GS|BOS|1d1a1b|ffffff|ffc62b|00913f|ffffff||Statement|City
+2027-02-10|MIA|WSH|66b4d8|10223a||1f2434|ffffff|ff2a4e|City|Statement
+2027-02-10|GS|BOS|1d1a1b|ffffff|ffc62b|075b42|ffffff||Statement|City
 2027-02-10|ORL|MEM|f4f4f4|10223a||313646|ffffff||Association|Icon
 2027-02-10|DET|PHX|f4f4f4|10223a||1d1352|ffffff|f4f4f4|Association|Icon
 2027-02-10|LAC|LAL|b30217|ffffff||1c171c|ffffff|eeac48|Statement|City
@@ -834,7 +834,7 @@
 2027-02-12|LAC|MEM|f4f4f4|10223a||07244c|ffffff|f4f4f4|Association|City
 2027-02-12|HOU|NO|f4f4f4|10223a||373c55|ffffff||Association|Icon
 2027-02-12|DEN|LAL|f4f4f4|10223a||442b70|ffffff||City|Statement
-2027-02-13|SAC|IND|f4f4f4|10223a||1c449f|ffffff||Association|Classic
+2027-02-13|SAC|IND|f4f4f4|10223a||1f2a5d|ffffff||Association|Classic
 2027-02-13|DAL|CHA|f4f4f4|10223a||04859a|ffffff||Association|Icon
 2027-02-13|DET|POR|02327e|ffffff||f4f4f4|10223a||Icon|Association
 2027-02-13|PHI|OKC|c00a25|ffffff||f4f4f4|10223a||Statement|Association
@@ -844,13 +844,13 @@
 2027-02-14|SAC|ATL|f4f4f4|10223a||b60217|ffffff||Association|Icon
 2027-02-14|TOR|BOS|f4f4f4|10223a||1b191b|ffffff|8bc4a0|Association|Statement
 2027-02-14|PHX|CLE|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
-2027-02-14|BKN|MIA|1b1819|ffffff|f4f4f4|2ac4ff|10223a||City|City
+2027-02-14|BKN|MIA|1b1819|ffffff|f4f4f4|66b4d8|10223a||City|City
 2027-02-14|DEN|HOU|f4f4f4|10223a||b3041a|ffffff||City|Icon
 2027-02-14|LAC|NO|f4f4f4|10223a||b6051a|ffffff||Association|Statement
 2027-02-14|CHI|POR|1f181b|ffffff|c16c78|b50217|ffffff||Statement|Statement
 2027-02-15|MIN|CHA|1e346a|ffffff||f4f4f4|10223a||Icon|Association
 2027-02-15|PHI|DAL|c00a25|ffffff||072349|ffffff|f4f4f4|Statement|Statement
-2027-02-15|SA|MIA|212121|ffffff|f4f4f4|2ac4ff|10223a||Icon|City
+2027-02-15|SA|MIA|212121|ffffff|f4f4f4|66b4d8|10223a||Icon|City
 2027-02-15|PHX|WSH|f4f4f4|10223a||1f2434|ffffff|ff2a4e|Association|Statement
 2027-02-15|IND|GS|f4f4f4|10223a||1c1919|ffffff|ffc425|Association|City
 2027-02-15|NY|MEM|13377c|ffffff||f4f4f4|10223a||Icon|Association
@@ -888,7 +888,7 @@
 2027-02-25|PHX|NO|1b1819|ffffff|ffa062|b6051a|ffffff||City|Statement
 2027-02-25|DAL|GS|f4f4f4|10223a||1d1a1b|ffffff|ffc62b|Association|Statement
 2027-02-25|UTAH|LAC|f4f4f4|10223a||072349|ffffff|ff3155|Association|Icon
-2027-02-26|CLE|BOS|f4f4f4|10223a||00913f|ffffff||Association|City
+2027-02-26|CLE|BOS|f4f4f4|10223a||075b42|ffffff||Association|City
 2027-02-26|ATL|TOR|b60217|ffffff||1c191a|ffffff|ff7f85|Icon|City
 2027-02-26|IND|MIN|f4f4f4|10223a||1c1a1c|ffffff|d7ffeb|City|Statement
 2027-02-26|MEM|SA|8fb2db|10223a||212121|ffffff|f4f4f4|Statement|Icon
@@ -906,9 +906,9 @@
 2027-02-28|TOR|IND|1d1d1d|ffffff|ff959d|f4f4f4|10223a||Statement|Association
 2027-02-28|ATL|ORL|b60217|ffffff||28458a|ffffff||Icon|Icon
 2027-02-28|SAC|CHA|f4f4f4|10223a||04859a|ffffff||Association|Icon
-2027-02-28|BOS|MIN|00913f|ffffff||1c1a1c|ffffff|d7ffeb|City|Statement
+2027-02-28|BOS|MIN|075b42|ffffff||1c1a1c|ffffff|d7ffeb|City|Statement
 2027-02-28|MIL|NY|f4f4f4|10223a||1c1919|ffffff|ff9376|Association|City
-2027-02-28|MIA|HOU|2ac4ff|10223a||1c191a|ffffff|ff2640|City|Statement
+2027-02-28|MIA|HOU|66b4d8|10223a||1c191a|ffffff|ff2640|City|Statement
 2027-02-28|POR|LAC|1d191b|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2027-03-01|PHI|CLE|c00a25|ffffff||f4f4f4|10223a||Statement|City
 2027-03-01|CHI|DET|1f181b|ffffff|c16c78|ed0423|ffffff||Statement|City
@@ -940,13 +940,13 @@
 2027-03-04|WSH|GS|ff3d7a|ffffff||16397d|ffffff||City|Icon
 2027-03-04|OKC|SAC|f4f4f4|10223a||1a1718|ffffff|f4f4f4|Association|Icon
 2027-03-04|BKN|LAC|f4f4f4|10223a||072349|ffffff|ff3155|Classic|Icon
-2027-03-05|BOS|DET|00913f|ffffff||f4f4f4|10223a||City|Association
+2027-03-05|BOS|DET|075b42|ffffff||f4f4f4|10223a||City|Association
 2027-03-05|UTAH|ORL|44256a|ffffff||f4f4f4|10223a||Icon|City
 2027-03-05|POR|TOR|ffe5b7|10223a||1c191a|ffffff|ff7f85|City|City
 2027-03-05|MIL|NO|f4f4f4|10223a||1c191a|ffffff|95f328|Association|City
 2027-03-05|MIN|PHX|f4f4f4|10223a||1b1819|ffffff|ffa062|City|City
 2027-03-05|SA|HOU|212121|ffffff|f4f4f4|b3041a|ffffff||Icon|Icon
-2027-03-06|IND|MIA|edce3d|10223a||2ac4ff|10223a||Statement|City
+2027-03-06|IND|MIA|edce3d|10223a||66b4d8|10223a||Statement|City
 2027-03-06|CHA|CHI|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Statement|City
 2027-03-06|ATL|CLE|1e1e1e|ffffff|ffb44f|f4f4f4|10223a||Statement|Association
 2027-03-06|UTAH|WSH|f4f4f4|10223a||1f2434|ffffff|ff2a4e|Association|Statement
@@ -961,7 +961,7 @@
 2027-03-07|BKN|LAL|1b1819|ffffff|f4f4f4|f4f4f4|10223a||City|Association
 2027-03-08|CHA|IND|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Statement|City
 2027-03-08|UTAH|PHI|f4f4f4|10223a||c00a25|ffffff||Association|Statement
-2027-03-08|PHX|MIA|1c191a|ffffff|f4f4f4|2ac4ff|10223a||Statement|City
+2027-03-08|PHX|MIA|1c191a|ffffff|f4f4f4|66b4d8|10223a||Statement|City
 2027-03-08|ATL|MEM|f4f4f4|10223a||313646|ffffff||Association|Icon
 2027-03-08|NO|MIN|b6051a|ffffff||f4f4f4|10223a||Statement|Association
 2027-03-08|DAL|OKC|f4f4f4|10223a||165ea8|ffffff||Association|Icon
@@ -1013,12 +1013,12 @@
 2027-03-14|WSH|MIN|ff3d7a|ffffff||1c1a1c|ffffff|d7ffeb|City|Statement
 2027-03-14|GS|LAL|1c1919|ffffff|ffc425|f4f4f4|10223a||City|Association
 2027-03-15|TOR|PHI|f4f4f4|10223a||233266|ffffff||Association|Icon
-2027-03-15|IND|BKN|1c449f|ffffff||f4f4f4|10223a||Classic|Classic
+2027-03-15|IND|BKN|1f2a5d|ffffff||f4f4f4|10223a||Classic|Classic
 2027-03-15|ORL|CHI|1d1a1b|ffffff|afc3eb|f4f4f4|10223a||Statement|City
 2027-03-15|PHX|MEM|1c191a|ffffff|f4f4f4|8fb2db|10223a||Statement|Statement
 2027-03-15|ATL|DAL|f4f4f4|10223a||072349|ffffff|f4f4f4|Association|Statement
 2027-03-16|NY|WSH|f4f4f4|10223a||1f2434|ffffff|ff2a4e|Association|Statement
-2027-03-16|SAC|BOS|f4f4f4|10223a||00913f|ffffff||Association|City
+2027-03-16|SAC|BOS|f4f4f4|10223a||075b42|ffffff||Association|City
 2027-03-16|DET|IND|02327e|ffffff||edce3d|10223a||Icon|Statement
 2027-03-16|ORL|MIL|1d1a1b|ffffff|afc3eb|f4f4f4|10223a||Statement|Association
 2027-03-16|MIN|NO|f4f4f4|10223a||1c191a|ffffff|95f328|City|City
@@ -1031,7 +1031,7 @@
 2027-03-17|SAC|NY|1a1718|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2027-03-17|DAL|OKC|22418b|ffffff||f4f4f4|10223a||Icon|Association
 2027-03-17|BKN|HOU|1c191a|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
-2027-03-17|ATL|UTAH|f4f4f4|10223a||a3a4a8|ffffff||Association|City
+2027-03-17|ATL|UTAH|f4f4f4|10223a||828385|ffffff||Association|City
 2027-03-17|MEM|GS|f4f4f4|10223a||1d1a1b|ffffff|ffc62b|Association|Statement
 2027-03-17|PHX|LAL|f4f4f4|10223a||1c171c|ffffff|eeac48|Association|City
 2027-03-17|MIA|POR|222222|ffffff|f4f4f4|ffe5b7|10223a||Icon|City
@@ -1074,7 +1074,7 @@
 2027-03-22|DAL|LAC|072349|ffffff|f4f4f4|f4f4f4|10223a||Statement|Association
 2027-03-23|BOS|BKN|086047|ffffff||1b1819|ffffff|f4f4f4|Icon|City
 2027-03-23|NO|NY|b6051a|ffffff||1c191a|ffffff|ff8712|Statement|Statement
-2027-03-23|LAL|MIA|1c171c|ffffff|eeac48|2ac4ff|10223a||City|City
+2027-03-23|LAL|MIA|1c171c|ffffff|eeac48|66b4d8|10223a||City|City
 2027-03-23|PHI|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
 2027-03-23|TOR|POR|b40215|ffffff||f4f4f4|10223a||Icon|Association
 2027-03-23|OKC|PHX|f4f4f4|10223a||1c191a|ffffff|f4f4f4|Association|Statement
@@ -1091,7 +1091,7 @@
 2027-03-24|MIL|LAC|f4f4f4|10223a||072349|ffffff|ff3155|Association|Icon
 2027-03-25|LAL|CLE|1c171c|ffffff|eeac48|f4f4f4|10223a||City|City
 2027-03-25|HOU|DET|b3041a|ffffff||1c191a|ffffff|f356a9|Icon|Statement
-2027-03-25|SA|IND|a0a1a4|ffffff||1c449f|ffffff||Classic|Classic
+2027-03-25|SA|IND|a0a1a4|ffffff||1f2a5d|ffffff||Classic|Classic
 2027-03-25|DEN|BKN|eb5325|ffffff||f4f4f4|10223a||Classic|Classic
 2027-03-25|UTAH|MIA|f4f4f4|10223a||8a1426|ffffff||Association|Statement
 2027-03-25|CHI|MEM|b80619|ffffff||313646|ffffff||Icon|Icon
@@ -1105,7 +1105,7 @@
 2027-03-27|SA|DET|abacae|10223a||02327e|ffffff||Statement|Icon
 2027-03-27|UTAH|ATL|f4f4f4|10223a||1d1a1b|ffffff|f4f4f4|Association|City
 2027-03-27|GS|WSH|1d1a1b|ffffff|ffc62b|ff3d7a|ffffff||Statement|City
-2027-03-27|BOS|MIA|1b191b|ffffff|8bc4a0|2ac4ff|10223a||Statement|City
+2027-03-27|BOS|MIA|1b191b|ffffff|8bc4a0|66b4d8|10223a||Statement|City
 2027-03-27|LAC|CHI|b30217|ffffff||f4f4f4|10223a||Statement|Association
 2027-03-27|MIL|POR|1b1819|ffffff|fae8ba|ffe5b7|10223a||Statement|City
 2027-03-27|TOR|SAC|b40215|ffffff||1c191a|ffffff|3ca1ff|Icon|City
@@ -1114,12 +1114,12 @@
 2027-03-28|LAL|HOU|f4f4f4|10223a||1c191a|ffffff|ff2640|Association|Statement
 2027-03-28|UTAH|CHA|44256a|ffffff||f4f4f4|10223a||Icon|Association
 2027-03-28|DAL|WSH|072349|ffffff|f4f4f4|ff3d7a|ffffff||Statement|City
-2027-03-28|BOS|NO|00913f|ffffff||f4f4f4|10223a||City|Association
+2027-03-28|BOS|NO|075b42|ffffff||f4f4f4|10223a||City|Association
 2027-03-28|OKC|MIN|165ea8|ffffff||1c1a1c|ffffff|d7ffeb|Icon|Statement
 2027-03-28|TOR|PHX|f4f4f4|10223a||1b1819|ffffff|ffa062|Association|City
 2027-03-28|PHI|DEN|233266|ffffff||f4f4f4|10223a||Icon|City
 2027-03-29|MIN|ATL|1e346a|ffffff||b60217|ffffff||Icon|Icon
-2027-03-29|MIA|CLE|2ac4ff|10223a||f4f4f4|10223a||City|Association
+2027-03-29|MIA|CLE|66b4d8|10223a||f4f4f4|10223a||City|Association
 2027-03-29|LAC|DET|b30217|ffffff||02327e|ffffff||Statement|Icon
 2027-03-29|GS|BKN|f4f4f4|10223a||1b1819|ffffff|f4f4f4|Association|City
 2027-03-29|IND|CHI|313446|ffffff||f4f4f4|10223a||Icon|Association
@@ -1127,7 +1127,7 @@
 2027-03-29|PHX|SA|1b1819|ffffff|ffa062|abacae|10223a||City|Statement
 2027-03-29|DEN|SAC|f4f4f4|10223a||1c191a|ffffff|3ca1ff|Association|City
 2027-03-30|MIA|CHA|f4f4f4|10223a||04859a|ffffff||Association|Icon
-2027-03-30|BOS|IND|00913f|ffffff||edce3d|10223a||City|Statement
+2027-03-30|BOS|IND|075b42|ffffff||edce3d|10223a||City|Statement
 2027-03-30|NY|ORL|f4f4f4|10223a||28458a|ffffff||Association|Icon
 2027-03-30|LAL|MEM|442b70|ffffff||f4f4f4|10223a||Statement|Association
 2027-03-30|OKC|UTAH|165ea8|ffffff||f4f4f4|10223a||Icon|Association
@@ -1147,7 +1147,7 @@
 2027-04-01|CHA|NY|1c191a|ffffff|878385|f4f4f4|10223a||City|Association
 2027-04-01|LAL|OKC|1c171c|ffffff|eeac48|165ea8|ffffff||City|Icon
 2027-04-02|PHI|WSH|f4f4f4|10223a||1f2434|ffffff|ff2a4e|City|Statement
-2027-04-02|MIA|BOS|2ac4ff|10223a||f4f4f4|10223a||City|Association
+2027-04-02|MIA|BOS|66b4d8|10223a||f4f4f4|10223a||City|Association
 2027-04-02|NY|BKN|f4f4f4|10223a||1c191a|ffffff|f4f4f4|Association|Icon
 2027-04-02|GS|MIN|16397d|ffffff||f4f4f4|10223a||Icon|City
 2027-04-02|DET|CHI|02327e|ffffff||f4f4f4|10223a||Icon|Association
@@ -1169,7 +1169,7 @@
 2027-04-04|CHI|HOU|1f181b|ffffff|c16c78|b3041a|ffffff||Statement|Icon
 2027-04-04|PHX|LAC|1d1352|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
 2027-04-04|MEM|DEN|f4f4f4|10223a||1a3d82|ffffff||Association|Statement
-2027-04-04|POR|UTAH|b50217|ffffff||a3a4a8|ffffff||Statement|City
+2027-04-04|POR|UTAH|b50217|ffffff||828385|ffffff||Statement|City
 2027-04-04|GS|SAC|1c1919|ffffff|ffc425|f4f4f4|10223a||City|Association
 2027-04-04|BOS|NY|086047|ffffff||1c1919|ffffff|ff9376|Icon|City
 2027-04-04|SA|LAL|212121|ffffff|f4f4f4|f4f4f4|10223a||Icon|Association
@@ -1196,7 +1196,7 @@
 2027-04-07|SAC|HOU|1a1718|ffffff|f4f4f4|b3041a|ffffff||Icon|Icon
 2027-04-07|MIN|LAL|f4f4f4|10223a||1c171c|ffffff|eeac48|Association|City
 2027-04-07|DAL|POR|072349|ffffff|f4f4f4|f4f4f4|10223a||Statement|Association
-2027-04-08|PHI|MIA|f4f4f4|10223a||2ac4ff|10223a||Association|City
+2027-04-08|PHI|MIA|f4f4f4|10223a||66b4d8|10223a||Association|City
 2027-04-08|NY|MIL|13377c|ffffff||f6ddaf|10223a||Icon|City
 2027-04-08|LAC|DEN|f4f4f4|10223a||eb5325|ffffff||Association|Classic
 2027-04-08|NO|UTAH|f4f4f4|10223a||44256a|ffffff||Association|Icon
@@ -1206,7 +1206,7 @@
 2027-04-09|CLE|IND|f4f4f4|10223a||edce3d|10223a||Association|Statement
 2027-04-09|DET|NY|ed0423|ffffff||1c191a|ffffff|ff8712|City|Statement
 2027-04-09|TOR|ORL|1d1d1d|ffffff|ff959d|f4f4f4|10223a||Statement|City
-2027-04-09|WSH|MIA|f4f4f4|10223a||2ac4ff|10223a||Association|City
+2027-04-09|WSH|MIA|f4f4f4|10223a||66b4d8|10223a||Association|City
 2027-04-09|MIL|CHI|4a5d4c|ffffff||f4f4f4|10223a||Icon|Association
 2027-04-09|GS|OKC|f4f4f4|10223a||0d1e3d|ffffff|ff4634|Association|City
 2027-04-09|POR|HOU|1d191b|ffffff|f4f4f4|b3041a|ffffff||Icon|Icon
@@ -1215,7 +1215,7 @@
 2027-04-09|MIN|LAL|f4f4f4|10223a||442b70|ffffff||Association|Statement
 2027-04-09|MEM|PHX|f4f4f4|10223a||1b1819|ffffff|ffa062|Association|City
 2027-04-09|DAL|SAC|f4f4f4|10223a||1c191a|ffffff|3ca1ff|Association|City
-2027-04-11|MIL|BOS|f4f4f4|10223a||00913f|ffffff||Association|City
+2027-04-11|MIL|BOS|f4f4f4|10223a||075b42|ffffff||Association|City
 2027-04-11|TOR|BKN|1d1d1d|ffffff|ff959d|f4f4f4|10223a||Statement|Classic
 2027-04-11|ATL|CLE|f4f4f4|10223a||5f0710|ffffff||Association|Icon
 2027-04-11|ORL|MIA|28458a|ffffff||f4f4f4|10223a||Icon|Association
