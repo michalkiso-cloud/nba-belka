@@ -52,6 +52,8 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
   `MainActivity.java`, `BootReceiver.java`.
 - `tools/stroje/` – generowanie `assets/uniforms.txt`; `aktualizuj_lv.py` + `.github/workflows/stroje.yml`
   – **codziennie** GitHub Actions czyta LockerVision w Chromium i aktualizuje stroje.
+  `tools/stroje/kolory_sklep.json` – kolory zmierzone ze zdjęć sklepu NBA (mają pierwszeństwo); **co sezon** zmierzyć nowe
+  stroje kolorowe i srebrne (białe/czarne pomijać), reszta: korekta ×1,5 z grafiki LockerVision.
 - `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK z Android SDK (klucz
   `nbatv.keystore` poza repozytorium; hasło „android”). `tools/build_apt.sh` – budowanie bez SDK
   (pakiety Ubuntu + Maven Central; działa w chmurze Claude, gdzie dl.google.com jest zablokowane).

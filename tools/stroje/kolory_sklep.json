@@ -1,0 +1,88 @@
+{
+ "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Mierzyć co sezon tylko stroje kolorowe i srebrne/szare; białe i czarne/ciemne pomijać. Brak stroju = korekta ×1,5 z grafiki LockerVision.",
+ "BOS_icon-edition": {
+  "bg": "086047",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "CHI_icon-edition": {
+  "bg": "b80619",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "DAL_icon-edition": {
+  "bg": "22418b",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "DET_icon-edition": {
+  "bg": "02327e",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "GSW_icon-edition": {
+  "bg": "16397d",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "HOU_icon-edition": {
+  "bg": "b3041a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "LAL_icon-edition": {
+  "bg": "f8c00a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "LAL_statement-edition": {
+  "bg": "442b70",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "MEM_statement-edition": {
+  "bg": "8fb2db",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "MIA_statement-edition": {
+  "bg": "8a1426",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "MIN_icon-edition": {
+  "bg": "1e346a",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "NYK_icon-edition": {
+  "bg": "13377c",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "OKC_icon-edition": {
+  "bg": "165ea8",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "OKC_statement-edition": {
+  "bg": "dc3328",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "PHI_statement-edition": {
+  "bg": "c00a25",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "SAS_statement-edition": {
+  "bg": "abacae",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ },
+ "WAS_icon-edition": {
+  "bg": "b0020f",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-17"
+ }
+}

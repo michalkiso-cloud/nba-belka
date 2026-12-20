@@ -58,6 +58,13 @@
 - Michał: w Material pastylka ze skrótem drużyny na pasku wydarzeń trochę większa. Odstęp od krawędzi 2,5 dp (było 4), szersza (+3 dp z każdej strony), skrót o 8% większy.
 - Sprawdzić: czy pastylka nie wygląda na ściśniętą w pasku 36 dp.
 
+## (bez nowego APK) – 20.12.2026: kolory strojów ze sklepu NBA, zapas ×1,5
+- Michał: kolory co sezon ze zdjęć strojów w sklepie NBA; dla reszty wrócić do ×1,5 (reguła ×1,2 z 17.12 wycofana).
+- Nowy plik `tools/stroje/kolory_sklep.json` (kolor tła per strój); `generuj_stroje.py` bierze kolor z niego, a gdy stroju brak –
+  dawną korektę z grafiki LockerVision (białe f4f4f4, kolorowe ×1,5 jasności i ×1,1 nasycenia, czarne bez zmian).
+- Na start 17 strojów zmierzonych 17.12 (m.in. MIA Statement #8a1426, CHI/HOU/WAS Icon, LAL Statement). Do zmierzenia jeszcze ok. 23 kolorowe i 2 szare.
+- Sprawdzić na TV: Miami Statement (teraz czerwone, nie bordowe), czerwone Icon.
+
 ## (bez nowego APK) – 17.12.2026: nowa korekta kolorów strojów
 - Michał zapytał, skąd jasność ×1,5 w `tools/stroje/generuj_stroje.py`: była dobrana na oko (od 3.55, bez pomiaru).
 - Pomiar 19 strojów ze zdjęć sklepu NBA (podgląd: podglad-tv/kolory-strojow.png/html). Nowa reguła `norm()`: kolorowe (nasycenie ≥ 0,3,

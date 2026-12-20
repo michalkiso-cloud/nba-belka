@@ -40,7 +40,8 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Kolory strojów (17.12.2026): grafiki LockerVision mają różne oświetlenie dla każdego stroju (MIA Statement wyrenderowane jako
   brązowawy bordo, w sklepie czerwień #8a1426). Sprawdzone i odrzucone jako wspólna reguła (walidacja „bez jednego”): macierz barw 3×3,
   korekta zależna od odcienia, krzywa Lab, kolory marki klubu, odczyt oświetlonej części grafiki – wszystkie gorsze od prostej
-  reguły ×1,2 / nasycenie ×1,15. Ręcznej tabeli kolorów Michał nie chce (co sezon brak bazy).
+  reguły ×1,2 / nasycenie ×1,15. 20.12 Michał zdecydował: kolory kolorowych strojów co sezon ze zdjęć sklepu NBA
+  (`tools/stroje/kolory_sklep.json`), dla pozostałych dawne ×1,5. Białych i czarnych nie mierzyć.
 
 ## Pomysły odrzucone przez Michała
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
