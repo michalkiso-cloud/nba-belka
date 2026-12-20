@@ -3,7 +3,7 @@
 ## 4.08 – 20.12.2026: cofanie na żywo krótkimi ◀ po 10 s (bez próby 2 naciśnięć)
 - Michał: krótkie ◀ cofa o 10 s; przytrzymanie przewija 2x/4x/8x (jego „3× ◀ ≈ 157 s” z nagrania to było przytrzymanie). Domyślny krok 10 s
   z 4.06 był więc dobry – usunięte ograniczenie „najpierw 2 naciśnięcia” z 4.07. Próg zapasu 100 s z 4.07 zostaje.
-- Sprawdzić: `liveRewindResult` gotMs ≈ presses × 10 s.
+- Potwierdzone na TV (Michał, 20.12, Wizards – Nets na żywo): samo cofanie działa.
 
 ## 4.07 – 20.12.2026: na żywo próg 100 s, ostrożne pierwsze cofnięcie
 - Nagrania Wizards – Nets (4.05 ×3, 4.06 ×1): przy zapasie ok. 50 s (po synchronizacji dokładnej) ok. 1/3 wpisów pojawiała się tuż po
