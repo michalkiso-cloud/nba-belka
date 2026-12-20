@@ -1,6 +1,6 @@
 {
  "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Od sezonu 2027-28 (pomiar pełny 15.10) mierzyć WSZYSTKIE stroje, także białe i czarne/ciemne – ich kolor też idzie na belkę (decyzja Michała 20.12.2026); do tego czasu zmierzone tylko kolorowe i srebrne/szare. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12). Uzupełnienie: basketballjerseyarchive.com, ale tylko zdjęcia produktów na białym tle – zdjęcia na manekinie to rendery LockerVision (Credits: lockervision.nba.com), nie mierzyć ich.",
- "_pomiar": "20.12.2026 W TOKU: pełny pomiar – 71 z 132 (sklep zablokował dalsze wejścia, dokończenie później)",
+ "_pomiar": "20.12.2026 OK częściowo: 73 ze 132 (białe zawsze f4f4f4; sklep blokuje – brak 36 ciemnych/City, dokończy pomiar 4.01)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",
@@ -357,6 +357,16 @@
  },
  "MIA_icon-edition": {
   "bg": "262729",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MIL_icon-edition": {
+  "bg": "2e453b",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MIL_statement-edition": {
+  "bg": "212326",
   "sezon": "2026-27",
   "zmierzono": "2026-12-20"
  }

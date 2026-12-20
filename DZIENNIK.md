@@ -4,7 +4,8 @@
 - Michał: pełny pomiar jak 15.10 (wszystkie stroje, także białe i ciemne; ich kolor też idzie na belkę).
 - Zmierzone w nbastore.eu 35 białych/ciemnych (ATL–MIA): białe Association wychodzą ok. c5c9d4–cdcfdb (zdjęcia sklepu mają
   lekko niebieskawy, zacieniony biały), czarne ok. 1f2124–262729. LAL Specter pominięty (gradient). Razem 71 ze 132.
-- Sklep po ~25 wyszukiwaniach zwrócił „Access Denied” – nie obchodzić; reszta (MIL–WAS, City 2026-27 z archiwum) później.
+- Sklep po ~25 wyszukiwaniach zwrócił „Access Denied”; po przerwie (15:30) jeszcze MIL Icon 2e453b i Statement 212326, potem znów blokada.
+  Razem 73 ze 132; brak 36 ciemnych/City – dokończy zadanie zaplanowane (najbliżej 4.01). Białych już nie mierzymy (zawsze f4f4f4).
 - Michał: białe zostają czystą bielą f4f4f4 – generator wymusza f4f4f4 dla białych (wg grafiki LV), pomiar sklepu białych tylko w pliku.
 
 ## 4.04 – 20.12.2026: przycisk „Pobierz stroje teraz”
