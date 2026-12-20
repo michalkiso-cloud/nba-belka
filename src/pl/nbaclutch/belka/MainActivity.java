@@ -158,6 +158,7 @@ public class MainActivity extends Activity {
         sb.append("Na żywo: ").append(Live.get(this).status());
         if (Prefs.record(this)) sb.append("\nNagranie: ").append(Recorder.active() ? Recorder.fileName() : "zacznie się przy meczu");
         if (Keys.lastError != null) sb.append("\nTermux: ").append(Keys.lastError);
+        sb.append("\n").append(Uniforms.summary(this));
         sb.append("\n\n");
         if (!listener || !overlay) {
             sb.append("Brakuje zgód – wydaj komendy ADB z instrukcji.\n\n");

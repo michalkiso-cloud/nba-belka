@@ -1,5 +1,16 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.03 – 20.12.2026: stan strojów na ekranie ustawień
+- Michał: w aplikacji, przy pozostałych informacjach, ile strojów pobrano / ile nie, albo jaki błąd wystąpił.
+- Ekran ustawień (`MainActivity`, `Uniforms.summary`): „Stroje: N meczów – ostatnio dd.MM HH:mm pobrano N meczów” albo
+  „… błąd pobierania: HTTP 404 / UnknownHostException – …” / „pobrany plik niepełny”; „Kolory ze sklepu NBA: X z Y kolorowych strojów,
+  Z z korektą ×1,5”; „Ostatni pomiar sklepu: … (plik z dd)”.
+- `assets/uniforms.txt` ma pierwszą linię `#info;data=…;sklep=…;mierzyc=…;pomiar=…` (starsze wersje ją pomijają). Generator nie zmienia
+  pliku, gdy mecze i kolory się nie zmieniły (bez codziennych commitów). `_pomiar` w `kolory_sklep.json` = data i wynik ostatniego pomiaru.
+- Automatyczny pomiar sklepu w GitHub Actions odrzucony: store.nba.com zwraca automatowi „Access Denied”. Mierzy Claude w przeglądarce
+  (zadanie zaplanowane 1. dnia miesiąca, październik–czerwiec).
+- Sprawdzić na TV: czy linie „Stroje” i „Kolory ze sklepu NBA” są widoczne i czy po dobie pojawia się „pobrano …”.
+
 ## 4.02 – 20.12.2026: bez tablicy w przerwie przy faulach technicznych
 - Michał (Atlanta – Orlando): przy przepychankach z wieloma technicznymi wjeżdżała tablica statystyk przerwy. Teraz tablica nie wjeżdża,
   gdy w tym samym zatrzymaniu gry co przerwa (przed nią albo tuż po niej, przy niezmienionym zegarze meczu, także po syrenie / przed

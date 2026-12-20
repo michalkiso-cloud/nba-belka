@@ -12,7 +12,7 @@ Użycie:
 Bez argumentów: używa colors.json z tego folderu (bez ponownego czytania grafik).
 Z katalogiem grafik: najpierw wylicza colors.json na nowo (potrzebny Pillow).
 """
-import colorsys, glob, json, os, sys
+import colorsys, datetime, glob, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NBA2ESPN = {'GSW': 'GS', 'NOP': 'NO', 'NYK': 'NY', 'SAS': 'SA', 'UTA': 'UTAH', 'WAS': 'WSH'}
@@ -55,6 +55,13 @@ def norm(h, fg=False):
         S = min(1, S * 1.1)
     r, g, b = colorsys.hsv_to_rgb(H, S, V)
     return '%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
+
+
+def mierzyc(h):
+    """Czy strój mierzyć w sklepie: kolorowy albo srebrny/szary (białe i czarne/ciemne – nie)."""
+    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    H, S, V = colorsys.rgb_to_hsv(r, g, b)
+    return (S >= 0.3 and V > 0.25) or (S < 0.12 and 0.15 < V <= 0.55)
 
 
 def sklep():
@@ -103,7 +110,19 @@ def main():
         at, ht = a.split('_')[0], h.split('_')[0]
         lines.append('|'.join([p[0], NBA2ESPN.get(at, at), NBA2ESPN.get(ht, ht), *spec(cols, a), *spec(cols, h),
                                p[4].replace(' Edition', ''), p[6].replace(' Edition', '')]))
-    open(out, 'w').write('\n'.join(lines) + '\n')
+    # nagłówek dla aplikacji (ekran ustawień): ile kolorowych strojów ma kolor ze sklepu NBA
+    kol = [k for k, v in raw.items() if mierzyc(v['bg'])]
+    ks = os.path.join(HERE, 'kolory_sklep.json')
+    pomiar = json.load(open(ks, encoding='utf-8')).get('_pomiar', '') if os.path.exists(ks) else ''
+    info = '#info;data=%s;sklep=%d;mierzyc=%d;pomiar=%s' % (
+        datetime.date.today().isoformat(), sum(1 for k in kol if k in shop), len(kol), str(pomiar).replace(';', ','))
+    body = '\n'.join(lines) + '\n'
+    if os.path.exists(out):  # bez zmian w meczach i kolorach → zostaw plik (i datę), żeby nie było codziennych commitów
+        old = open(out).read().split('\n', 1)
+        if len(old) == 2 and old[0].startswith('#info;') and old[1] == body and \
+                old[0].split(';', 2)[2] == info.split(';', 2)[2]:
+            print('uniforms.txt bez zmian'); return
+    open(out, 'w').write(info + '\n' + body)
     print(len(lines), 'meczów zapisano do', out)
     if missing:
         print('Brak grafik dla strojów:', ', '.join(sorted(missing)))

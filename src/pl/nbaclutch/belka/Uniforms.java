@@ -23,6 +23,8 @@ final class Uniforms {
     private Uniforms() {}
 
     private static Map<String, String[]> map;
+    /** Nagłówek „#info;…” wczytanego pliku (data, ile strojów ma kolor ze sklepu NBA). */
+    private static String info = "";
 
     /** Aktualizowany co tydzień przez GitHub Actions (tools/stroje/aktualizuj_lv.py). */
     static final String REMOTE = "https://raw.githubusercontent.com/michalkiso-cloud/nba-belka/main/assets/uniforms.txt";
@@ -47,9 +49,39 @@ final class Uniforms {
         BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
         String l;
         while ((l = r.readLine()) != null) {
+            if (l.startsWith("#info;")) { info = l; continue; }
             String[] p = l.split("\\|", -1);
             if (p.length >= 9) m.put(p[0] + "|" + p[1] + "|" + p[2], p);
         }
+    }
+
+    private static void status(Context c, String s) {
+        String t = new java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.ROOT).format(new java.util.Date());
+        Prefs.sp(c).edit().putString("uniStatus", t + " " + s).apply();
+    }
+
+    /** Linia do ekranu ustawień: stan pobierania strojów i pokrycie kolorami ze sklepu NBA. */
+    static String summary(Context c) {
+        load(c);
+        StringBuilder b = new StringBuilder("Stroje: ").append(map.size()).append(" meczów");
+        String st = Prefs.sp(c).getString("uniStatus", null);
+        b.append(" – ").append(st != null ? "ostatnio " + st : "jeszcze nie pobierano (wersja wbudowana)");
+        String d = "", sk = "", mz = "", pm = "";
+        for (String kv : info.split(";")) {
+            int i = kv.indexOf('=');
+            if (i < 0) continue;
+            String k = kv.substring(0, i), v = kv.substring(i + 1);
+            if (k.equals("data")) d = v; else if (k.equals("sklep")) sk = v; else if (k.equals("mierzyc")) mz = v; else if (k.equals("pomiar")) pm = v;
+        }
+        int a, n;
+        try { a = Integer.parseInt(sk); n = Integer.parseInt(mz); } catch (Exception e) { a = -1; n = 0; }
+        if (a >= 0) {
+            b.append("\nKolory ze sklepu NBA: ").append(a).append(" z ").append(n).append(" kolorowych strojów");
+            if (n > a) b.append(", ").append(n - a).append(" z korektą ×1,5");
+            if (!pm.isEmpty()) b.append("\nOstatni pomiar sklepu: ").append(pm);
+            if (!d.isEmpty()) b.append(" (plik z ").append(d).append(")");
+        }
+        return b.toString();
     }
 
     /** Raz na dobę: pobierz aktualny plik z GitHuba (w tle). */
@@ -62,7 +94,8 @@ final class Uniforms {
             try {
                 HttpURLConnection h = (HttpURLConnection) new URL(REMOTE).openConnection();
                 h.setConnectTimeout(15000); h.setReadTimeout(20000);
-                if (h.getResponseCode() != 200) return;
+                int code = h.getResponseCode();
+                if (code != 200) { status(app, "błąd pobierania: HTTP " + code); return; }
                 Map<String, String[]> m = new HashMap<>();
                 java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
                 try (InputStream in = h.getInputStream()) {
@@ -70,11 +103,16 @@ final class Uniforms {
                     while ((n = in.read(b)) > 0) buf.write(b, 0, n);
                 }
                 read(new java.io.ByteArrayInputStream(buf.toByteArray()), m);
-                if (m.size() < 100) return;
+                if (m.size() < 100) { status(app, "błąd: pobrany plik niepełny (" + m.size() + " meczów)"); return; }
                 File tmp = new File(app.getFilesDir(), "uniforms.tmp");
                 try (FileOutputStream o = new FileOutputStream(tmp)) { buf.writeTo(o); }
-                if (tmp.renameTo(local(app))) synchronized (Uniforms.class) { map = m; }
-            } catch (Exception ignored) { }
+                if (tmp.renameTo(local(app))) {
+                    synchronized (Uniforms.class) { map = m; }
+                    status(app, "pobrano " + m.size() + " meczów");
+                } else status(app, "błąd zapisu pliku");
+            } catch (Exception e) {
+                status(app, "błąd pobierania: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " – " + e.getMessage() : ""));
+            }
         }, "uniforms").start();
     }
 
