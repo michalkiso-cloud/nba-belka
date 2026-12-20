@@ -551,5 +551,10 @@
  },
  "SAC_nba-specter-edition": {
   "bg": "242223"
- }
+ },
+ "_sprawdzic": {
+  "DET_city-edition": "daleko od LV (ΔE 77); Channel3 2f2f31, z LV b40419"
+ },
+ "_channel3_mapa": "{\"CHA\": \"Buzz City 2017-18\", \"DET\": \"Mixtape 2021-22\", \"GSW\": \"San Francisco 2023-24\", \"OKC\": \"2023-24\", \"SAC\": \"Sactown 2020-21\"}",
+ "_channel3": "OK 20.12.2026: przyjęte 0, do sprawdzenia 1, zapytań 1"
 }
