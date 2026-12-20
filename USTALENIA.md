@@ -20,6 +20,7 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Panel Stats (EaseLive) na TV pokazuje statystyki z **oglądanego momentu**, także w transmisji na żywo.
 - W transmisji na żywo odtwarzacz NBA podaje pozycję 0 → własny zegar (od 3.74).
 - Na żywo skok do pozycji (`seekTo`) nie ma sensu (pozycja 0) – cofanie tylko klawiszami; 3.74–4.05 przez to w ogóle nie cofały (Wizards – Nets, 20.12). Od 4.06 ◀ z pomiarem kroku.
+- Na żywo ESPN wpisuje akcje z opóźnieniem ok. 1 min: przy zapasie ~50 s część wpisów spóźniona, przy ≥ 94 s w czas (20.12, Wizards – Nets) → próg 100 s. Krok ◀ na żywo w aplikacji NBA duży (3× ≈ 157 s), ▶ skacze ok. 3 min (do live?).
 - „Full game” z wyciętymi przerwami pojawia się ok. 30 min po meczu; wcześniej pełna transmisja.
 - ESPN zapisuje wpisy przerwy/challenge czasem z momentu werdyktu → korekta na moment gwizdka (3.75).
 - Stolik poprawia statystyki (np. zbiórka przepisana na innego zawodnika) → spadek wartości = korekta (3.66).

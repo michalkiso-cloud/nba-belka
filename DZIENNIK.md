@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.07 – 20.12.2026: na żywo próg 100 s, ostrożne pierwsze cofnięcie
+- Nagrania Wizards – Nets (4.05 ×3, 4.06 ×1): przy zapasie ok. 50 s (po synchronizacji dokładnej) ok. 1/3 wpisów pojawiała się tuż po
+  odświeżeniu ESPN (dane nie nadążały; losowo ~10%) – stąd opóźnione wpisy. Przy zapasie 94–230 s (4.06) żadnego takiego przypadku.
+  → `LIVE_MIN_LAG_MS` 60 → 100 s (cel nadal 3 min).
+- 4.06 nie cofało, bo zapas był 67 s i 94 s (> 60 s) – działało zgodnie z progiem. Michał cofał sam: 3× ◀ (z OK między) ≈ +157 s,
+  1× ▶ ≈ −176 s (chyba skok do live). Krok ◀ na żywo jest więc duży (ok. 50 s?), nie 10 s → gdy kroku jeszcze nie zmierzono,
+  pierwsze cofnięcie to tylko 2 naciśnięcia, dalej wg pomiaru (`Prefs.liveStepKnown`).
+- Sprawdzić: w nagraniu `liveRewind` / `liveRewindResult` (gotMs, presses) – jaki krok wyszedł, czy zapas po cofnięciu 2–4 min.
+
 ## 4.06 – 20.12.2026: transmisja na żywo – belka sama cofa o ok. 3 min
 - Michał (Wizards – Nets na żywo): po dogonieniu transmisji belka nie cofnęła się i wpisy szły z dużym opóźnieniem (ESPN wpisuje akcje
   z opóźnieniem). Przyczyna: od 3.74 na własnym zegarze (odtwarzacz podaje pozycję 0) cofanie było wyłączone – tylko status „cofnij o 2–3 minuty”

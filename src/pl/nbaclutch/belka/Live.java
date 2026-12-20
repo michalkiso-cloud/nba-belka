@@ -323,7 +323,7 @@ final class Live {
     // ---------------- mecz w trakcie (oglądanie z opóźnieniem) ----------------
 
     static final long LIVE_REFRESH_MS = 15000;
-    static final long LIVE_MIN_LAG_MS = 60_000;     // bliżej niż minuta za meczem → cofnięcie
+    static final long LIVE_MIN_LAG_MS = 100_000;    // bliżej niż 100 s za meczem → cofnięcie (4.07: przy ~50 s ESPN nie nadążał)
     static final long LIVE_TARGET_LAG_MS = 180_000; // …do 3 minut za meczem
     private boolean liveSession, liveLoading;
     // cofanie transmisji na żywo klawiszami (4.06)
@@ -339,6 +339,8 @@ final class Live {
         long step = Prefs.liveStepMs(ctx);
         long back = LIVE_TARGET_LAG_MS - lag;
         int n = (int) Math.max(1, Math.min(RW_MAX_PRESSES, (back + step / 2) / step));
+        // krok jeszcze niezmierzony (Michał: 3× ◀ cofnęło ok. 2,5 min) – najpierw 2 naciśnięcia na próbę, dalej wg pomiaru
+        if (!Prefs.liveStepKnown(ctx)) n = Math.min(n, 2);
         StringBuilder cmd = new StringBuilder();
         for (int i = 0; i < n; i++) cmd.append("input keyevent ").append(key).append("; sleep 0.4; ");
         long dur = n * (RW_GAP_MS + 150) + 3000; // adb connect + naciśnięcia

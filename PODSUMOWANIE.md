@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 20.12.2026, wersja 4.06)
+# NBA Belka – podsumowanie projektu (stan: 20.12.2026, wersja 4.07)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -38,7 +38,7 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - Nieudana próba w przerwie: ponowienie po 15 s, 1 min, 3 min, potem stop.
 - **Mecz w trakcie** (lub pełna transmisja do ok. 30 min po meczu – rozpoznawana po długości nagrania):
   odświeżanie ESPN co 15 s, przerwy bez panelu; odtwarzacz podaje pozycję 0 → własny zegar
-  odtwarzania; po strzałkach/przewijaniu nowa synchronizacja; przy < 1 min od transmisji na żywo belka sama cofa
+  odtwarzania; po strzałkach/przewijaniu nowa synchronizacja; przy zapasie < 100 s (od 4.07; wcześniej 1 min) belka sama cofa
   o ok. 3 min (od 4.06: naciśnięcia ◀ przez Termux, krok mierzony po synchronizacji; gdy nie działa – komunikat na TV).
 
 ## Pliki (src/pl/nbaclutch/belka/)
