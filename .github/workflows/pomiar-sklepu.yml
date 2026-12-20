@@ -1,0 +1,26 @@
+name: pomiar-sklepu
+# Co sezon (ręcznie albo przy zmianie skryptu): kolory strojów ze zdjęć sklepu NBA → tools/stroje/kolory_sklep_auto.json
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/stroje/zmierz_sklep.py]
+permissions:
+  contents: write
+jobs:
+  pomiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python tools/stroje/zmierz_sklep.py --wszystkie
+      - name: Zapisz wynik
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then echo "Bez zmian"; exit 0; fi
+          git config user.name "nba-belka-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/stroje/kolory_sklep_auto.json
+          git commit -m "Stroje: pomiar kolorów ze sklepu NBA $(date -u +%F)"
+          git push
