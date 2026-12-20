@@ -14,9 +14,14 @@ Białe w LV zawsze f4f4f4 – sprawdzamy tylko, czy produkt Channel3 też jest j
 Co nie przejdzie kontroli, trafia do „_sprawdzic” w kolory_sklep.json i do raportu – te stroje
 sprawdza zadanie z Chrome (zdjęcia z archiwum / sklepu EU).
 
+City z dawnego sezonu: city_wzory.json (drużyna → „nazwa sezon” oryginału) – dopisywane do zapytania.
+
 Użycie:
-  CHANNEL3_API_KEY=... python3 channel3_pomiar.py [--tryb pelny|uzupelnij] [--plik wyniki.tsv] [--na-sucho]
-  --tryb uzupelnij (domyślnie): tylko stroje bez koloru w kolory_sklep.json; pelny: wszystkie.
+  CHANNEL3_API_KEY=... python3 channel3_pomiar.py [--tryb auto|pelny|uzupelnij|city] [--plik wyniki.tsv] [--na-sucho]
+  --tryb uzupelnij: tylko stroje bez koloru w kolory_sklep.json; pelny: wszystkie; city: wszystkie City.
+  --tryb auto (workflow, codziennie w dni 1–5 i 15–19): 15–19.10 pełny, dopóki nie będzie OK od 15.10;
+    XI–VI uzupełniający, dopóki nie będzie OK od 1. dnia miesiąca (czyli też ponawianie po BŁĘDZIE);
+    a gdy zmienił się city_wzory.json – ponownie City. Inaczej nic nie robi.
   --plik: zamiast API czyta wyniki z pliku TSV (jak z channel3-sprawdz-stroje.ps1) – do testów.
 """
 import argparse, collections, datetime, json, math, os, sys, time, urllib.error, urllib.request
@@ -104,9 +109,25 @@ def kontrola(c3, lv_bg, przewid):
     return None
 
 
+def plan(sklep, mapa, dzis):
+    """Tryb dla --tryb auto albo None (nic do zrobienia)."""
+    import re
+    m = re.search(r'^OK (\d\d)\.(\d\d)\.(\d{4})', str(sklep.get('_channel3', '')))
+    ok = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+    if dzis.month == 10 and dzis.day >= 15:
+        if not ok or ok < datetime.date(dzis.year, 10, 15):
+            return 'pelny'
+    elif dzis.month >= 11 or dzis.month <= 6:
+        if not ok or ok < dzis.replace(day=1):
+            return 'uzupelnij'
+    if mapa and sklep.get('_channel3_mapa') != mapa:
+        return 'city'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tryb', default='uzupelnij', choices=['pelny', 'uzupelnij'])
+    ap.add_argument('--tryb', default='uzupelnij', choices=['auto', 'pelny', 'uzupelnij', 'city'])
     ap.add_argument('--plik')
     ap.add_argument('--na-sucho', action='store_true')
     a = ap.parse_args()
@@ -114,6 +135,15 @@ def main():
     f = os.path.join(HERE, 'kolory_sklep.json')
     sklep = json.load(open(f, encoding='utf-8'))
     team = druzyny()
+    fm = os.path.join(HERE, 'city_wzory.json')
+    wzory = json.load(open(fm, encoding='utf-8')).get('wzory', {}) if os.path.exists(fm) else {}
+    mapa = json.dumps(wzory, sort_keys=True, ensure_ascii=False)
+    if a.tryb == 'auto':
+        a.tryb = plan(sklep, mapa, datetime.date.today())
+        if not a.tryb:
+            print('Channel3: nic do zrobienia (ostatnio: %s)' % sklep.get('_channel3', '-'))
+            return
+        print('Channel3: tryb', a.tryb)
     plik = z_pliku(a.plik) if a.plik else None
     klucz = os.environ.get('CHANNEL3_API_KEY')
     dzis = datetime.date.today().strftime('%d.%m.%Y')
@@ -135,6 +165,8 @@ def main():
             continue
         if a.tryb == 'uzupelnij' and k in sklep:
             continue
+        if a.tryb == 'city' and ed != 'city':
+            continue
         bialy = norm(lv[k]['bg']) == 'f4f4f4'
         if bialy and a.tryb == 'uzupelnij':
             continue
@@ -143,7 +175,8 @@ def main():
         else:
             zapytan += 1
             try:
-                prod = szukaj(klucz, '%s %s swingman jersey' % (team[t], EDYCJE[ed][0]))
+                dop = (' ' + wzory[t]) if ed == 'city' and t in wzory else ''
+                prod = szukaj(klucz, '%s%s %s swingman jersey' % (team[t], dop, EDYCJE[ed][0]))
             except urllib.error.HTTPError as ex:
                 if ex.code in (401, 403):
                     blad('klucz odrzucony (HTTP %d) – sprawdź konto Channel3' % ex.code)
@@ -189,7 +222,10 @@ def main():
         return
     for k, (c, _, _) in wynik.items():
         sklep[k] = {'bg': c, 'zrodlo': 'channel3 %s' % dzis}
+    if a.tryb == 'city':  # zostaw wpisy innych edycji z poprzedniego przebiegu
+        sprawdzic = {**{k: v for k, v in sklep.get('_sprawdzic', {}).items() if '_city' not in k}, **sprawdzic}
     sklep['_sprawdzic'] = sprawdzic
+    sklep['_channel3_mapa'] = mapa
     sklep['_channel3'] = 'OK %s: przyjęte %d, do sprawdzenia %d, zapytań %d' % (dzis, len(wynik), len(sprawdzic), zapytan)
     json.dump(sklep, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(HERE, 'channel3-raport.md'), 'w', encoding='utf-8').write(raport)

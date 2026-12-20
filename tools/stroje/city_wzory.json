@@ -1,0 +1,11 @@
+{
+ "_opis": "City Edition bieżącego sezonu, które są powrotem dawnego wzoru: drużyna → dopisek do zapytania w Channel3 (sezon i nazwa oryginału). Uzupełnia zadanie z Chrome 15.10 z artykułu basketballjerseyarchive.com „Official Pictures: All Nike NBA <sezon> City Edition Jerseys”. Po zmianie tego pliku workflow stroje-channel3 w najbliższy dzień 1–5 / 15–19 ponownie pyta Channel3 o City.",
+ "sezon": "2026-27",
+ "wzory": {
+  "CHA": "Buzz City 2017-18",
+  "DET": "Mixtape 2021-22",
+  "GSW": "San Francisco 2023-24",
+  "OKC": "2023-24",
+  "SAC": "Sactown 2020-21"
+ }
+}

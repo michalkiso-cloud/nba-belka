@@ -1,15 +1,15 @@
 name: stroje-channel3
 # Kolory strojów z Channel3 (API katalogu produktów) z kontrolą zgodności z LockerVision.
-# 15.10 pomiar pełny, 1. dnia miesiąca XI–VI uzupełniający (tylko stroje bez koloru).
+# 15.10 pomiar pełny, 1. dnia miesiąca XI–VI uzupełniający (tylko stroje bez koloru). Uruchamia się w dni 1–5 i 15–19
+# (jak zadanie z Chrome); skrypt sam decyduje (--tryb auto): po BŁĘDZIE ponawia następnego dnia, po OK nic nie robi.
 # Stroje, które nie przejdą kontroli, trafiają do "_sprawdzic" w kolory_sklep.json – sprawdza je
 # zadanie z Chrome (godzinę później). Klucz: sekret repozytorium CHANNEL3_API_KEY.
 on:
   schedule:
-    - cron: '47 5 15 10 *'
-    - cron: '47 5 1 1-6,11,12 *'
+    - cron: '47 5 1-5,15-19 1-6,10-12 *'   # 6:47 czasu polskiego zimą
   workflow_dispatch:
     inputs:
-      tryb: { description: 'pelny / uzupelnij', default: 'uzupelnij' }
+      tryb: { description: 'auto / pelny / uzupelnij / city', default: 'auto' }
 permissions:
   contents: write
 jobs:
@@ -23,11 +23,9 @@ jobs:
         env:
           CHANNEL3_API_KEY: ${{ secrets.CHANNEL3_API_KEY }}
         run: |
-          TRYB="${{ github.event.inputs.tryb }}"
-          if [ -z "$TRYB" ]; then [ "$(date -u +%m-%d)" = "10-15" ] && TRYB=pelny || TRYB=uzupelnij; fi
-          python tools/stroje/channel3_pomiar.py --tryb "$TRYB"
+          python tools/stroje/channel3_pomiar.py --tryb "${{ github.event.inputs.tryb || 'auto' }}"
           python tools/stroje/generuj_stroje.py
-          cat tools/stroje/channel3-raport.md >> "$GITHUB_STEP_SUMMARY"
+          [ -f tools/stroje/channel3-raport.md ] && cat tools/stroje/channel3-raport.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Zapisz zmiany
         run: |
           if git diff --quiet; then echo "Bez zmian"; exit 0; fi
