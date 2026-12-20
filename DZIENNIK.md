@@ -1,5 +1,9 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## OKC City z Channel3 – 20.12.2026 (bez nowego APK)
+- Michał założył konto Channel3 (API danych produktów, darmowe 1000 zapytań/mies.; klucz trzyma u siebie). City 2026-27 to powroty
+  dawnych wzorów: OKC 2026-27 = wzór City 2023-24 (granat, pomarańczowe „OKC”, żółta lamówka). Zmierzone ze zdjęcia Nike: 101521. Razem 100 ze 132.
+
 ## Kolory bez pomiaru: przewidywanie z par LV→zdjęcie – 20.12.2026 (bez nowego APK)
 - Pomysł Michała: z 82 par (kolor LV, kolor ze zdjęcia; bez białych) znaleźć wzór „filtra” LV i go odwrócić.
 - Wynik: odcień LV prawie zawsze zgodny (±10°); jasność i nasycenie zaniżone, ale nierówno (ciemne fiolety L 8→25, czerwienie mało).
