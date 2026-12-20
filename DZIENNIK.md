@@ -5,6 +5,8 @@
   gdy w tym samym zatrzymaniu gry co przerwa (przed nią albo tuż po niej, przy niezmienionym zegarze meczu, także po syrenie / przed
   wznowieniem kwarty) jest faul techniczny (Technical, Double Technical; bez 3 s obrony). `Pbp.techAtGap`, w nagraniu wpis `boardSkipTech`.
 - Zasady przerw bez zmian (Michał): długa przerwa → panel czeka na wznowienie, krótka → bez panelu.
+- Sprawdzone na nagraniu Magic @ Hawks (20.12, 4.01): tablica „PRZERWA · 4. kw. 5:36” wjechała przy challenge'u Magic + technicznym Cartera
+  (ten sam zegar 5:36, przerwa 3:06) – 4.02 ją blokuje. Przy 4:54 (podwójne techniczne, wyrzucenie) przerwa 2:49 < 2:55, tablicy nie było i nie będzie.
 - Sprawdzić: mecz z technicznymi przy przerwie – brak tablicy, panel jak dotąd; zwykłe przerwy – tablica jak wcześniej.
 
 ## 4.01 – 20.12.2026: pasek Material/szkło bez uskoku tła
