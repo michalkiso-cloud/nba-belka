@@ -96,6 +96,7 @@ final class Pbp {
     final String[] teamIds = new String[2];
     int[][] tstat;
     final String[] playId; // identyfikator akcji ESPN (do nagrań)
+    final boolean[] tech; // od 4.02: faul techniczny (bez 3 s obrony) – przy przerwie blokuje tablicę statystyk
     final boolean[] ft; // rzut wolny (godziny w ESPN niepewne – nie nadaje się na punkt odniesienia)
     final long[] wall;           // prawdziwa godzina akcji (ms)
     final int[][] stats;         // [akcja][gracz*4 + 0..3] = PTS, REB, AST, PF (narastająco)
@@ -121,6 +122,7 @@ final class Pbp {
         pShort = new String[nPlayers]; pLast = new String[nPlayers]; pFull = new String[nPlayers];
         events = new List[nPlays];
         ft = new boolean[nPlays];
+        tech = new boolean[nPlays];
         playId = new String[nPlays];
         tstat = new int[nPlays][];
         wall = new long[nPlays];
@@ -395,6 +397,7 @@ final class Pbp {
             b.wall[i] = parseWall(p.optString("wallclock"), i > 0 ? b.wall[i - 1] : 0);
             b.playId[i] = p.optString("id");
             isFt[i] = type.startsWith("Free Throw");
+            b.tech[i] = (type.contains("Technical") || type.contains("Techfoul")) && !type.startsWith("Free Throw") && !type.contains("3-Second");
             isFoulPlay[i] = foul;
             isReview[i] = type.contains("Challenge") || type.contains("Review");
             isEnd[i] = type.startsWith("End Period") || type.startsWith("End of");
@@ -578,6 +581,19 @@ final class Pbp {
             if (wall[m] <= w) { ans = m; lo = m + 1; } else hi = m - 1;
         }
         return ans;
+    }
+
+    /**
+     * Od 4.02: faule techniczne przy przerwie g (w tym samym zatrzymaniu gry – przed przerwą albo tuż po niej,
+     * przy niezmienionym zegarze meczu). Wtedy na ekranie zwykle trwa przepychanka/rozmowy z sędziami,
+     * a nie blok reklamowy, więc tablica statystyk nie wjeżdża. Logika przerwy (panel) bez zmian.
+     */
+    boolean techAtGap(int g) {
+        if (g < 0 || g >= nPlays) return false;
+        for (int k = g; k >= 0 && period[k].equals(period[g]); k--) if (tech[k]) return true;
+        if (g + 1 < nPlays)
+            for (int k = g + 1; k < nPlays && period[k].equals(period[g + 1]); k++) if (tech[k]) return true;
+        return false;
     }
 
     /** Pierwsza długa przerwa zaczynająca się na akcji ≥ from (−1 gdy brak). */

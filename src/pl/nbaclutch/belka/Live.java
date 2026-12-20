@@ -276,7 +276,9 @@ final class Live {
             boardShownFor = g;
             show(g);
             Espn.Lineup bl = Belka.get(ctx).lineup();
-            if (bl != null) {
+            boolean techSkip = pbp.techAtGap(g); // od 4.02: faule techniczne w tym zatrzymaniu – bez tablicy
+            if (techSkip) Recorder.log("boardSkipTech", "gap", g);
+            if (bl != null && !techSkip) {
                 Belka.get(ctx).showBreakStats(breakTitle(g), bl.game.away, bl.game.home,
                         pbp.boardRows(g, bl.game.away.id, bl.game.home.id),
                         pbp.lineAt(g, bl.game.away.id), pbp.lineAt(g, bl.game.home.id), BOARD_MS);

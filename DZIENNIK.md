@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.02 – 20.12.2026: bez tablicy w przerwie przy faulach technicznych
+- Michał (Atlanta – Orlando): przy przepychankach z wieloma technicznymi wjeżdżała tablica statystyk przerwy. Teraz tablica nie wjeżdża,
+  gdy w tym samym zatrzymaniu gry co przerwa (przed nią albo tuż po niej, przy niezmienionym zegarze meczu, także po syrenie / przed
+  wznowieniem kwarty) jest faul techniczny (Technical, Double Technical; bez 3 s obrony). `Pbp.techAtGap`, w nagraniu wpis `boardSkipTech`.
+- Zasady przerw bez zmian (Michał): długa przerwa → panel czeka na wznowienie, krótka → bez panelu.
+- Sprawdzić: mecz z technicznymi przy przerwie – brak tablicy, panel jak dotąd; zwykłe przerwy – tablica jak wcześniej.
+
 ## 4.01 – 20.12.2026: pasek Material/szkło bez uskoku tła
 - Michał (zdjęcie z TV, Material): na styku tła pod pastylką drużyny i tła pod statystykami widoczny uskok. Tło było z dwóch kawałków
   (pod plakietką i pod tekstem). Teraz jedno tło całego paska rysuje `PillRow` (do prawej krawędzi widocznego tekstu, razem z plakietką
