@@ -85,11 +85,15 @@ final class Uniforms {
     }
 
     /** Raz na dobę: pobierz aktualny plik z GitHuba (w tle). */
-    static void refresh(Context c) {
+    static void refresh(Context c) { refresh(c, false); }
+
+    /** force = przycisk „Pobierz stroje teraz” na ekranie ustawień (bez czekania 20 h). */
+    static void refresh(Context c, boolean force) {
         final Context app = c.getApplicationContext();
         long last = Prefs.sp(app).getLong("uniFetch", 0);
-        if (System.currentTimeMillis() - last < 20 * 3600_000L) return;
+        if (!force && System.currentTimeMillis() - last < 20 * 3600_000L) return;
         Prefs.sp(app).edit().putLong("uniFetch", System.currentTimeMillis()).apply();
+        if (force) status(app, "pobieram…");
         new Thread(() -> {
             try {
                 HttpURLConnection h = (HttpURLConnection) new URL(REMOTE).openConnection();

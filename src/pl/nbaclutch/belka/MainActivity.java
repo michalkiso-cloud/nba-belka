@@ -86,7 +86,9 @@ public class MainActivity extends Activity {
         keyTest.setText("Test Termux (zaznaczenie skoczy w górę)");
         Button preview = button(v -> Belka.get(this).openPicker(LocalDate.now(), true));
         preview.setText("Podgląd belki / wybierz mecz…");
-        for (View v : new View[]{bEnabled, bLive, bBright, bMiss, bBoard, bTSize, bTWeight, bAnim, bStyle, bMAlpha, bMirror, bOffset, bAnchor, bPts, bSkip, bRec, keyTest, bMode, bPos, bFeedPos, bAlign, bSplit, bSize, bSpeed, preview}) left.addView(v);
+        Button uniNow = button(v -> { Uniforms.refresh(this, true); refresh(); });
+        uniNow.setText("Pobierz stroje teraz");
+        for (View v : new View[]{bEnabled, bLive, bBright, bMiss, bBoard, bTSize, bTWeight, bAnim, bStyle, bMAlpha, bMirror, bOffset, bAnchor, bPts, bSkip, bRec, keyTest, bMode, bPos, bFeedPos, bAlign, bSplit, bSize, bSpeed, preview, uniNow}) left.addView(v);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.setFillViewport(true);
         sv.setVerticalScrollBarEnabled(true);

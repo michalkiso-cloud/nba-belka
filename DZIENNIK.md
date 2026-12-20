@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.04 – 20.12.2026: przycisk „Pobierz stroje teraz”
+- Michał: ręczne pobranie pliku strojów bez czekania 20 h. Przycisk na końcu listy w ustawieniach (`Uniforms.refresh(c, true)`);
+  linia „Stroje” pokazuje „pobieram…”, potem „pobrano N meczów” albo błąd.
+- Sprawdzić na TV: po naciśnięciu „Kolory ze sklepu NBA: 36 z 40”.
+
 ## Porządek w strojach – 20.12.2026 (bez nowego APK)
 - Michał: uporządkować kod i opisy po tym, jak pomiar sklepu w GitHub Actions okazał się niemożliwy.
 - Actions ma już tylko `stroje.yml` (codziennie LockerVision → `uniforms.txt`); workflow i skrypt pomiaru sklepu usunięte wcześniej (37058bc).
