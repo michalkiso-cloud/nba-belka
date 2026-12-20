@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Cotygodniowa aktualizacja strojów z LockerVision (uruchamiana przez GitHub Actions).
+Codzienna aktualizacja strojów z LockerVision (GitHub Actions, .github/workflows/stroje.yml).
+Kolorów ze sklepu NBA tu nie mierzymy – sklep blokuje automaty; robi to zadanie zaplanowane w Chrome Michała.
 
 Otwiera stronę https://lockervision.nba.com/schedule w zwykłej przeglądarce (Chromium, Playwright)
 i zapisuje terminarz strojów, który strona sama pobiera przy wyświetlaniu (ok. 3 tygodnie wstecz

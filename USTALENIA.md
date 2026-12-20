@@ -41,8 +41,9 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
   brązowawy bordo, w sklepie czerwień #8a1426). Sprawdzone i odrzucone jako wspólna reguła (walidacja „bez jednego”): macierz barw 3×3,
   korekta zależna od odcienia, krzywa Lab, kolory marki klubu, odczyt oświetlonej części grafiki – wszystkie gorsze od prostej
   reguły ×1,2 / nasycenie ×1,15. 20.12 Michał zdecydował: kolory kolorowych strojów co sezon ze zdjęć sklepu NBA
-  (`tools/stroje/kolory_sklep.json`), dla pozostałych dawne ×1,5. Białych i czarnych nie mierzyć.
-  Sklep NBA blokuje automat z GitHub Actions („Access Denied”, 20.12) – nie obchodzić; mierzyć w przeglądarce w chmurze Claude.
+  (`tools/stroje/kolory_sklep.json`), dla pozostałych dawne ×1,5. Od sezonu 2027-28 mierzyć WSZYSTKIE stroje (też białe i czarne).
+  Sklep NBA blokuje automat z GitHub Actions („Access Denied”, 20.12) – nie obchodzić; workflow i skrypt pomiaru w Actions usunięte.
+  Przeglądarka w chmurze Claude bywa niedostępna w zadaniach zaplanowanych – mierzyć w Chrome Michała (z Polski nbastore.eu).
 
 ## Pomysły odrzucone przez Michała
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.

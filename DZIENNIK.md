@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Porządek w strojach – 20.12.2026 (bez nowego APK)
+- Michał: uporządkować kod i opisy po tym, jak pomiar sklepu w GitHub Actions okazał się niemożliwy.
+- Actions ma już tylko `stroje.yml` (codziennie LockerVision → `uniforms.txt`); workflow i skrypt pomiaru sklepu usunięte wcześniej (37058bc).
+- PODSUMOWANIE: opis trzech części – Actions (LockerVision), zadanie zaplanowane w Chrome (kolory ze sklepu), aplikacja (pobieranie i stan).
+  USTALENIA: od 2027-28 mierzyć wszystkie stroje, mierzyć w Chrome Michała. Poprawione nieaktualne komentarze („co tydzień” → codziennie).
+- Kod działa tak samo, nic do sprawdzenia na TV.
+
 ## Pomiar strojów – 20.12.2026 (bez nowego APK)
 - Pierwszy przebieg (rano) nieudany: brak przeglądarki w chmurze. Powtórzony po południu w Chrome Michała (Claude in Chrome);
   z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog), mierzono tam: mediana dominującego koloru tułowia ze zdjęcia produktu.

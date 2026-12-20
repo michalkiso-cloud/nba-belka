@@ -8,7 +8,7 @@ Przed nowymi pomysłami zajrzeć do **USTALENIA.md** (co już sprawdzone i odrzu
 Nakładka na Sony BRAVIA XR-65X94K (Google TV, IP 192.168.1.46, ADB :5555, Termux na TV i telefonie)
 do oglądania meczów NBA w League Pass (nagrania „Full game” z wyciętymi przerwami albo transmisja
 z opóźnieniem). **Zero spoilerów.** Pokazuje:
-- belkę ze składami (piątka na boisku, bez statystyk), kolory strojów z LockerVision; wygląd „fazowanej tabliczki”
+- belkę ze składami (piątka na boisku, bez statystyk), stroje z LockerVision, kolory ze sklepu NBA; wygląd „fazowanej tabliczki”
   (od 3.78: jaśniejsza góra, ciemniejszy dół, jasna/ciemna krawędź) na belce i pasku wydarzeń;
   od 3.79 ustawienie „Animacja”: bez / A (wsuwanie, Roboto Condensed, 10 s podświetlenia zawodnika wchodzącego na boisko –
   od 3.87 tło w kolorze piłki #EE6730, ciemny napis, jednakowo dla obu drużyn) /
@@ -50,10 +50,17 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - `Espn.java`, `Records.java` (rekordy), `Uniforms.java` (stroje, pobierane z GitHuba raz na dobę),
   `Prefs.java`, `Keys.java` (Termux RUN_COMMAND → adb), `Recorder.java` (nagrania), `A11yFix.java`,
   `MainActivity.java`, `BootReceiver.java`.
-- `tools/stroje/` – generowanie `assets/uniforms.txt`; `aktualizuj_lv.py` + `.github/workflows/stroje.yml`
-  – **codziennie** GitHub Actions czyta LockerVision w Chromium i aktualizuje stroje.
-  `tools/stroje/kolory_sklep.json` – kolory zmierzone ze zdjęć sklepu NBA (mają pierwszeństwo); **co sezon** zmierzyć nowe
-  stroje kolorowe i srebrne (białe/czarne pomijać), reszta: korekta ×1,5 z grafiki LockerVision.
+- `tools/stroje/` – stroje i ich kolory, trzy niezależne części:
+  1. **GitHub Actions** (`.github/workflows/stroje.yml`, jedyny workflow; codziennie 6:17 UTC): `aktualizuj_lv.py` czyta
+     LockerVision w Chromium (terminarz strojów + grafiki → `rozpiska_2026-27.txt`, `colors.json`), potem `generuj_stroje.py`
+     zapisuje `assets/uniforms.txt` (commit tylko, gdy coś się zmieniło). Actions NIE mierzy sklepu – store.nba.com blokuje automaty.
+  2. **Zadanie zaplanowane „Pomiar kolorów strojów NBA”** (claude.ai/code/routines; 15.10 pomiar pełny wszystkich strojów, potem
+     1. dzień roboczy miesiąca XI–VI uzupełniający, po błędzie ponawia się w dni 1–5 / 15–19): Claude w Chrome Michała mierzy kolory
+     ze zdjęć produktów nbastore.eu (+ basketballjerseyarchive.com) → `kolory_sklep.json` i wynik w `_pomiar` (OK / BŁĄD).
+     Wymaga włączonego komputera. Prompt: `/mnt/project-files/harmonogram/pomiar-strojow-prompt.txt`.
+  3. **Aplikacja** (`Uniforms.java`) pobiera `uniforms.txt` z GitHuba najwyżej raz na 20 h i pokazuje na ekranie ustawień stan
+     pobrania (albo błąd), ile strojów ma kolor ze sklepu i wynik ostatniego pomiaru (od 4.03).
+  Kolor na belce: zmierzony ze sklepu, a gdy go brak – z grafiki LockerVision (białe f4f4f4, kolorowe jasność ×1,5, ciemne bez zmian).
 - `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK z Android SDK (klucz
   `nbatv.keystore` poza repozytorium; hasło „android”). `tools/build_apt.sh` – budowanie bez SDK
   (pakiety Ubuntu + Maven Central; działa w chmurze Claude, gdzie dl.google.com jest zablokowane).
@@ -81,5 +88,4 @@ Pliki wysyłać bez otwierania (mogą zawierać wynik). Instalacja APK:
 - Wersje 3.74 (własny zegar na żywo) i 3.75 (czas gwizdka przy przerwach) – sprawdzić na nagraniach.
 - Czy przerwy < 2:55 bywają wycinane (wtedy Guide; ew. korekta progu).
 - Czy analizy wideo bywają wycinane w nagraniach.
-- Finał NBA Cup (pt 11.12) – stroje pojawią się w LockerVision; aktualizacja codzienna je pobierze.
 - Refaktoryzacja `Live.java` na etapy (gdy będzie więcej nagrań).

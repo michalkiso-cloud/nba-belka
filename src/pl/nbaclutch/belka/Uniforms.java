@@ -26,7 +26,7 @@ final class Uniforms {
     /** Nagłówek „#info;…” wczytanego pliku (data, ile strojów ma kolor ze sklepu NBA). */
     private static String info = "";
 
-    /** Aktualizowany co tydzień przez GitHub Actions (tools/stroje/aktualizuj_lv.py). */
+    /** Aktualizowany codziennie przez GitHub Actions (tools/stroje/aktualizuj_lv.py); aplikacja pobiera go najwyżej raz na 20 h. */
     static final String REMOTE = "https://raw.githubusercontent.com/michalkiso-cloud/nba-belka/main/assets/uniforms.txt";
 
     private static File local(Context c) { return new File(c.getFilesDir(), "uniforms.txt"); }

@@ -58,7 +58,11 @@ def norm(h, fg=False):
 
 
 def mierzyc(h):
-    """Czy strój mierzyć w sklepie: kolorowy albo srebrny/szary (białe i czarne/ciemne – nie)."""
+    """Strój kolorowy albo srebrny/szary – tylko do licznika w aplikacji („X z Y kolorowych strojów, Z z korektą ×1,5”).
+
+    Mierzymy w sklepie wszystkie stroje (od sezonu 2027-28 także białe i czarne); każdy zmierzony kolor ma
+    pierwszeństwo. Białe i ciemne bez pomiaru i tak nie dostają korekty ×1,5, więc licznik ich nie obejmuje.
+    """
     r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     H, S, V = colorsys.rgb_to_hsv(r, g, b)
     return (S >= 0.3 and V > 0.25) or (S < 0.12 and 0.15 < V <= 0.55)
