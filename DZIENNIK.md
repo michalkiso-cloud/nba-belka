@@ -6,6 +6,9 @@
   Test na pliku z 20.12: przyjęte 73, odrzucone przez kontrolę ~13 złych (stare City, inne edycje) – trafiają do `_sprawdzic` dla zadania z Chrome.
 - Aplikacja: ⚠ na ekranie ustawień + komunikat na TV (raz dziennie przy starcie meczu), gdy plik strojów nie pobiera się od 3 dni,
   Channel3 zgłosił BŁĄD (klucz, limit, brak odpowiedzi) albo nie odświeżał od 45 dni w sezonie (XI–VI).
+- Uzupełnienie: workflow rusza w dni 1–5 i 15–19 (jak zadanie z Chrome), `--tryb auto` sam decyduje (ponawia po BŁĘDZIE, po OK nic);
+  `city_wzory.json` = City będące powrotem dawnego wzoru (dopisek do zapytania); zmiana pliku → ponowne zapytanie o City.
+  Zadanie z Chrome (prompt zmieniony 20.12) mierzy tylko `_sprawdzic` + brakujące, a 15.10 najpierw uzupełnia `city_wzory.json`.
 - Sprawdzić: ekran ustawień pokazuje linię „Channel3: …” po pierwszym przebiegu.
 
 ## Spectery z Channel3 – 20.12.2026 (bez nowego APK)
