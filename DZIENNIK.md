@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Kolory bez pomiaru: przewidywanie z par LV→zdjęcie – 20.12.2026 (bez nowego APK)
+- Pomysł Michała: z 82 par (kolor LV, kolor ze zdjęcia; bez białych) znaleźć wzór „filtra” LV i go odwrócić.
+- Wynik: odcień LV prawie zawsze zgodny (±10°); jasność i nasycenie zaniżone, ale nierówno (ciemne fiolety L 8→25, czerwienie mało).
+  LV daje IDENTYCZNY kolor różnym strojom (DET/GSW/PHI Icon i IND Classic = 1a336a, ~20 czarnych = 1c1a1b) – informacja stracona.
+- Śr. błąd ΔE (test „bez jednego”): LV 11,8; norm() ×1,5 12,3; ×1,25 sRGB 8,6; macierze/gamma/LCh/tonemapping 7,5–11;
+  kNN 3 najbliższe pary w Lab 5,4 (ciemne 2,6, kolorowe 8,2). Wdrożone jako `z_pomiarow()` w generuj_stroje.py dla strojów bez pomiaru.
+
 ## Pełny pomiar strojów – 20.12.2026, część 5: zdjęcia Nike (bez nowego APK)
 - Artykuł archiwum „Official Pictures: All Nike NBA 26-27 City Edition Jerseys” (basketballjerseyarchive.com/news/…/550/) ma oficjalne
   zdjęcia produktów Nike na jasnym tle. Dodane City: BKN 27282a, LAC 4184b8, LAL 242527, MEM 282b3c, MIL ded4b2, NOP 252628,

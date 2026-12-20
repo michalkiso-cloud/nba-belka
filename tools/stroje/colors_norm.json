@@ -12,7 +12,7 @@
 "fg": "ffeabe"
 },
 "ATL_nba-specter-edition": {
-"bg": "13151a",
+"bg": "1c2328",
 "fg": "889bb7"
 },
 "ATL_statement-edition": {
@@ -64,7 +64,7 @@
 "fg": "2ac1e3"
 },
 "CHA_city-edition": {
-"bg": "1c191a",
+"bg": "202225",
 "fg": "878385"
 },
 "CHA_icon-edition": {
@@ -148,7 +148,7 @@
 "fg": "fa1052"
 },
 "DET_city-edition": {
-"bg": "ed0423",
+"bg": "b40419",
 "fg": "7d88be"
 },
 "DET_icon-edition": {
@@ -156,7 +156,7 @@
 "fg": "ff446c"
 },
 "DET_nba-specter-edition": {
-"bg": "8b3532",
+"bg": "882015",
 "fg": "19a2a0"
 },
 "DET_statement-edition": {
@@ -168,7 +168,7 @@
 "fg": "8f96a2"
 },
 "GSW_city-edition": {
-"bg": "1c1919",
+"bg": "212325",
 "fg": "ffc425"
 },
 "GSW_icon-edition": {
@@ -248,7 +248,7 @@
 "fg": "a376c1"
 },
 "LAL_nba-specter-edition": {
-"bg": "352358",
+"bg": "4a3b68",
 "fg": "ffc42b"
 },
 "LAL_statement-edition": {
@@ -348,7 +348,7 @@
 "fg": "ff9a78"
 },
 "NYK_nba-specter-edition": {
-"bg": "2e2e3a",
+"bg": "232532",
 "fg": "e27b13"
 },
 "NYK_statement-edition": {
@@ -360,7 +360,7 @@
 "fg": "93bdff"
 },
 "OKC_city-edition": {
-"bg": "0d1e3d",
+"bg": "262530",
 "fg": "ff4634"
 },
 "OKC_icon-edition": {
@@ -444,7 +444,7 @@
 "fg": "3a2d3f"
 },
 "SAC_city-edition": {
-"bg": "1c191a",
+"bg": "202225",
 "fg": "3ca1ff"
 },
 "SAC_icon-edition": {
@@ -452,7 +452,7 @@
 "fg": "f4f4f4"
 },
 "SAC_nba-specter-edition": {
-"bg": "111217",
+"bg": "191f23",
 "fg": "7563af"
 },
 "SAC_statement-edition": {

@@ -76,6 +76,40 @@ def sklep():
     return {k: v['bg'] for k, v in json.load(open(f, encoding='utf-8')).items() if not k.startswith('_')}
 
 
+def _lab(h):
+    """sRGB 'rrggbb' → CIE Lab (D65)."""
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    x = (0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2]) / 0.9505
+    y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    z = (0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]) / 1.089
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in (x, y, z)]
+    return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])]
+
+
+def _hex(L):
+    fy = (L[0] + 16) / 116; fx = fy + L[1] / 500; fz = fy - L[2] / 200
+    x, y, z = [(t ** 3 if t ** 3 > 0.008856 else (t - 16 / 116) / 7.787) * w for t, w in ((fx, 0.9505), (fy, 1), (fz, 1.089))]
+    c = [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.2040 * y + 1.0570 * z]
+    c = [min(1, max(0, v)) for v in c]
+    c = [12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in c]
+    return '%02x%02x%02x' % tuple(round(v * 255) for v in c)
+
+
+def z_pomiarow(h, pary, k=3):
+    """Kolor stroju bez pomiaru, przewidziany z par (kolor LV, kolor zmierzony) innych strojów:
+    3 najbliższe w Lab stroje LV, ich średnia poprawka (ważona 1/(odległość+1)) dodana do koloru LV.
+    Analiza 20.12.2026 (82 pary): śr. błąd ΔE 5,4 wobec 12,3 dla norm() ×1,5. Odcień LV jest zachowany,
+    różni się jasność i nasycenie, a LV daje identyczny kolor różnym strojom (np. 4 różne granaty),
+    więc żaden wzór nie odtworzy ich dokładnie – pomiar ze zdjęcia zawsze ma pierwszeństwo."""
+    if len(pary) < k:
+        return norm(h)
+    q = _lab(h)
+    d = sorted((sum((a - b) ** 2 for a, b in zip(q, lx)) ** 0.5, lx, ly) for lx, ly in pary)[:k]
+    w = [1 / (e + 1) for e, _, _ in d]
+    return _hex([q[j] + sum(wi * (ly[j] - lx[j]) for wi, (_, lx, ly) in zip(w, d)) / sum(w) for j in range(3)])
+
+
 def lum(h):
     r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
@@ -102,7 +136,9 @@ def main():
         json.dump(raw, open(os.path.join(HERE, 'colors.json'), 'w'), indent=0)
     shop = sklep()
     # białe zawsze czysta biel f4f4f4, także gdy pomiar sklepu wyszedł lekko niebieskawy (decyzja Michała 20.12.2026)
-    cols = {k: {'bg': 'f4f4f4' if norm(v['bg']) == 'f4f4f4' else (shop.get(k) or norm(v['bg'])), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
+    # bez pomiaru: przewidywanie z par LV→zdjęcie (z_pomiarow), a gdy par za mało – dawne norm() ×1,5
+    pary = [(_lab(v['bg']), _lab(shop[k])) for k, v in raw.items() if k in shop and norm(v['bg']) != 'f4f4f4']
+    cols = {k: {'bg': 'f4f4f4' if norm(v['bg']) == 'f4f4f4' else (shop.get(k) or z_pomiarow(v['bg'], pary)), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
     json.dump(cols, open(os.path.join(HERE, 'colors_norm.json'), 'w'), indent=0)
     lines, missing = [], set()
     for ln in open(plan, encoding='utf-8'):

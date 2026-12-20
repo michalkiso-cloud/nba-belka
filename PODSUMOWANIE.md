@@ -60,7 +60,7 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
      Wymaga włączonego komputera. Prompt: `/mnt/project-files/harmonogram/pomiar-strojow-prompt.txt`.
   3. **Aplikacja** (`Uniforms.java`) pobiera `uniforms.txt` z GitHuba najwyżej raz na 20 h i pokazuje na ekranie ustawień stan
      pobrania (albo błąd), ile strojów ma kolor ze sklepu i wynik ostatniego pomiaru (od 4.03).
-  Kolor na belce: zmierzony ze sklepu, a gdy go brak – z grafiki LockerVision (białe f4f4f4, kolorowe jasność ×1,5, ciemne bez zmian).
+  Kolor na belce: zmierzony ze sklepu, a gdy go brak – z grafiki LockerVision przeliczonej przez `z_pomiarow()` (3 najbliższe zmierzone stroje w Lab, ich poprawka; białe zawsze f4f4f4).
 - `tools/analiza/odtworz.py` – odtwarzanie nagrań. `build.sh` – budowanie APK z Android SDK (klucz
   `nbatv.keystore` poza repozytorium; hasło „android”). `tools/build_apt.sh` – budowanie bez SDK
   (pakiety Ubuntu + Maven Central; działa w chmurze Claude, gdzie dl.google.com jest zablokowane).
