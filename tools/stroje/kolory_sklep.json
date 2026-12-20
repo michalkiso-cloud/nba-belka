@@ -1,6 +1,6 @@
 {
  "_opis": "Kolor tła koszulki zmierzony ze zdjęcia produktu w sklepie NBA (store.nba.com): mediana pikseli tułowia. Od sezonu 2027-28 (pomiar pełny 15.10) mierzyć WSZYSTKIE stroje, także białe i czarne/ciemne – ich kolor też idzie na belkę (decyzja Michała 20.12.2026); do tego czasu zmierzone tylko kolorowe i srebrne/szare. Brak stroju = korekta ×1,5 z grafiki LockerVision. Automat w GitHub Actions nie działa (sklep blokuje: Access Denied) – mierzy Claude w przeglądarce. _pomiar = data i wynik ostatniego pomiaru (pokazywane w aplikacji). Z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog Fanatics, mierzono tam 20.12). Uzupełnienie: basketballjerseyarchive.com, ale tylko zdjęcia produktów na białym tle – zdjęcia na manekinie to rendery LockerVision (Credits: lockervision.nba.com), nie mierzyć ich.",
- "_pomiar": "20.12.2026 OK (zmierzono 19: 15 sklep + 4 archiwum; nie znaleziono 4: City DET, LAC, WAS; DET Specter)",
+ "_pomiar": "20.12.2026 W TOKU: pełny pomiar – 71 z 132 (sklep zablokował dalsze wejścia, dokończenie później)",
  "BOS_icon-edition": {
   "bg": "086047",
   "sezon": "2026-27",
@@ -184,5 +184,180 @@
   "sezon": "2026-27",
   "zmierzono": "2026-12-20",
   "zrodlo": "basketballjerseyarchive.com (zdjęcie produktu)"
+ },
+ "ATL_association-edition": {
+  "bg": "cbcdd9",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "ATL_statement-edition": {
+  "bg": "222326",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BKN_association-edition": {
+  "bg": "cacdd9",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BKN_classic-edition": {
+  "bg": "cccdda",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BKN_icon-edition": {
+  "bg": "222325",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BKN_statement-edition": {
+  "bg": "202125",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BOS_association-edition": {
+  "bg": "c5cad5",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BOS_statement-edition": {
+  "bg": "202125",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "BOS_nba-specter-edition": {
+  "bg": "232829",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CHA_association-edition": {
+  "bg": "c4c7d3",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CHA_statement-edition": {
+  "bg": "3d3461",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CHI_association-edition": {
+  "bg": "c7c9d4",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CHI_statement-edition": {
+  "bg": "292126",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CLE_association-edition": {
+  "bg": "ccced9",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "CLE_statement-edition": {
+  "bg": "252628",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DAL_association-edition": {
+  "bg": "ccceda",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DAL_statement-edition": {
+  "bg": "232637",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DEN_association-edition": {
+  "bg": "cccedb",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DEN_icon-edition": {
+  "bg": "212435",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DET_association-edition": {
+  "bg": "c7c9d4",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "DET_statement-edition": {
+  "bg": "23232b",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "GSW_association-edition": {
+  "bg": "c8cad8",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "GSW_nba-specter-edition": {
+  "bg": "26282c",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "GSW_statement-edition": {
+  "bg": "262729",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "HOU_association-edition": {
+  "bg": "cdcfdb",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "HOU_statement-edition": {
+  "bg": "1f2124",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "IND_association-edition": {
+  "bg": "cccfd9",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "IND_icon-edition": {
+  "bg": "25283b",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "LAC_association-edition": {
+  "bg": "ccceda",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "LAC_icon-edition": {
+  "bg": "282b39",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "LAL_association-edition": {
+  "bg": "c7c9d4",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MEM_association-edition": {
+  "bg": "cccfda",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MEM_icon-edition": {
+  "bg": "212638",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MIA_association-edition": {
+  "bg": "ccceda",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
+ },
+ "MIA_icon-edition": {
+  "bg": "262729",
+  "sezon": "2026-27",
+  "zmierzono": "2026-12-20"
  }
 }

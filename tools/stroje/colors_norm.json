@@ -1,6 +1,6 @@
 {
 "ATL_association-edition": {
-"bg": "f4f4f4",
+"bg": "cbcdd9",
 "fg": "ff6c56"
 },
 "ATL_city-edition": {
@@ -16,11 +16,11 @@
 "fg": "889bb7"
 },
 "ATL_statement-edition": {
-"bg": "1e1e1e",
+"bg": "222326",
 "fg": "ffb44f"
 },
 "BOS_association-edition": {
-"bg": "f4f4f4",
+"bg": "c5cad5",
 "fg": "31a87f"
 },
 "BOS_city-edition": {
@@ -32,15 +32,15 @@
 "fg": "f4f4f4"
 },
 "BOS_nba-specter-edition": {
-"bg": "19201d",
+"bg": "232829",
 "fg": "c9c9ca"
 },
 "BOS_statement-edition": {
-"bg": "1b191b",
+"bg": "202125",
 "fg": "8bc4a0"
 },
 "BKN_association-edition": {
-"bg": "f4f4f4",
+"bg": "cacdd9",
 "fg": "706d6f"
 },
 "BKN_city-edition": {
@@ -48,19 +48,19 @@
 "fg": "f4f4f4"
 },
 "BKN_classic-edition": {
-"bg": "f4f4f4",
+"bg": "cccdda",
 "fg": "e62a5b"
 },
 "BKN_icon-edition": {
-"bg": "1c191a",
+"bg": "222325",
 "fg": "f4f4f4"
 },
 "BKN_statement-edition": {
-"bg": "1c191a",
+"bg": "202125",
 "fg": "f4f4f4"
 },
 "CHA_association-edition": {
-"bg": "f4f4f4",
+"bg": "c4c7d3",
 "fg": "2ac1e3"
 },
 "CHA_city-edition": {
@@ -72,11 +72,11 @@
 "fg": "f4f4f4"
 },
 "CHA_statement-edition": {
-"bg": "1d1352",
+"bg": "3d3461",
 "fg": "f4f4f4"
 },
 "CHI_association-edition": {
-"bg": "f4f4f4",
+"bg": "c7c9d4",
 "fg": "df5164"
 },
 "CHI_city-edition": {
@@ -88,11 +88,11 @@
 "fg": "fdc0c7"
 },
 "CHI_statement-edition": {
-"bg": "1f181b",
+"bg": "292126",
 "fg": "c16c78"
 },
 "CLE_association-edition": {
-"bg": "f4f4f4",
+"bg": "ccced9",
 "fg": "ae5b63"
 },
 "CLE_city-edition": {
@@ -104,11 +104,11 @@
 "fg": "f3c177"
 },
 "CLE_statement-edition": {
-"bg": "1b1819",
+"bg": "252628",
 "fg": "dca96b"
 },
 "DAL_association-edition": {
-"bg": "f4f4f4",
+"bg": "ccceda",
 "fg": "767f9c"
 },
 "DAL_city-edition": {
@@ -120,11 +120,11 @@
 "fg": "ccd3f4"
 },
 "DAL_statement-edition": {
-"bg": "072349",
+"bg": "232637",
 "fg": "f4f4f4"
 },
 "DEN_association-edition": {
-"bg": "f4f4f4",
+"bg": "cccedb",
 "fg": "bd6161"
 },
 "DEN_city-edition": {
@@ -136,7 +136,7 @@
 "fg": "4a4c4f"
 },
 "DEN_icon-edition": {
-"bg": "33384c",
+"bg": "212435",
 "fg": "ffce37"
 },
 "DEN_statement-edition": {
@@ -144,7 +144,7 @@
 "fg": "ffb82c"
 },
 "DET_association-edition": {
-"bg": "f4f4f4",
+"bg": "c7c9d4",
 "fg": "fa1052"
 },
 "DET_city-edition": {
@@ -160,11 +160,11 @@
 "fg": "19a2a0"
 },
 "DET_statement-edition": {
-"bg": "1c191a",
+"bg": "23232b",
 "fg": "f356a9"
 },
 "GSW_association-edition": {
-"bg": "f4f4f4",
+"bg": "c8cad8",
 "fg": "8f96a2"
 },
 "GSW_city-edition": {
@@ -176,15 +176,15 @@
 "fg": "eeca58"
 },
 "GSW_nba-specter-edition": {
-"bg": "1c191c",
+"bg": "26282c",
 "fg": "d3a630"
 },
 "GSW_statement-edition": {
-"bg": "1d1a1b",
+"bg": "262729",
 "fg": "ffc62b"
 },
 "HOU_association-edition": {
-"bg": "f4f4f4",
+"bg": "cdcfdb",
 "fg": "ff364c"
 },
 "HOU_city-edition": {
@@ -196,11 +196,11 @@
 "fg": "f4f4f4"
 },
 "HOU_statement-edition": {
-"bg": "1c191a",
+"bg": "1f2124",
 "fg": "ff2640"
 },
 "IND_association-edition": {
-"bg": "f4f4f4",
+"bg": "cccfd9",
 "fg": "9c937f"
 },
 "IND_city-edition": {
@@ -212,7 +212,7 @@
 "fg": "ffebd8"
 },
 "IND_icon-edition": {
-"bg": "313446",
+"bg": "25283b",
 "fg": "ffe089"
 },
 "IND_statement-edition": {
@@ -220,7 +220,7 @@
 "fg": "6c909c"
 },
 "LAC_association-edition": {
-"bg": "f4f4f4",
+"bg": "ccceda",
 "fg": "c74969"
 },
 "LAC_city-edition": {
@@ -228,7 +228,7 @@
 "fg": "ffd8d0"
 },
 "LAC_icon-edition": {
-"bg": "072349",
+"bg": "282b39",
 "fg": "ff3155"
 },
 "LAC_statement-edition": {
@@ -236,7 +236,7 @@
 "fg": "312c54"
 },
 "LAL_association-edition": {
-"bg": "f4f4f4",
+"bg": "c7c9d4",
 "fg": "9f6095"
 },
 "LAL_city-edition": {
@@ -256,7 +256,7 @@
 "fg": "fff0cb"
 },
 "MEM_association-edition": {
-"bg": "f4f4f4",
+"bg": "cccfda",
 "fg": "5e6988"
 },
 "MEM_city-edition": {
@@ -264,7 +264,7 @@
 "fg": "f4f4f4"
 },
 "MEM_icon-edition": {
-"bg": "313646",
+"bg": "212638",
 "fg": "9ab1d9"
 },
 "MEM_statement-edition": {
@@ -272,7 +272,7 @@
 "fg": "274060"
 },
 "MIA_association-edition": {
-"bg": "f4f4f4",
+"bg": "ccceda",
 "fg": "a25262"
 },
 "MIA_city-edition": {
@@ -280,7 +280,7 @@
 "fg": "ffb9f1"
 },
 "MIA_icon-edition": {
-"bg": "222222",
+"bg": "262729",
 "fg": "f4f4f4"
 },
 "MIA_statement-edition": {

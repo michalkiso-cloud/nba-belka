@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Pełny pomiar strojów – 20.12.2026, część 1 (bez nowego APK)
+- Michał: pełny pomiar jak 15.10 (wszystkie stroje, także białe i ciemne; ich kolor też idzie na belkę).
+- Zmierzone w nbastore.eu 35 białych/ciemnych (ATL–MIA): białe Association wychodzą ok. c5c9d4–cdcfdb (zdjęcia sklepu mają
+  lekko niebieskawy, zacieniony biały), czarne ok. 1f2124–262729. LAL Specter pominięty (gradient). Razem 71 ze 132.
+- Sklep po ~25 wyszukiwaniach zwrócił „Access Denied” – nie obchodzić; reszta (MIL–WAS, City 2026-27 z archiwum) później.
+- Sprawdzić na TV: czy białe c8cad6 zamiast f4f4f4 nie są za szare (łatwo cofnąć: usunąć wpisy *_association z kolory_sklep.json).
+
 ## 4.04 – 20.12.2026: przycisk „Pobierz stroje teraz”
 - Michał: ręczne pobranie pliku strojów bez czekania 20 h. Przycisk na końcu listy w ustawieniach (`Uniforms.refresh(c, true)`);
   linia „Stroje” pokazuje „pobieram…”, potem „pobrano N meczów” albo błąd.
