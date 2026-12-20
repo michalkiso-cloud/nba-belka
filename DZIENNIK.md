@@ -1,10 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
-## Pomiar strojów – 20.12.2026 (bez nowego APK): nieudany
-- Zaplanowany pomiar sklepu NBA nie ruszył: w tym przebiegu nie było przeglądarki w chmurze, a Claude in Chrome nie był połączony.
-  `_pomiar` = „20.12.2026 BŁĄD: brak przeglądarki w chmurze (czeka 23 do zmierzenia)”; uniforms.txt przeliczony (sklep=17 z 40).
-- Czeka 23 stroje: ATL/CHA/CLE/ORL/PHI/TOR/UTA Icon, BOS/DET/LAC/MIA/UTA/WAS City, DEN/IND/LAC/NOP/POR/WAS Statement,
-  DEN/IND/SAS Classic, DET Specter.
+## Pomiar strojów – 20.12.2026 (bez nowego APK)
+- Pierwszy przebieg (rano) nieudany: brak przeglądarki w chmurze. Powtórzony po południu w Chrome Michała (Claude in Chrome);
+  z Polski store.nba.com przekierowuje na nbastore.eu (ten sam katalog), mierzono tam: mediana dominującego koloru tułowia ze zdjęcia produktu.
+- Zmierzono 15: Icon ATL, CHA, CLE, ORL, PHI, TOR, UTA; Statement DEN, IND, LAC, NOP, POR, WAS; Classic DEN, SAS. Razem 32 z 40.
+- Nie znaleziono 8: City 2026-27 (BOS, DET, LAC, MIA, UTA, WAS – sklep EU ma najwyżej 2025/26), IND Classic; DET Specter pominięty
+  (gradient czerń–płomienie, bez jednolitego tła). Te zostają z korektą ×1,5.
+- Sprawdzić na TV: kolory nowych 15 (zwłaszcza DEN Statement 1a3d82 i WAS Statement 1f2434 – granatowe, ciemniejsze niż ×1,5).
 
 ## 4.03 – 20.12.2026: stan strojów na ekranie ustawień
 - Michał: w aplikacji, przy pozostałych informacjach, ile strojów pobrano / ile nie, albo jaki błąd wystąpił.

@@ -8,7 +8,7 @@
 "fg": "f4f4f4"
 },
 "ATL_icon-edition": {
-"bg": "c31027",
+"bg": "b60217",
 "fg": "ffeabe"
 },
 "ATL_nba-specter-edition": {
@@ -68,7 +68,7 @@
 "fg": "878385"
 },
 "CHA_icon-edition": {
-"bg": "0097b3",
+"bg": "04859a",
 "fg": "f4f4f4"
 },
 "CHA_statement-edition": {
@@ -100,7 +100,7 @@
 "fg": "f4f4f4"
 },
 "CLE_icon-edition": {
-"bg": "82213e",
+"bg": "5f0710",
 "fg": "f3c177"
 },
 "CLE_statement-edition": {
@@ -132,7 +132,7 @@
 "fg": "f4f4f4"
 },
 "DEN_classic-edition": {
-"bg": "fc5b27",
+"bg": "eb5325",
 "fg": "4a4c4f"
 },
 "DEN_icon-edition": {
@@ -140,7 +140,7 @@
 "fg": "ffce37"
 },
 "DEN_statement-edition": {
-"bg": "1d4399",
+"bg": "1a3d82",
 "fg": "ffb82c"
 },
 "DET_association-edition": {
@@ -216,7 +216,7 @@
 "fg": "ffe089"
 },
 "IND_statement-edition": {
-"bg": "ffd830",
+"bg": "edce3d",
 "fg": "6c909c"
 },
 "LAC_association-edition": {
@@ -232,7 +232,7 @@
 "fg": "ff3155"
 },
 "LAC_statement-edition": {
-"bg": "ed0423",
+"bg": "b30217",
 "fg": "312c54"
 },
 "LAL_association-edition": {
@@ -332,7 +332,7 @@
 "fg": "f4f4f4"
 },
 "NOP_statement-edition": {
-"bg": "eb0220",
+"bg": "b6051a",
 "fg": "bb9abb"
 },
 "NYK_association-edition": {
@@ -380,7 +380,7 @@
 "fg": "6a9cea"
 },
 "ORL_icon-edition": {
-"bg": "0357d8",
+"bg": "28458a",
 "fg": "f4f4f4"
 },
 "ORL_statement-edition": {
@@ -396,7 +396,7 @@
 "fg": "375ab7"
 },
 "PHI_icon-edition": {
-"bg": "1c449f",
+"bg": "233266",
 "fg": "f4f4f4"
 },
 "PHI_nba-specter-edition": {
@@ -436,7 +436,7 @@
 "fg": "f4f4f4"
 },
 "POR_statement-edition": {
-"bg": "f00220",
+"bg": "b50217",
 "fg": "4b3632"
 },
 "SAC_association-edition": {
@@ -468,7 +468,7 @@
 "fg": "ffa99a"
 },
 "SAS_classic-edition": {
-"bg": "b7bec0",
+"bg": "a0a1a4",
 "fg": "252323"
 },
 "SAS_icon-edition": {
@@ -488,7 +488,7 @@
 "fg": "ff7f85"
 },
 "TOR_icon-edition": {
-"bg": "c30b21",
+"bg": "b40215",
 "fg": "232323"
 },
 "TOR_statement-edition": {
@@ -504,7 +504,7 @@
 "fg": "f4f4f4"
 },
 "UTA_icon-edition": {
-"bg": "350081",
+"bg": "44256a",
 "fg": "e2ccff"
 },
 "UTA_statement-edition": {
@@ -524,7 +524,7 @@
 "fg": "f4f4f4"
 },
 "WAS_statement-edition": {
-"bg": "002f6a",
+"bg": "1f2434",
 "fg": "ff2a4e"
 }
 }
