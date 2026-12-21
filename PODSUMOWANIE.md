@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.16)
+# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.17)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.

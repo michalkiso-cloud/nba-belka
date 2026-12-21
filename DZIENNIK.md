@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.17 – 21.12.2026: belka z kolumnami ucięta z prawej
+- Michał: belka F1 (przebicie średniej) mocno ucięta z prawej, „nie zmienia rozmiaru”. Przyczyna (wniosek z kodu, nie z nagrania): kolumny miały
+  WRAP_CONTENT, a okno nakładki z WRAP_CONTENT Android mierzy najpierw wąsko (szerokość dialogu) – ściśnięte kolumny nie zgłaszały „za mało miejsca”,
+  więc okno zostawało wąskie. Teraz szerokość z pomiaru (UNSPECIFIED) jak `tw` zwykłego paska; gdy za szeroka – mniejsza czcionka.
+- Sprawdzić: belka z kolumnami w całości (też przy dużym rozmiarze tekstu).
+
 ## 4.16 – 21.12.2026: mniej belek ze średnimi, średnie na końcu paska, bez poświaty
 - Michał („za dużo tych statystyk”): belka F1 już NIE przy pierwszych 2/3/1 pkt. Zostaje przy przebiciu średniej (PTS/REB/AST, raz na mecz)
   i przy OSTATNIEJ akcji z punktami zawodnika w meczu (tylko mecz zakończony; PTS, REB, AST, FG ze średnimi + zielone powyżej średniej).

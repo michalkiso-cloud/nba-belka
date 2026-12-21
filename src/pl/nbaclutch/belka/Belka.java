@@ -400,7 +400,7 @@ final class Belka {
         float badgeW = badge.getPaint().measureText(t.abbr) + badge.getPaddingLeft() + badge.getPaddingRight();
         int maxText = (int) (screenW * 0.96f - badgeW);
         float tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
-        if (tw > maxText) {
+        if (cellsData == null && tw > maxText) { // 4.17: belka z kolumnami ma własny pomiar niżej
             float k = maxText / tw;
             tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * k);
             tw = barWidth(tx, (String) e[1]) + tx.getPaddingLeft() + tx.getPaddingRight() + dp(6);
@@ -415,7 +415,24 @@ final class Belka {
             tx.setBackground(null);
             if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
                     : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, box);
-            row.addView(box, new android.widget.LinearLayout.LayoutParams(-2, barH));
+            // 4.17: stała szerokość z pomiaru (jak tw zwykłego paska). Przy WRAP_CONTENT okno nakładki mierzone jest najpierw
+            // wąsko (szerokość „dialogu”), kolumny się w nim mieściły ściśnięte i belka wychodziła ucięta z prawej (Michał, 21.12).
+            int unspec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            box.measure(unspec, unspec);
+            int bw = box.getMeasuredWidth();
+            if (bw > maxText) { // nie mieści się na ekranie – mniejsza czcionka (jak zwykły pasek)
+                tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * maxText / (float) bw);
+                hlViews.clear();
+                android.graphics.drawable.Drawable bgd = box.getBackground();
+                box = cellsBox(tx, cellsData, s * maxText / (float) bw, dens, hlViews);
+                ptsView = (android.widget.TextView) box.getTag();
+                box.setBackground(bgd);
+                if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
+                        : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, box);
+                box.measure(unspec, unspec);
+                bw = box.getMeasuredWidth();
+            }
+            row.addView(box, new android.widget.LinearLayout.LayoutParams(bw + dp(2), barH));
             txv = box;
         } else row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), barH));
 
