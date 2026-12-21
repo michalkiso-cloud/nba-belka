@@ -176,7 +176,7 @@ final class BarView {
         boolean tv = Tv.on(c), tvB = Tv.b(c), mat = Tv.mat(c), hc = Tv.hc(c), rnd = Tv.round(c);
         float cr = mat ? 14 * sd : Tv.glass(c) ? 16 * sd : 3 * density;
         col.setBackground(Tv.panel(c, 0xE6, density, rnd ? new float[]{cr, cr, cr, cr} : null));
-        if (rnd) { col.setPadding((int) (4 * sd), (int) (4 * sd), (int) (4 * sd), (int) (2 * sd)); Tv.shadow(col, cr, tvB ? 4 * density : 0, true); }
+        if (rnd) { col.setPadding((int) (4 * sd), (int) (4 * sd), (int) (4 * sd), (int) (2 * sd)); Tv.shadow(col, cr, 0, true); } // 4.16: bez cienia w Material/szkle (poświata przy zaokrągleniu – Michał)
         else if (tvB) Tv.shadow(col, cr, 4 * density, true);
 
         TextView head = new TextView(c);

@@ -432,7 +432,8 @@ final class Belka {
             f.addView(row);
             win = f;
             final android.widget.LinearLayout r0 = row;
-            row.postDelayed(() -> { if (!hidingRows.contains(r0)) r0.setElevation(4 * dens); }, 560);
+            // 4.16: w stylach z pastylką (Material, szkło) bez cienia – na TV widoczny jako ciemna poświata przy zaokrągleniu (Michał)
+            if (!pill) row.postDelayed(() -> { if (!hidingRows.contains(r0)) r0.setElevation(4 * dens); }, 560);
         }
         if (tv) win.setTag(new Object[]{badge, txv, dir});
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -482,7 +483,7 @@ final class Belka {
                     flash != null ? 2900 : 3000);
         else if (hl != null && !hl.isEmpty())
             main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, hl, true); }, flash != null ? 2900 : 3000);
-        main.postDelayed(nextEv, cellsData != null ? (events.isEmpty() ? 8000 : 6000) : events.isEmpty() ? 6000 : 3500);
+        main.postDelayed(nextEv, events.isEmpty() ? 6000 : 3500); // 4.16: belka ze średnimi tak długo jak pozostałe (Michał)
     }
 
     // ---------- tablica statystyk zespołów na przerwie ----------

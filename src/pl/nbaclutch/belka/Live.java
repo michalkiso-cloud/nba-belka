@@ -427,16 +427,17 @@ final class Live {
         // pasek zdarzeń: tylko przy zwykłym biegu meczu (nie po synchronizacji/przeskoku)
         if (prev >= 0 && idx > prev && idx - prev <= 12) {
             for (int i = prev + 1; i <= idx; i++) {
-                if (i > 0) avgCross(b, base, i); // od 4.15: zbiórki/asysty przebijające średnią z sezonu
-                if (pbp.events[i] == null) continue;
-                for (String[] e : pbp.events[i]) {
-                    if (e.length == 3 && "M".equals(e[2]) && !Prefs.showMisses(ctx)) continue; // pudła – opcja
+                for (String[] e : pbp.events[i] == null ? new java.util.ArrayList<String[]>() : pbp.events[i]) {
+                    boolean miss = e.length >= 3 && "M".equals(e[2]);
+                    if (miss && !Prefs.showMisses(ctx)) continue; // pudła – opcja
                     Espn.Team t = base.game.away.id.equals(e[0]) ? base.game.away : base.game.home;
                     String txt = e[1];
+                    if (miss) { b.event(t, txt + (e.length >= 5 ? pctAvg(e[3], e[4]) : "")); continue; }
                     if (e.length >= 7 && !e[4].isEmpty()) { avgEvent(b, t, e); continue; }
                     if (e.length >= 4) txt += Records.suffix(pbp.gameId, e[2], Integer.parseInt(e[3]));
                     b.event(t, txt);
                 }
+                if (i > 0) avgCross(b, base, i); // od 4.15: zbiórki/asysty przebijające średnią z sezonu (po pasku akcji)
             }
         }
         Espn.Lineup l = new Espn.Lineup();
@@ -469,10 +470,17 @@ final class Live {
         double avgPts = Averages.perGame(a, 1);
         // błysk: te punkty pierwszy raz przebijają średnią (bez napisu – Michał, 21.12.2026)
         String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
-        boolean first = fl.contains("F"), last = fl.contains("L");
-        // od 4.15 (Michał): przebicie średniej punktów też pokazuje belkę ze średnimi – raz na mecz
+        // od 4.16 (Michał): belka F1 tylko przy przebiciu średniej (raz na mecz) i przy ostatniej akcji z punktami zawodnika;
+        // pozostałe kosze – zwykły pasek, na końcu średnia 3P%/FT% (zawsze) i średnia punktów (po przebiciu)
         if (flash != null && !crossed.add(pbp.gameId + "|" + e[2] + "|PTS")) flash = null;
-        if (!first && !last && flash == null) { b.event(t, e[1] + rec, null, null, null); return; }
+        boolean last = fl.contains("Z");
+        if (!last && flash == null) {
+            String tail = "1".equals(kind) ? pctAvg(e[2], "FT") : "3".equals(kind) ? pctAvg(e[2], "3P") : "";
+            if (crossed.contains(pbp.gameId + "|" + e[2] + "|PTS")) tail += "  |  AVG " + Averages.f1(avgPts) + " PTS";
+            b.event(t, e[1] + tail + rec);
+            return;
+        }
+        if (last) kind = "2"; // ostatnia akcja: PTS, REB, AST, FG ze średnimi (też po rzucie za 3 / wolnym)
         // od 4.14 (F1): jedna belka – nazwisko i punkty, kolumny z wartością z meczu i średnią pod spodem
         String name = e[1].substring(0, e[1].indexOf("  |"));      // „J. Collins  +2”
         java.util.List<String[]> cells = new java.util.ArrayList<>();
@@ -501,6 +509,15 @@ final class Live {
         StringBuilder log = new StringBuilder(name);
         for (String[] c : cells) log.append("  |  ").append(c[0]).append(c[1].isEmpty() ? "" : " (AVG " + c[1] + ")");
         b.event(t, log.toString(), new Object[]{name, cells, 0}, hl, flash);
+    }
+
+    /** Od 4.16: „  |  AVG 37.6%” – skuteczność za 3 / z wolnych z sezonu na końcu paska (pusty, gdy brak średnich). */
+    private String pctAvg(String pid, String typ) {
+        if (!"3P".equals(typ) && !"FT".equals(typ)) return "";
+        double[] a = Averages.get(pbp.gameId, pid);
+        if (a == null) return "";
+        double pc = Averages.pct(a, "3P".equals(typ) ? 6 : 8);
+        return Double.isNaN(pc) ? "" : "  |  AVG " + Averages.f1(pc) + "%";
     }
 
     /** Od 4.15: kto już przebił średnią w meczu (idMeczu|idZawodnika|PTS/REB/AST) – każda statystyka najwyżej raz na mecz. */

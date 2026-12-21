@@ -1,5 +1,15 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.16 – 21.12.2026: mniej belek ze średnimi, średnie na końcu paska, bez poświaty
+- Michał („za dużo tych statystyk”): belka F1 już NIE przy pierwszych 2/3/1 pkt. Zostaje przy przebiciu średniej (PTS/REB/AST, raz na mecz)
+  i przy OSTATNIEJ akcji z punktami zawodnika w meczu (tylko mecz zakończony; PTS, REB, AST, FG ze średnimi + zielone powyżej średniej).
+  Wyświetlana tak długo jak inne paski (6 s / 3,5 s przy kolejce; wcześniej 8 s).
+- Każdy pasek z rzutem za 3 / wolnym (celnym i pudłem, gdy pudła włączone): na końcu „| AVG 37.6%” (skuteczność z sezonu), w jednej linii.
+- Po przebiciu średniej punktów każdy kolejny kosz zawodnika: na końcu „| AVG 12.4 PTS”.
+- Poświata (zdjęcie Michała: ciemny cień przy zaokrąglonym rogu kolumny składu): cień (elevation 4 dp z animacji B) w stylach z pastylką
+  (Material, szkło) wyłączony na kolumnach składów i pasku. Ten cień był już przed 4.09 (zmiany 4.09–4.15 go nie dotykały).
+- Pbp: pudło ma też id zawodnika i rodzaj (e[3], e[4]); flaga „Z” = ostatnia akcja z punktami zawodnika.
+
 ## 4.15 – 21.12.2026: belka ze średnimi także przy przebiciu średniej
 - Michał: belka F1 pojawia się też, gdy zawodnik pierwszy raz w meczu przebija średnią z sezonu w punktach, zbiórkach albo asystach
   (każda statystyka najwyżej raz na mecz na zawodnika, `Live.crossed`); przebita liczba błyska w kolorze piłki. Procentów (FG/3P/FT) nie –

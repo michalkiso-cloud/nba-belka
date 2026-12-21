@@ -48,7 +48,7 @@ final class Pbp {
                 if (b.events[j] == null || !moment.equals(b.period[j])) continue;
                 List<String[]> keep = new ArrayList<>();
                 for (String[] e : b.events[j]) {
-                    boolean miss = e.length == 3 && "M".equals(e[2]);
+                    boolean miss = e.length >= 3 && "M".equals(e[2]);
                     boolean foulEv = e.length == 3 && "F".equals(e[2]);
                     if (miss || foulEv) continue;          // faul / pudło – nie pokazujemy wcale
                     if (b.ft[j]) keep.add(e);              // rzut wolny = gra już wznowiona po werdykcie
@@ -208,6 +208,7 @@ final class Pbp {
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
+        Map<String, String[]> lastScore = new HashMap<>(); // od 4.16: zawodnik → ostatnia akcja z punktami w meczu
         Map<String, String[]> lastMake = new HashMap<>(); // od 4.09: zawodnik|rodzaj → ostatni celny rzut (zdarzenie paska)
         int[] blkN = new int[b.nPlayers], stlN = new int[b.nPlayers];
         Map<String, Integer> teamBlkN = new HashMap<>(), teamStlN = new HashMap<>(); // cały mecz
@@ -344,6 +345,7 @@ final class Pbp {
                     String mk = b.pid[sc] + "|" + kind;
                     if (!lastMake.containsKey(mk)) se[5] = "F";
                     lastMake.put(mk, se);
+                    lastScore.put(b.pid[sc], se);
                     int fgm = shots[sc * 6 + 2] + shots[sc * 6 + 4], fga = shots[sc * 6 + 3] + shots[sc * 6 + 5];
                     se[6] = cur[sc * 4] + "," + cur[sc * 4 + 1] + "," + cur[sc * 4 + 2] + "," + fgm + "," + fga + ","
                             + shots[sc * 6 + 4] + "," + shots[sc * 6 + 5] + "," + shots[sc * 6] + "," + shots[sc * 6 + 1];
@@ -355,7 +357,7 @@ final class Pbp {
                 int ms = who.get(0);
                 String typ = shotK == 0 ? "FT" : shotK == 2 ? "2P" : "3P";
                 String blk = text.contains(" blocks ") && who.size() > 1 && who.get(1) >= 0 ? " (BLOCK: " + b.pShort[who.get(1)] + ")" : "";
-                ev.add(new String[]{b.pTeam[ms], b.pShort[ms] + "  MISS " + typ + blk + "  |  " + shotLine(shots, ms, shotK), "M"});
+                ev.add(new String[]{b.pTeam[ms], b.pShort[ms] + "  MISS " + typ + blk + "  |  " + shotLine(shots, ms, shotK), "M", b.pid[ms], typ}); // 4.16: zawodnik i rodzaj (średnia 3P/FT na końcu)
             }
             // faul osobisty (liczy się do 6 fauli zawodnika: także w ataku, szarża, flagrant, podwójny)
             for (int k = 0; foul && k < nFoulers; k++) {
@@ -446,6 +448,7 @@ final class Pbp {
         b.seasonType = sType;
         // od 4.09: ostatnie celne rzuty danego rodzaju – wiadomo tylko w zakończonym meczu
         if (done) for (String[] e : lastMake.values()) e[5] = e[5] + "L";
+        if (done) for (String[] e : lastScore.values()) e[5] = e[5] + "Z"; // 4.16: ostatnia akcja z punktami zawodnika
         return b;
     }
 
