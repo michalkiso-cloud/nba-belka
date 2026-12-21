@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.19 – 21.12.2026: przebita liczba świeci na pomarańczowo cały czas
+- Michał: w belce ze średnimi przebita liczba (PTS/REB/AST) nie miga, tylko świeci kolorem piłki #EE6730 przez cały czas wyświetlania (jak zmiana w składach).
+
 ## 4.18 – 21.12.2026: bez belki przy ostatniej akcji, belka przebicia 10 s
 - Michał: belka ze średnimi przy ostatniej akcji z punktami usunięta – zdradzała, że zawodnik już nie zdobędzie punktów (spoiler).
   Zostaje tylko przy pierwszym przebiciu średniej PTS/REB/AST, wyświetlana 10 s (nie zdążał przeczytać).

@@ -486,13 +486,11 @@ final class Belka {
         if (flash != null) {
             java.util.List<String> one = java.util.Collections.singletonList(flash);
             final int[] fc = flashColors(t);
-            for (int k = 0; k < 4; k++) {
+            // 4.19 (Michał): w belce z kolumnami przebita liczba świeci na pomarańczowo cały czas (jak zmiana w składach), bez migania
+            if (pv != null) main.postDelayed(() -> { if (ticker == shownWin) cellMark(pv, true, fc[0], fc[1], dens); }, 500);
+            else for (int k = 0; k < 4; k++) {
                 final boolean on = k % 2 == 0;
-                main.postDelayed(() -> {
-                    if (ticker != shownWin) return;
-                    if (pv != null) cellMark(pv, on, fc[0], fc[1], dens);
-                    else colorParts(tx, one, on, fc[0], fc[1]);
-                }, 700 + k * 260L);
+                main.postDelayed(() -> { if (ticker == shownWin) colorParts(tx, one, on, fc[0], fc[1]); }, 700 + k * 260L);
             }
         }
         if (cellsData != null && !hlViews.isEmpty())
