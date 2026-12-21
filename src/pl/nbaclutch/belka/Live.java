@@ -473,7 +473,7 @@ final class Live {
         // od 4.16 (Michał): belka F1 tylko przy przebiciu średniej (raz na mecz) i przy ostatniej akcji z punktami zawodnika;
         // pozostałe kosze – zwykły pasek, na końcu średnia 3P%/FT% (zawsze) i średnia punktów (po przebiciu)
         if (flash != null && !crossed.add(pbp.gameId + "|" + e[2] + "|PTS")) flash = null;
-        boolean last = fl.contains("Z");
+        boolean last = false; // 4.18: bez belki przy ostatniej akcji (Michał: zdradzała, że zawodnik już nie zdobędzie punktów)
         if (!last && flash == null) {
             String tail = "1".equals(kind) ? pctAvg(e[2], "FT") : "3".equals(kind) ? pctAvg(e[2], "3P") : "";
             if (crossed.contains(pbp.gameId + "|" + e[2] + "|PTS")) tail += "  |  AVG " + Averages.f1(avgPts) + " PTS";

@@ -500,7 +500,8 @@ final class Belka {
                     flash != null ? 2900 : 3000);
         else if (hl != null && !hl.isEmpty())
             main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, hl, true); }, flash != null ? 2900 : 3000);
-        main.postDelayed(nextEv, events.isEmpty() ? 6000 : 3500); // 4.16: belka ze średnimi tak długo jak pozostałe (Michał)
+        // 4.18: belka ze średnimi (przebicie średniej) dłużej – 10 s (Michał: nie zdążał przeczytać); pozostałe jak dotąd
+        main.postDelayed(nextEv, cellsData != null ? 10000 : events.isEmpty() ? 6000 : 3500);
     }
 
     // ---------- tablica statystyk zespołów na przerwie ----------

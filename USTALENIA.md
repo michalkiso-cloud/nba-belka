@@ -65,3 +65,4 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Zbiórki/asysty na pasku „ostatnich punktów” są do tej chwili meczu, nie końcowe (końcowe zdradzałyby resztę meczu).
 - Średnie z meczów sprzed oglądanego (oglądanie po czasie – średnia ESPN „na dziś” zawierałaby ten i późniejsze mecze).
 - Błysk przy przebiciu średniej: Michał chciał BEZ napisu „powyżej średniej”.
+- 4.18: belka przy ostatniej akcji z punktami zawodnika odrzucona – zdradza, że zawodnik już nie zdobędzie punktów (Michał).
