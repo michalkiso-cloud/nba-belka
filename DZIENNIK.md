@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.12 – 21.12.2026: bez limitu pasków średnich
+- Michał: zdjęta blokada „najwyżej raz na 90 s” – pasek średnich przy każdych pierwszych/ostatnich celnych 2/3/1 (gdy są średnie, min. 5 meczów).
+
 ## 4.11 – 21.12.2026: błysk w kolorze piłki
 - Michał: kolor stroju przy ciemnych strojach był za słaby → błysk jak podświetlenie zmian (3.87): #EE6730 z prawie czarnym napisem, dla każdej drużyny.
 

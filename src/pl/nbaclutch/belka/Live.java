@@ -448,9 +448,7 @@ final class Live {
 
     // ---------------- od 4.09: średnie zawodnika z sezonu ----------------
 
-    /** Dodatkowy pasek ze średnimi najwyżej raz na 90 s (Michał, 21.12.2026). */
-    static final long AVG_GAP_MS = 90_000;
-    private long avgShownAt = -AVG_GAP_MS;
+    // 4.12: bez limitu „raz na 90 s” (Michał, 21.12.2026) – pasek średnich przy każdych pierwszych/ostatnich punktach
 
     /**
      * Kosz z rodzajem rzutu (e[4] = 1/2/3, e[5] = F pierwszy / L ostatni celny tego rodzaju w meczu, e[6] = stan zawodnika).
@@ -471,8 +469,7 @@ final class Live {
         // błysk: te punkty pierwszy raz przebijają średnią (bez napisu – Michał, 21.12.2026)
         String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
         boolean first = fl.contains("F"), last = fl.contains("L");
-        long now = SystemClock.elapsedRealtime();
-        if ((!first && !last) || now - avgShownAt < AVG_GAP_MS) { b.event(t, e[1] + rec, null, null, flash); return; }
+        if (!first && !last) { b.event(t, e[1] + rec, null, null, flash); return; }
         String lab = pbp.seasonType == 3 ? "PLAYOFF AVG  " : "SEASON AVG  ";
         String extra;
         java.util.List<String> hl = new java.util.ArrayList<>();
@@ -503,7 +500,6 @@ final class Live {
                 if (at > 0 && 100.0 * m / at > pc) hl.add(sl);
             } else main = e[1];
         }
-        avgShownAt = now;
         Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl);
         b.event(t, main + rec, extra, last ? hl : null, flash);
     }

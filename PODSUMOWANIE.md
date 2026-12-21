@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.11)
+# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.12)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -19,7 +19,7 @@ z opóźnieniem). **Zero spoilerów.** Pokazuje:
   opcjonalnie pudła;
 - od 4.09 średnie zawodnika z sezonu (`Averages.java`, dziennik meczów ESPN sprzed oglądanego meczu; w play-off tylko play-off; min. 5 meczów):
   drugi pasek nad paskiem przy pierwszych celnych 2/3/1 pkt i ostatnich (mecz zakończony; wtedy sumy z meczu + zielone to, co powyżej średniej),
-  najwyżej raz na 90 s; błysk „N PTS” w kolorze piłki #EE6730 jak przy zmianach (4.11), gdy zawodnik przebija średnią punktów;
+  bez limitu częstości (4.12); błysk „N PTS” w kolorze piłki #EE6730 jak przy zmianach (4.11), gdy zawodnik przebija średnią punktów;
 - tablicę statystyk zespołów w długich przerwach (20 s; od 4.02 nie przy faulach technicznych w tym samym zatrzymaniu gry), tablicę końcową ESPN po meczu.
 Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 
