@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.10 – 21.12.2026: błysk w kolorze drużyny
+- Michał: błysk przy przebiciu średniej punktów w kolorze drużyny (strój na ten mecz, napis jak na plakietce), nie zielony.
+  Bardzo ciemny strój (jasność < 0,16) zlewałby się z tłem paska (jak zmiany w 3.87) → jasnoszary f4f4f4 z ciemnym napisem (`Belka.flashColors`).
+  Zielone podświetlenie „powyżej średniej” przy ostatnich punktach bez zmian.
+- Sprawdzić: czytelność błysku przy ciemnych i jasnych strojach.
+
 ## 4.09 – 21.12.2026: średnie zawodnika z sezonu (pasek nad paskiem wydarzeń) + błysk
 - Michał: przy **pierwszych celnych 2 pkt** zawodnika w meczu nad paskiem drugi pasek „SEASON AVG” (w play-off „PLAYOFF AVG”, tylko mecze
   play-off): PTS, FG%, REB, AST na mecz. **Pierwsza trójka / pierwszy wolny**: ten sam pasek z 3P% / FT%.

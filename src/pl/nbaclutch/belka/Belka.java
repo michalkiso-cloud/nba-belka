@@ -255,6 +255,11 @@ final class Belka {
 
     /** Zielone tło pod fragmentami tekstu paska (on = false zdejmuje). */
     private static void greenParts(android.widget.TextView tx, java.util.List<String> parts, boolean on) {
+        colorParts(tx, parts, on, AVG_GREEN, AVG_DARK);
+    }
+
+    /** Tło w kolorze bg i napis fg pod fragmentami tekstu paska (on = false zdejmuje). */
+    private static void colorParts(android.widget.TextView tx, java.util.List<String> parts, boolean on, int bg, int fg) {
         CharSequence cur = tx.getText();
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(cur);
         if (!on) {
@@ -266,14 +271,25 @@ final class Belka {
                 int i = str.indexOf("  " + p);
                 if (i < 0) continue;
                 i += 2;
-                sb.setSpan(new AvgSpan(), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                sb.setSpan(new AvgFg(), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new AvgSpan(bg), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new AvgFg(fg), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         tx.setText(sb);
     }
-    private static final class AvgSpan extends android.text.style.BackgroundColorSpan { AvgSpan() { super(AVG_GREEN); } }
-    private static final class AvgFg extends android.text.style.ForegroundColorSpan { AvgFg() { super(AVG_DARK); } }
+    private static final class AvgSpan extends android.text.style.BackgroundColorSpan { AvgSpan(int c) { super(c); } }
+    private static final class AvgFg extends android.text.style.ForegroundColorSpan { AvgFg(int c) { super(c); } }
+
+    /**
+     * Kolor błysku (Michał, 21.12.2026: w kolorze drużyny, nie zielony) – kolor stroju na ten mecz z napisem jak na plakietce.
+     * Bardzo ciemny strój zlewa się z ciemnym tłem paska (jak przy zmianach w 3.87) – wtedy jasnoszary f4f4f4 z ciemnym napisem.
+     */
+    static int[] flashColors(Espn.Team t) {
+        int c = t.color;
+        double lum = (0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255)) / 255.0;
+        if (lum < 0.16) return new int[]{0xFFF4F4F4, 0xFF10223A};
+        return new int[]{c, t.textColor};
+    }
 
     private void showEvent(Object[] e) {
         Espn.Team t = (Espn.Team) e[0];
@@ -408,9 +424,10 @@ final class Belka {
         final View shownWin = win;
         if (flash != null) {
             java.util.List<String> one = java.util.Collections.singletonList(flash);
+            final int[] fc = flashColors(t);
             for (int k = 0; k < 4; k++) {
                 final boolean on = k % 2 == 0;
-                main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, one, on); }, 700 + k * 260L);
+                main.postDelayed(() -> { if (ticker == shownWin) colorParts(tx, one, on, fc[0], fc[1]); }, 700 + k * 260L);
             }
         }
         if (hl != null && !hl.isEmpty())
