@@ -1,5 +1,12 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.15 – 21.12.2026: belka ze średnimi także przy przebiciu średniej
+- Michał: belka F1 pojawia się też, gdy zawodnik pierwszy raz w meczu przebija średnią z sezonu w punktach, zbiórkach albo asystach
+  (każda statystyka najwyżej raz na mecz na zawodnika, `Live.crossed`); przebita liczba błyska w kolorze piłki. Procentów (FG/3P/FT) nie –
+  w trakcie meczu skaczą. Zbiórka/asysta: belka „REBOUND” / „ASSIST” z PTS, REB, AST i średnimi (`Live.avgCross`, porównanie `Pbp.stats` akcji i–1 / i).
+  Punkty: przy koszu (jak dotąd błysk), teraz w belce F1. Zawodnik z < 5 meczami pomijany. W nagraniu: `avgCross`, `avgBar`.
+- Sprawdzić: czy belek nie jest za dużo (zwłaszcza zbiórki u zawodników z niską średnią).
+
 ## 4.14 – 21.12.2026: średnie w jednej belce (wariant F1)
 - Zdjęcia Michała (4.13): pasek SEASON AVG nad paskiem zawijał się do 2. linii i był szerszy. Podglądy A/B/C (`podglad-tv/srednie-warianty-4.14.*`),
   D/E/F (`srednie-pomysly-DEF.*`), odmiany F (`srednie-F-odmiany.*`) – Michał wybrał **F1**.

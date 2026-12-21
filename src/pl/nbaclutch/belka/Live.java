@@ -427,6 +427,7 @@ final class Live {
         // pasek zdarzeń: tylko przy zwykłym biegu meczu (nie po synchronizacji/przeskoku)
         if (prev >= 0 && idx > prev && idx - prev <= 12) {
             for (int i = prev + 1; i <= idx; i++) {
+                if (i > 0) avgCross(b, base, i); // od 4.15: zbiórki/asysty przebijające średnią z sezonu
                 if (pbp.events[i] == null) continue;
                 for (String[] e : pbp.events[i]) {
                     if (e.length == 3 && "M".equals(e[2]) && !Prefs.showMisses(ctx)) continue; // pudła – opcja
@@ -469,7 +470,9 @@ final class Live {
         // błysk: te punkty pierwszy raz przebijają średnią (bez napisu – Michał, 21.12.2026)
         String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
         boolean first = fl.contains("F"), last = fl.contains("L");
-        if (!first && !last) { b.event(t, e[1] + rec, null, null, flash); return; }
+        // od 4.15 (Michał): przebicie średniej punktów też pokazuje belkę ze średnimi – raz na mecz
+        if (flash != null && !crossed.add(pbp.gameId + "|" + e[2] + "|PTS")) flash = null;
+        if (!first && !last && flash == null) { b.event(t, e[1] + rec, null, null, null); return; }
         // od 4.14 (F1): jedna belka – nazwisko i punkty, kolumny z wartością z meczu i średnią pod spodem
         String name = e[1].substring(0, e[1].indexOf("  |"));      // „J. Collins  +2”
         java.util.List<String[]> cells = new java.util.ArrayList<>();
@@ -489,7 +492,7 @@ final class Live {
             if (Double.isNaN(pc)) { b.event(t, e[1] + rec, null, null, flash); return; } // np. nigdy nie rzucał za 3
             int m = three ? v[5] : v[7], at = three ? v[6] : v[8];
             String sl = (three ? "3P " : "FT ") + m + "-" + at + " (" + Math.round(100.0 * m / Math.max(1, at)) + "%)";
-            cells.add(new String[]{pts + " PTS", "", ""});
+            cells.add(new String[]{pts + " PTS", flash != null ? Averages.f1(avgPts) : "", last && flash != null && pts > avgPts ? "1" : ""}); // 4.15: przy przebiciu ze średnią
             cells.add(new String[]{sl, Averages.f1(pc) + "%", last && at > 0 && 100.0 * m / at > pc ? "1" : ""});
         }
         if (!rec.isEmpty()) cells.add(new String[]{rec.replace("  |  ", ""), "", ""});
@@ -497,7 +500,40 @@ final class Live {
         Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl);
         StringBuilder log = new StringBuilder(name);
         for (String[] c : cells) log.append("  |  ").append(c[0]).append(c[1].isEmpty() ? "" : " (AVG " + c[1] + ")");
-        b.event(t, log.toString(), new Object[]{name, cells}, hl, flash);
+        b.event(t, log.toString(), new Object[]{name, cells, 0}, hl, flash);
+    }
+
+    /** Od 4.15: kto już przebił średnią w meczu (idMeczu|idZawodnika|PTS/REB/AST) – każda statystyka najwyżej raz na mecz. */
+    private final java.util.Set<String> crossed = new java.util.HashSet<>();
+
+    /**
+     * Od 4.15 (Michał, 21.12.2026): zbiórka albo asysta, która pierwszy raz w meczu przebija średnią zawodnika z sezonu –
+     * belka F1 (PTS, REB, AST z meczu do tej chwili i średnie), przebita liczba błyska w kolorze piłki. Procentów nie liczymy.
+     */
+    private void avgCross(Belka b, Espn.Lineup base, int i) {
+        int[] was = pbp.stats[i - 1], now = pbp.stats[i];
+        for (int p = 0; p < pbp.nPlayers; p++) {
+            for (int k = 1; k <= 2; k++) {
+                int before = was[p * 4 + k], after = now[p * 4 + k];
+                if (after <= before) continue;
+                double[] a = Averages.get(pbp.gameId, pbp.pid[p]);
+                if (a == null) continue;
+                double avg = Averages.perGame(a, k + 1);
+                if (!(after > avg && before <= avg)) continue;
+                String key = pbp.gameId + "|" + pbp.pid[p] + "|" + (k == 1 ? "REB" : "AST");
+                if (!crossed.add(key)) continue;
+                Espn.Team t = base.game.away.id.equals(pbp.pTeam[p]) ? base.game.away : base.game.home;
+                int pts = now[p * 4], reb = now[p * 4 + 1], ast = now[p * 4 + 2];
+                java.util.List<String[]> cells = new java.util.ArrayList<>();
+                cells.add(new String[]{pts + " PTS", Averages.f1(Averages.perGame(a, 1)), ""});
+                cells.add(new String[]{reb + " REB", Averages.f1(Averages.perGame(a, 2)), ""});
+                cells.add(new String[]{ast + " AST", Averages.f1(Averages.perGame(a, 3)), ""});
+                String name = pbp.pShort[p] + "  " + (k == 1 ? "REBOUND" : "ASSIST");
+                Recorder.log("avgCross", "pid", pbp.pid[p], "stat", k == 1 ? "REB" : "AST");
+                b.event(t, name + "  |  " + pts + " PTS  |  " + reb + " REB  |  " + ast + " AST", new Object[]{name, cells, k},
+                        null, cells.get(k)[0]);
+            }
+        }
     }
 
     /** Skład jak dotąd, ale w górnej części aktualna piątka na boisku (bez statystyk). */

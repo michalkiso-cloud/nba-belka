@@ -219,7 +219,7 @@ final class Belka {
     /**
      * Od 4.14 (wariant F1, Michał 21.12.2026): nazwisko i punkty, potem kolumny – u góry wartość z meczu, pod nią duża biała
      * średnia z sezonu z małym podpisem AVG; kolumny oddzielone cienką linią. data = {nazwa, List<String[]{wartość, średnia, "1" = powyżej}>}.
-     * Styl tekstu (czcionka, rozmiar, cień) jak tekst paska tx. Tag pudełka = widok z punktami (do błysku).
+     * Styl tekstu (czcionka, rozmiar, cień) jak tekst paska tx. Tag pudełka = wartość, która błyska.
      */
     @SuppressWarnings("unchecked")
     private android.widget.LinearLayout cellsBox(android.widget.TextView tx, Object[] data, float s, float dens, java.util.List<android.widget.TextView> hlViews) {
@@ -233,6 +233,7 @@ final class Belka {
         box.addView(name, new android.widget.LinearLayout.LayoutParams(-2, -2));
         int sepC = mat || hc || glass ? 0x40FFFFFF : 0x4DFFFFFF;
         boolean first = true;
+        java.util.List<android.widget.TextView> values = new java.util.ArrayList<>();
         for (String[] c : (java.util.List<String[]>) data[1]) {
             View sep = new View(ctx);
             sep.setBackgroundColor(sepC);
@@ -261,9 +262,12 @@ final class Belka {
             }
             box.addView(col, new android.widget.LinearLayout.LayoutParams(-2, -2));
             if ("1".equals(c[2])) hlViews.add(v);
-            if (first) box.setTag(v); // pierwsza kolumna = punkty
+            values.add(v);
             first = false;
         }
+        // tag = wartość, która błyska (od 4.15: indeks w data[2]; 0 = punkty)
+        int fi = data.length > 2 && data[2] instanceof Integer ? (Integer) data[2] : 0;
+        if (!values.isEmpty()) box.setTag(values.get(Math.min(fi, values.size() - 1)));
         return box;
     }
 
