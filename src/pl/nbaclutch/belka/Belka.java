@@ -281,14 +281,11 @@ final class Belka {
     private static final class AvgFg extends android.text.style.ForegroundColorSpan { AvgFg(int c) { super(c); } }
 
     /**
-     * Kolor błysku (Michał, 21.12.2026: w kolorze drużyny, nie zielony) – kolor stroju na ten mecz z napisem jak na plakietce.
-     * Bardzo ciemny strój zlewa się z ciemnym tłem paska (jak przy zmianach w 3.87) – wtedy jasnoszary f4f4f4 z ciemnym napisem.
+     * Kolor błysku (Michał, 21.12.2026, 4.11): jak podświetlenie zmian (3.87) – kolor piłki #EE6730 z prawie czarnym napisem,
+     * jednakowo dla każdej drużyny (4.10 w kolorze stroju – przy ciemnych strojach niewidoczny).
      */
     static int[] flashColors(Espn.Team t) {
-        int c = t.color;
-        double lum = (0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255)) / 255.0;
-        if (lum < 0.16) return new int[]{0xFFF4F4F4, 0xFF10223A};
-        return new int[]{c, t.textColor};
+        return new int[]{EntriesView.SUB_BG, EntriesView.SUB_TXT};
     }
 
     private void showEvent(Object[] e) {

@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.11 – 21.12.2026: błysk w kolorze piłki
+- Michał: kolor stroju przy ciemnych strojach był za słaby → błysk jak podświetlenie zmian (3.87): #EE6730 z prawie czarnym napisem, dla każdej drużyny.
+
 ## 4.10 – 21.12.2026: błysk w kolorze drużyny
 - Michał: błysk przy przebiciu średniej punktów w kolorze drużyny (strój na ten mecz, napis jak na plakietce), nie zielony.
   Bardzo ciemny strój (jasność < 0,16) zlewałby się z tłem paska (jak zmiany w 3.87) → jasnoszary f4f4f4 z ciemnym napisem (`Belka.flashColors`).
