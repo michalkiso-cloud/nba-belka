@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.13)
+# NBA Belka – podsumowanie projektu (stan: 21.12.2026, wersja 4.14)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -18,7 +18,7 @@ z opóźnieniem). **Zero spoilerów.** Pokazuje:
   rekord sezonu/kariery), faule („FOUL / OFFENSIVE FOUL / FLAGRANT 1 … | n PF | TEAM: x” albo w karze skrót rywala „SAS: BONUS” wg przepisów NBA; techniczne „TECHNICAL | n TF”), bloki/przechwyty („BLOCK | n BLK | TEAM: x”),
   opcjonalnie pudła;
 - od 4.09 średnie zawodnika z sezonu (`Averages.java`, dziennik meczów ESPN sprzed oglądanego meczu; w play-off tylko play-off; min. 5 meczów):
-  drugi pasek nad paskiem przy pierwszych celnych 2/3/1 pkt i ostatnich (mecz zakończony; wtedy sumy z meczu + zielone to, co powyżej średniej),
+  od 4.14 jedna wyższa belka „mecz / AVG średnia” w kolumnach (F1) przy pierwszych celnych 2/3/1 pkt i ostatnich (mecz zakończony; wtedy sumy z meczu + zielone to, co powyżej średniej),
   bez limitu częstości (4.12); błysk „N PTS” w kolorze piłki #EE6730 jak przy zmianach (4.11), gdy zawodnik przebija średnią punktów;
 - tablicę statystyk zespołów w długich przerwach (20 s; od 4.02 nie przy faulach technicznych w tym samym zatrzymaniu gry), tablicę końcową ESPN po meczu.
 Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.

@@ -452,8 +452,8 @@ final class Live {
 
     /**
      * Kosz z rodzajem rzutu (e[4] = 1/2/3, e[5] = F pierwszy / L ostatni celny tego rodzaju w meczu, e[6] = stan zawodnika).
-     * Pierwszy celny: dodatkowy pasek ze średnimi. Ostatni (tylko mecz zakończony): zwykły pasek z sumami z meczu (do tej chwili),
-     * dodatkowy ze średnimi, po chwili na zielono to, co powyżej średniej. Gdy punkty pierwszy raz przebijają średnią – błysk.
+     * Pierwszy i ostatni celny (ostatni tylko w meczu zakończonym): od 4.14 jedna belka F1 – wartości z meczu (do tej chwili)
+     * i pod nimi średnie z sezonu; przy ostatnim po chwili na zielono to, co powyżej średniej. Gdy punkty pierwszy raz przebijają średnią – błysk.
      */
     private void avgEvent(Belka b, Espn.Team t, String[] e) {
         String kind = e[4], fl = e[5];
@@ -470,38 +470,34 @@ final class Live {
         String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
         boolean first = fl.contains("F"), last = fl.contains("L");
         if (!first && !last) { b.event(t, e[1] + rec, null, null, flash); return; }
-        String lab = pbp.seasonType == 3 ? "PLAYOFF AVG  " : "SEASON AVG  ";
-        String extra;
-        java.util.List<String> hl = new java.util.ArrayList<>();
-        String name = e[1].substring(0, e[1].indexOf("  +"));
-        String main;
+        // od 4.14 (F1): jedna belka – nazwisko i punkty, kolumny z wartością z meczu i średnią pod spodem
+        String name = e[1].substring(0, e[1].indexOf("  |"));      // „J. Collins  +2”
+        java.util.List<String[]> cells = new java.util.ArrayList<>();
+        java.util.List<String> hl = last ? new java.util.ArrayList<>() : null;
         if ("2".equals(kind)) {
             double fgPct = Averages.pct(a, 4);
-            extra = lab + Averages.f1(avgPts) + " PTS  |  " + (Double.isNaN(fgPct) ? "–" : Averages.f1(fgPct)) + " FG%  |  "
-                    + Averages.f1(Averages.perGame(a, 2)) + " REB  |  " + Averages.f1(Averages.perGame(a, 3)) + " AST";
-            if (last) {
-                String fg = "FG " + v[3] + "-" + v[4] + " (" + Math.round(100.0 * v[3] / Math.max(1, v[4])) + "%)";
-                main = name + "  +2  |  " + pts + " PTS  |  " + reb + " REB  |  " + ast + " AST  |  " + fg;
-                if (pts > avgPts) hl.add(pts + " PTS");
-                if (reb > Averages.perGame(a, 2)) hl.add(reb + " REB");
-                if (ast > Averages.perGame(a, 3)) hl.add(ast + " AST");
-                if (v[4] > 0 && !Double.isNaN(fgPct) && 100.0 * v[3] / v[4] > fgPct) hl.add(fg);
-            } else main = e[1];
+            String fg = "FG " + v[3] + "-" + v[4] + " (" + Math.round(100.0 * v[3] / Math.max(1, v[4])) + "%)";
+            double aReb = Averages.perGame(a, 2), aAst = Averages.perGame(a, 3);
+            cells.add(new String[]{pts + " PTS", Averages.f1(avgPts), last && pts > avgPts ? "1" : ""});
+            cells.add(new String[]{reb + " REB", Averages.f1(aReb), last && reb > aReb ? "1" : ""});
+            cells.add(new String[]{ast + " AST", Averages.f1(aAst), last && ast > aAst ? "1" : ""});
+            cells.add(new String[]{fg, Double.isNaN(fgPct) ? "–" : Averages.f1(fgPct) + "%",
+                    last && v[4] > 0 && !Double.isNaN(fgPct) && 100.0 * v[3] / v[4] > fgPct ? "1" : ""});
         } else {
             boolean three = "3".equals(kind);
-            int made = three ? 6 : 8;
-            double pc = Averages.pct(a, made);
+            double pc = Averages.pct(a, three ? 6 : 8);
             if (Double.isNaN(pc)) { b.event(t, e[1] + rec, null, null, flash); return; } // np. nigdy nie rzucał za 3
-            extra = lab + Averages.f1(pc) + (three ? " 3P%" : " FT%");
             int m = three ? v[5] : v[7], at = three ? v[6] : v[8];
             String sl = (three ? "3P " : "FT ") + m + "-" + at + " (" + Math.round(100.0 * m / Math.max(1, at)) + "%)";
-            if (last) {
-                main = name + "  +" + scored + "  |  " + pts + " PTS  |  " + sl;
-                if (at > 0 && 100.0 * m / at > pc) hl.add(sl);
-            } else main = e[1];
+            cells.add(new String[]{pts + " PTS", "", ""});
+            cells.add(new String[]{sl, Averages.f1(pc) + "%", last && at > 0 && 100.0 * m / at > pc ? "1" : ""});
         }
+        if (!rec.isEmpty()) cells.add(new String[]{rec.replace("  |  ", ""), "", ""});
+        if (hl != null) for (String[] c : cells) if ("1".equals(c[2])) hl.add(c[0]);
         Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl);
-        b.event(t, main + rec, extra, last ? hl : null, flash);
+        StringBuilder log = new StringBuilder(name);
+        for (String[] c : cells) log.append("  |  ").append(c[0]).append(c[1].isEmpty() ? "" : " (AVG " + c[1] + ")");
+        b.event(t, log.toString(), new Object[]{name, cells}, hl, flash);
     }
 
     /** Skład jak dotąd, ale w górnej części aktualna piątka na boisku (bez statystyk). */

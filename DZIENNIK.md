@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.14 – 21.12.2026: średnie w jednej belce (wariant F1)
+- Zdjęcia Michała (4.13): pasek SEASON AVG nad paskiem zawijał się do 2. linii i był szerszy. Podglądy A/B/C (`podglad-tv/srednie-warianty-4.14.*`),
+  D/E/F (`srednie-pomysly-DEF.*`), odmiany F (`srednie-F-odmiany.*`) – Michał wybrał **F1**.
+- F1: bez drugiego paska; przy pierwszych/ostatnich celnych 2/3/1 jedna wyższa belka (52 dp Material/szkło, 46 dp pozostałe): nazwisko i +N,
+  potem kolumny oddzielone cienką linią – u góry wartość z meczu (PTS, REB, AST, FG; przy 3/1: PTS i 3P/FT), pod nią duża biała średnia
+  z małym szarym „AVG”. Przy 2 pkt REB i AST zawsze (także poniżej 5). Rekord sezonu/kariery jako ostatnia kolumna bez średniej.
+  Zielone podświetlenie (ostatnie punkty) i błysk w kolorze piłki – na komórce (`Belka.cellsBox/cellMark`).
+- Sprawdzić na TV: czytelność kolumn, wysokość belki, długie nazwiska.
+
 ## 4.13 – 21.12.2026: zwykły pasek ucięty pod paskiem średnich
 - Zdjęcie Michała (Material, DET J. Collins +3): pasek z punktami ucięty prosto na szerokości paska średnich – brakowało „3P 1-1 (100%)”.
   Przyczyna: w pionowym układzie (pasek średnich + pasek) zwykły pasek dostawał domyślnie MATCH_PARENT. Teraz WRAP_CONTENT.
