@@ -373,8 +373,10 @@ final class Belka {
             stack.setClipChildren(false);
             android.widget.LinearLayout.LayoutParams elp = new android.widget.LinearLayout.LayoutParams(-2, -2);
             elp.leftMargin = Math.round(badgeW);
-            if (pos == 0) { elp.topMargin = dp(4 * s); stack.addView(row); stack.addView(ex, elp); }
-            else { elp.bottomMargin = dp(4 * s); stack.addView(ex, elp); stack.addView(row); }
+            // 4.13: zwykły pasek z własną szerokością (domyślnie MATCH_PARENT – ucinało go do szerokości paska średnich)
+            android.widget.LinearLayout.LayoutParams rlp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            if (pos == 0) { elp.topMargin = dp(4 * s); stack.addView(row, rlp); stack.addView(ex, elp); }
+            else { elp.bottomMargin = dp(4 * s); stack.addView(ex, elp); stack.addView(row, rlp); }
             content = stack;
             win = stack;
         }

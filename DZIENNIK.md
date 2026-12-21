@@ -1,5 +1,9 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.13 – 21.12.2026: zwykły pasek ucięty pod paskiem średnich
+- Zdjęcie Michała (Material, DET J. Collins +3): pasek z punktami ucięty prosto na szerokości paska średnich – brakowało „3P 1-1 (100%)”.
+  Przyczyna: w pionowym układzie (pasek średnich + pasek) zwykły pasek dostawał domyślnie MATCH_PARENT. Teraz WRAP_CONTENT.
+
 ## 4.12 – 21.12.2026: bez limitu pasków średnich
 - Michał: zdjęta blokada „najwyżej raz na 90 s” – pasek średnich przy każdych pierwszych/ostatnich celnych 2/3/1 (gdy są średnie, min. 5 meczów).
 
