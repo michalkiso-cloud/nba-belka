@@ -432,7 +432,12 @@ final class Live {
                     if (miss && !Prefs.showMisses(ctx)) continue; // pudła – opcja
                     Espn.Team t = base.game.away.id.equals(e[0]) ? base.game.away : base.game.home;
                     String txt = e[1];
-                    if (miss) { b.event(t, txt + (e.length >= 5 ? pctAvg(e[3], e[4]) : "")); continue; }
+                    if (miss) {
+                        Object[] mc = e.length >= 5 ? missCells(txt, e[3], e[4]) : null;
+                        if (mc != null) b.event(t, cellsLog((String) mc[0], (java.util.List<String[]>) mc[1]), mc, null, null);
+                        else b.event(t, txt);
+                        continue;
+                    }
                     if (e.length >= 7 && !e[4].isEmpty()) { avgEvent(b, t, e); continue; }
                     if (e.length >= 4) txt += Records.suffix(pbp.gameId, e[2], Integer.parseInt(e[3]));
                     b.event(t, txt);
@@ -470,45 +475,58 @@ final class Live {
         double avgPts = Averages.perGame(a, 1);
         // błysk: te punkty pierwszy raz przebijają średnią (bez napisu – Michał, 21.12.2026)
         String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
-        // od 4.16 (Michał): belka F1 tylko przy przebiciu średniej (raz na mecz) i przy ostatniej akcji z punktami zawodnika;
-        // pozostałe kosze – zwykły pasek, na końcu średnia 3P%/FT% (zawsze) i średnia punktów (po przebiciu)
+        // od 4.20 (Michał): jedna belka – u góry wartości z meczu, pod cienką przezroczystą linią średnie z sezonu pod swoją kolumną.
+        // Przebicie średniej punktów (raz na mecz): PTS/REB/AST/FG (albo PTS i 3P/FT) ze średnimi, PTS świeci, 10 s.
+        // Każdy rzut za 3 / wolny: średnia 3P%/FT%; po przebiciu średniej punktów każdy kosz: średnia punktów pod PTS.
         if (flash != null && !crossed.add(pbp.gameId + "|" + e[2] + "|PTS")) flash = null;
-        boolean last = false; // 4.18: bez belki przy ostatniej akcji (Michał: zdradzała, że zawodnik już nie zdobędzie punktów)
-        if (!last && flash == null) {
-            String tail = "1".equals(kind) ? pctAvg(e[2], "FT") : "3".equals(kind) ? pctAvg(e[2], "3P") : "";
-            if (crossed.contains(pbp.gameId + "|" + e[2] + "|PTS")) tail += "  |  AVG " + Averages.f1(avgPts) + " PTS";
-            b.event(t, e[1] + tail + rec);
-            return;
-        }
-        if (last) kind = "2"; // ostatnia akcja: PTS, REB, AST, FG ze średnimi (też po rzucie za 3 / wolnym)
-        // od 4.14 (F1): jedna belka – nazwisko i punkty, kolumny z wartością z meczu i średnią pod spodem
+        boolean crossedPts = crossed.contains(pbp.gameId + "|" + e[2] + "|PTS");
+        boolean shot31 = !"2".equals(kind);
+        double pc = shot31 ? Averages.pct(a, "3".equals(kind) ? 6 : 8) : Double.NaN;
+        if (flash == null && !crossedPts && Double.isNaN(pc)) { b.event(t, e[1] + rec); return; }
         String name = e[1].substring(0, e[1].indexOf("  |"));      // „J. Collins  +2”
         java.util.List<String[]> cells = new java.util.ArrayList<>();
-        java.util.List<String> hl = last ? new java.util.ArrayList<>() : null;
-        if ("2".equals(kind)) {
+        String fg = "FG " + v[3] + "-" + v[4] + " (" + Math.round(100.0 * v[3] / Math.max(1, v[4])) + "%)";
+        int m = "3".equals(kind) ? v[5] : v[7], at = "3".equals(kind) ? v[6] : v[8];
+        String sl = shot31 ? ("3".equals(kind) ? "3P " : "FT ") + m + "-" + at + " (" + Math.round(100.0 * m / Math.max(1, at)) + "%)" : fg;
+        String slAvg = shot31 ? (Double.isNaN(pc) ? "" : Averages.f1(pc) + "%") : "";
+        if (flash != null && !shot31) {
             double fgPct = Averages.pct(a, 4);
-            String fg = "FG " + v[3] + "-" + v[4] + " (" + Math.round(100.0 * v[3] / Math.max(1, v[4])) + "%)";
-            double aReb = Averages.perGame(a, 2), aAst = Averages.perGame(a, 3);
-            cells.add(new String[]{pts + " PTS", Averages.f1(avgPts), last && pts > avgPts ? "1" : ""});
-            cells.add(new String[]{reb + " REB", Averages.f1(aReb), last && reb > aReb ? "1" : ""});
-            cells.add(new String[]{ast + " AST", Averages.f1(aAst), last && ast > aAst ? "1" : ""});
-            cells.add(new String[]{fg, Double.isNaN(fgPct) ? "–" : Averages.f1(fgPct) + "%",
-                    last && v[4] > 0 && !Double.isNaN(fgPct) && 100.0 * v[3] / v[4] > fgPct ? "1" : ""});
+            cells.add(new String[]{pts + " PTS", Averages.f1(avgPts), ""});
+            cells.add(new String[]{reb + " REB", Averages.f1(Averages.perGame(a, 2)), ""});
+            cells.add(new String[]{ast + " AST", Averages.f1(Averages.perGame(a, 3)), ""});
+            cells.add(new String[]{fg, Double.isNaN(fgPct) ? "" : Averages.f1(fgPct) + "%", ""});
         } else {
-            boolean three = "3".equals(kind);
-            double pc = Averages.pct(a, three ? 6 : 8);
-            if (Double.isNaN(pc)) { b.event(t, e[1] + rec, null, null, flash); return; } // np. nigdy nie rzucał za 3
-            int m = three ? v[5] : v[7], at = three ? v[6] : v[8];
-            String sl = (three ? "3P " : "FT ") + m + "-" + at + " (" + Math.round(100.0 * m / Math.max(1, at)) + "%)";
-            cells.add(new String[]{pts + " PTS", flash != null ? Averages.f1(avgPts) : "", last && flash != null && pts > avgPts ? "1" : ""}); // 4.15: przy przebiciu ze średnią
-            cells.add(new String[]{sl, Averages.f1(pc) + "%", last && at > 0 && 100.0 * m / at > pc ? "1" : ""});
+            cells.add(new String[]{pts + " PTS", crossedPts ? Averages.f1(avgPts) : "", ""});
+            if (flash == null) { // zwykły kosz: jak dotąd asysty i zbiórki od 5 (bez średnich)
+                if (ast >= 5) cells.add(new String[]{ast + " AST", "", ""});
+                if (reb >= 5) cells.add(new String[]{reb + " REB", "", ""});
+            }
+            cells.add(new String[]{sl, slAvg, ""});
         }
         if (!rec.isEmpty()) cells.add(new String[]{rec.replace("  |  ", ""), "", ""});
-        if (hl != null) for (String[] c : cells) if ("1".equals(c[2])) hl.add(c[0]);
-        Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl);
+        Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl, "cross", flash != null);
+        b.event(t, cellsLog(name, cells), new Object[]{name, cells, 0, avgLabel(), flash != null}, null, flash);
+    }
+
+    private String avgLabel() { return pbp.seasonType == 3 ? "PLAYOFF AVG" : "SEASON AVG"; }
+
+    private static String cellsLog(String name, java.util.List<String[]> cells) {
         StringBuilder log = new StringBuilder(name);
         for (String[] c : cells) log.append("  |  ").append(c[0]).append(c[1].isEmpty() ? "" : " (AVG " + c[1] + ")");
-        b.event(t, log.toString(), new Object[]{name, cells, 0}, hl, flash);
+        return log.toString();
+    }
+
+    /** Od 4.20: pudło za 3 / z wolnego – w belce z kolumnami ze średnią skutecznością z sezonu (null = zwykły pasek). */
+    private Object[] missCells(String text, String pid, String typ) {
+        if (!"3P".equals(typ) && !"FT".equals(typ)) return null;
+        double[] a = Averages.get(pbp.gameId, pid);
+        if (a == null) return null;
+        double pc = Averages.pct(a, "3P".equals(typ) ? 6 : 8);
+        int cut = text.indexOf("  |  ");
+        if (Double.isNaN(pc) || cut < 0) return null;
+        java.util.List<String[]> cells = new java.util.ArrayList<>();
+        cells.add(new String[]{text.substring(cut + 5), Averages.f1(pc) + "%", ""});
+        return new Object[]{text.substring(0, cut), cells, -1, avgLabel(), false};
     }
 
     /** Od 4.16: „  |  AVG 37.6%” – skuteczność za 3 / z wolnych z sezonu na końcu paska (pusty, gdy brak średnich). */
@@ -547,7 +565,7 @@ final class Live {
                 cells.add(new String[]{ast + " AST", Averages.f1(Averages.perGame(a, 3)), ""});
                 String name = pbp.pShort[p] + "  " + (k == 1 ? "REBOUND" : "ASSIST");
                 Recorder.log("avgCross", "pid", pbp.pid[p], "stat", k == 1 ? "REB" : "AST");
-                b.event(t, name + "  |  " + pts + " PTS  |  " + reb + " REB  |  " + ast + " AST", new Object[]{name, cells, k},
+                b.event(t, name + "  |  " + pts + " PTS  |  " + reb + " REB  |  " + ast + " AST", new Object[]{name, cells, k, avgLabel(), true},
                         null, cells.get(k)[0]);
             }
         }

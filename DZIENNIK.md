@@ -1,5 +1,14 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.20 – 21.12.2026: średnie pod wartościami, oddzielone cienką przezroczystą linią
+- Michał: „AVG” na końcu paska to za dużo tekstu – wracają kolumny. Zatwierdzony podgląd `podglad-tv/srednie-jedna-belka-linia.*`:
+  jedna belka, plakietka na całą wysokość, u góry nazwisko i wartości z meczu w kolumnach, pod cienką przezroczystą linią (2 dp)
+  „SEASON AVG” (w play-off „PLAYOFF AVG”) i średnie – każda pod swoją kolumną, pusta gdy brak.
+- Kiedy: każdy rzut za 3 / wolny (celny i pudło) – średnia 3P%/FT%; po przebiciu średniej punktów każdy kosz – średnia pod PTS;
+  przy przebiciu średniej PTS (PTS/REB/AST/FG) i REB/AST (PTS/REB/AST) – przebita liczba świeci na pomarańczowo, 10 s. Pozostałe 6 s / 3,5 s.
+- Kod: `Belka.cellsBox` (dwa wiersze z własnym tłem, stałe szerokości kolumn), `Live.avgEvent/missCells/avgCross`.
+- Sprawdzić na TV: czy kolumny i średnie są równo, linia widoczna, nic nie ucięte (różne style).
+
 ## 4.19 – 21.12.2026: przebita liczba świeci na pomarańczowo cały czas
 - Michał: w belce ze średnimi przebita liczba (PTS/REB/AST) nie miga, tylko świeci kolorem piłki #EE6730 przez cały czas wyświetlania (jak zmiana w składach).
 

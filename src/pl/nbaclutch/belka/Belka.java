@@ -217,57 +217,77 @@ final class Belka {
     static final int AVG_GREEN = 0xFF3DDC84, AVG_DARK = 0xFF0B1F12;
 
     /**
-     * Od 4.14 (wariant F1, Michał 21.12.2026): nazwisko i punkty, potem kolumny – u góry wartość z meczu, pod nią duża biała
-     * średnia z sezonu z małym podpisem AVG; kolumny oddzielone cienką linią. data = {nazwa, List<String[]{wartość, średnia, "1" = powyżej}>}.
-     * Styl tekstu (czcionka, rozmiar, cień) jak tekst paska tx. Tag pudełka = wartość, która błyska.
+     * Od 4.20 (Michał 21.12.2026, podgląd srednie-jedna-belka-linia): część belki za plakietką w dwóch wierszach – u góry nazwisko
+     * i wartości z meczu w kolumnach, pod cienką przezroczystą linią „SEASON AVG” i średnie z sezonu, każda pod swoją kolumną
+     * (pusta, gdy brak). data = {nazwa, List<String[]{wartość, średnia}>, indeks świecącej wartości (−1 = brak), podpis, długo (Boolean)}.
+     * Tło wierszy rysowane osobno (linia między nimi przezroczysta); styl tekstu jak tekst paska tx. Tag = świecąca wartość albo null.
      */
     @SuppressWarnings("unchecked")
-    private android.widget.LinearLayout cellsBox(android.widget.TextView tx, Object[] data, float s, float dens, java.util.List<android.widget.TextView> hlViews) {
-        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx);
-        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
-        box.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(tx.getPaddingLeft(), 0, tx.getPaddingRight(), 0);
+    private android.widget.LinearLayout cellsBox(android.widget.TextView tx, Object[] data, float s, float dens, int barH, float rad) {
+        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx), pill = mat || glass;
+        java.util.List<String[]> cells = (java.util.List<String[]>) data[1];
+        int fi = data.length > 2 && data[2] instanceof Integer ? (Integer) data[2] : -1;
+        String label = data.length > 3 && data[3] instanceof String ? (String) data[3] : "SEASON AVG";
+        int gap = Math.max(1, Math.round(2 * dens));
+        int topH = Math.round((barH - gap) * 0.56f), botH = barH - gap - topH;
         float size = tx.getTextSize();
+        int colPad = dp(10 * s), inPad = dp(4 * s), sepW = Math.max(1, Math.round(dens)), endPad = dp(6 * s);
+        int sepC = pill || hc ? 0x40FFFFFF : 0x4DFFFFFF;
+
         android.widget.TextView name = copyText(tx, Tv.on(ctx) ? Tv.barText(ctx, (String) data[0]) : (String) data[0], size);
-        box.addView(name, new android.widget.LinearLayout.LayoutParams(-2, -2));
-        int sepC = mat || hc || glass ? 0x40FFFFFF : 0x4DFFFFFF;
-        boolean first = true;
-        java.util.List<android.widget.TextView> values = new java.util.ArrayList<>();
-        for (String[] c : (java.util.List<String[]>) data[1]) {
-            View sep = new View(ctx);
-            sep.setBackgroundColor(sepC);
-            android.widget.LinearLayout.LayoutParams slp = new android.widget.LinearLayout.LayoutParams(Math.max(1, Math.round(dens)), dp(30 * s));
-            slp.leftMargin = dp((first ? 8 : 0) * s);
-            box.addView(sep, slp);
-            android.widget.LinearLayout col = new android.widget.LinearLayout(ctx);
-            col.setOrientation(android.widget.LinearLayout.VERTICAL);
-            col.setGravity(Gravity.CENTER_HORIZONTAL);
-            col.setPadding(dp(10 * s), 0, dp(10 * s), 0);
-            android.widget.TextView v = copyText(tx, c[0], size);
-            int pad = dp(4 * s);
-            v.setPadding(pad, 0, pad, 0);
-            col.addView(v, new android.widget.LinearLayout.LayoutParams(-2, -2));
-            if (c[1] != null && !c[1].isEmpty()) {
-                String avg = "AVG " + c[1];
-                android.text.SpannableString sp = new android.text.SpannableString(avg);
-                sp.setSpan(new android.text.style.RelativeSizeSpan(0.76f), 0, 3, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFCAC4D0), 0, 3, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                android.widget.TextView a = copyText(tx, sp, size * 0.85f);
-                if (Tv.on(ctx)) a.setTypeface(Tv.barFont(ctx, 600));
-                else a.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-                android.widget.LinearLayout.LayoutParams alp = new android.widget.LinearLayout.LayoutParams(-2, -2);
-                alp.topMargin = dp(3 * s);
-                col.addView(a, alp);
-            }
-            box.addView(col, new android.widget.LinearLayout.LayoutParams(-2, -2));
-            if ("1".equals(c[2])) hlViews.add(v);
-            values.add(v);
-            first = false;
+        android.widget.TextView lab = copyText(tx, label, size * 0.66f);
+        lab.setTextColor(pill || hc ? 0xFFCAC4D0 : 0xFF9FB4C8);
+        lab.setTypeface(Tv.on(ctx) ? Tv.barFont(ctx, 700) : android.graphics.Typeface.DEFAULT_BOLD);
+        lab.setLetterSpacing(0.04f);
+        int nameW = (int) Math.ceil(Math.max(android.text.Layout.getDesiredWidth(name.getText(), name.getPaint()),
+                lab.getPaint().measureText(label))) + tx.getPaddingLeft() + dp(8 * s);
+
+        float[] rt = {0, Math.min(rad, topH), 0, 0}, rb = {0, 0, Math.min(rad, botH), 0};
+        android.widget.LinearLayout top = new android.widget.LinearLayout(ctx), bot = new android.widget.LinearLayout(ctx);
+        for (android.widget.LinearLayout r : new android.widget.LinearLayout[]{top, bot}) {
+            r.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(0, 0, endPad, 0);
         }
-        // tag = wartość, która błyska (od 4.15: indeks w data[2]; 0 = punkty)
-        int fi = data.length > 2 && data[2] instanceof Integer ? (Integer) data[2] : 0;
-        if (!values.isEmpty()) box.setTag(values.get(Math.min(fi, values.size() - 1)));
+        top.setBackground(glass ? Tv.glassPanel(dens, rt, 0) : pill ? Tv.flat(Tv.mSurf(ctx), rt) : Tv.panel(ctx, 0xE6, dens, rt));
+        bot.setBackground(glass ? Tv.glassPanel(dens, rb, 0) : pill ? Tv.flat(Tv.mSurf(ctx), rb) : Tv.panel(ctx, 0xE6, dens, rb));
+        name.setPadding(tx.getPaddingLeft(), 0, 0, 0);
+        lab.setPadding(tx.getPaddingLeft(), 0, 0, 0);
+        name.setGravity(Gravity.CENTER_VERTICAL);
+        lab.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(name, new android.widget.LinearLayout.LayoutParams(nameW, topH));
+        bot.addView(lab, new android.widget.LinearLayout.LayoutParams(nameW, botH));
+        int total = nameW + endPad;
+        android.widget.TextView mark = null;
+        for (int i = 0; i < cells.size(); i++) {
+            String[] c = cells.get(i);
+            android.widget.TextView v = copyText(tx, c[0], size);
+            v.setPadding(inPad, 0, inPad, 0);
+            String avgText = c.length > 1 && c[1] != null ? c[1] : "";
+            android.widget.TextView a = copyText(tx, avgText, size * 0.85f);
+            a.setTypeface(Tv.on(ctx) ? Tv.barFont(ctx, 600) : android.graphics.Typeface.DEFAULT_BOLD);
+            a.setGravity(Gravity.CENTER);
+            int w = (int) Math.ceil(Math.max(v.getPaint().measureText(c[0]) + 2 * inPad, a.getPaint().measureText(avgText))) + 2 * colPad;
+            for (android.widget.LinearLayout r : new android.widget.LinearLayout[]{top, bot}) {
+                View sep = new View(ctx);
+                sep.setBackgroundColor(sepC);
+                r.addView(sep, new android.widget.LinearLayout.LayoutParams(sepW, r == top ? topH : botH));
+            }
+            android.widget.FrameLayout vc = new android.widget.FrameLayout(ctx);
+            vc.addView(v, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+            top.addView(vc, new android.widget.LinearLayout.LayoutParams(w, topH));
+            bot.addView(a, new android.widget.LinearLayout.LayoutParams(w, botH));
+            total += sepW + w;
+            if (i == fi) mark = v;
+        }
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(top, new android.widget.LinearLayout.LayoutParams(total, topH));
+        android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(total, botH);
+        blp.topMargin = gap; // cienka przezroczysta linia między wierszami
+        box.addView(bot, blp);
+        box.setTag(mark);
+        box.setMinimumWidth(total);
         return box;
     }
 
@@ -409,30 +429,19 @@ final class Belka {
         final java.util.List<android.widget.TextView> hlViews = new java.util.ArrayList<>();
         android.widget.TextView ptsView = null;
         if (cellsData != null) {
-            android.widget.LinearLayout box = cellsBox(tx, cellsData, s, dens, hlViews);
-            ptsView = (android.widget.TextView) box.getTag();
-            box.setBackground(tx.getBackground());
-            tx.setBackground(null);
-            if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
-                    : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, box);
-            // 4.17: stała szerokość z pomiaru (jak tw zwykłego paska). Przy WRAP_CONTENT okno nakładki mierzone jest najpierw
-            // wąsko (szerokość „dialogu”), kolumny się w nim mieściły ściśnięte i belka wychodziła ucięta z prawej (Michał, 21.12).
-            int unspec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-            box.measure(unspec, unspec);
-            int bw = box.getMeasuredWidth();
+            // 4.20: plakietka na całą wysokość; tło za nią (pastylka) tylko do jej prawej krawędzi, wiersze mają własne tło
+            if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, 0, 0, rad}, 0)
+                    : Tv.flat(Tv.mSurf(ctx), new float[]{rad, 0, 0, rad}), badge, badge);
+            android.widget.LinearLayout box = cellsBox(tx, cellsData, s, dens, barH, rad);
+            // 4.17: stała szerokość z pomiaru (okno nakładki z WRAP_CONTENT mierzone jest najpierw wąsko)
+            int bw = box.getMinimumWidth();
             if (bw > maxText) { // nie mieści się na ekranie – mniejsza czcionka (jak zwykły pasek)
                 tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * maxText / (float) bw);
-                hlViews.clear();
-                android.graphics.drawable.Drawable bgd = box.getBackground();
-                box = cellsBox(tx, cellsData, s * maxText / (float) bw, dens, hlViews);
-                ptsView = (android.widget.TextView) box.getTag();
-                box.setBackground(bgd);
-                if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
-                        : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, box);
-                box.measure(unspec, unspec);
-                bw = box.getMeasuredWidth();
+                box = cellsBox(tx, cellsData, s * maxText / (float) bw, dens, barH, rad);
+                bw = box.getMinimumWidth();
             }
-            row.addView(box, new android.widget.LinearLayout.LayoutParams(bw + dp(2), barH));
+            ptsView = (android.widget.TextView) box.getTag();
+            row.addView(box, new android.widget.LinearLayout.LayoutParams(bw, barH));
             txv = box;
         } else row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), barH));
 
@@ -499,7 +508,8 @@ final class Belka {
         else if (hl != null && !hl.isEmpty())
             main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, hl, true); }, flash != null ? 2900 : 3000);
         // 4.18: belka ze średnimi (przebicie średniej) dłużej – 10 s (Michał: nie zdążał przeczytać); pozostałe jak dotąd
-        main.postDelayed(nextEv, cellsData != null ? 10000 : events.isEmpty() ? 6000 : 3500);
+        boolean longShow = cellsData != null && cellsData.length > 4 && Boolean.TRUE.equals(cellsData[4]); // przebicie średniej
+        main.postDelayed(nextEv, longShow ? 10000 : events.isEmpty() ? 6000 : 3500);
     }
 
     // ---------- tablica statystyk zespołów na przerwie ----------
