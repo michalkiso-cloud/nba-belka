@@ -25,6 +25,7 @@ final class Pbp {
 
     final String gameId;
     boolean completed = true; // mecz zakończony (nagranie); false = trwa (na żywo)
+    int seasonYear, seasonType; // od 4.09: sezon ESPN (rok końca sezonu) i typ (2 zasadniczy, 3 play-off, 5 play-in)
     final int nPlayers, nPlays;
     final String[] pid, pTeam, pJersey, pShort, pLast, pFull;
     /** Zdarzenia do paska (po angielsku): dla akcji i lista {idDrużyny, tekst}. */
@@ -153,6 +154,11 @@ final class Pbp {
             }
         }
         boolean done = true;
+        int sYear = 0, sType = 0;
+        try {
+            JSONObject se = j.getJSONObject("header").optJSONObject("season");
+            if (se != null) { sYear = se.optInt("year"); sType = se.optInt("type"); }
+        } catch (Exception ignored) { }
         try {
             done = j.getJSONObject("header").getJSONArray("competitions").getJSONObject(0)
                     .getJSONObject("status").getJSONObject("type").optBoolean("completed", true);
@@ -202,6 +208,7 @@ final class Pbp {
         Map<String, Integer> teamFouls = new HashMap<>(), teamTov = new HashMap<>(), teamStl = new HashMap<>(), teamBlk = new HashMap<>();
         int curPeriod = -1;
         int[] shots = new int[b.nPlayers * 6]; // FTM, FTA, 2PM, 2PA, 3PM, 3PA
+        Map<String, String[]> lastMake = new HashMap<>(); // od 4.09: zawodnik|rodzaj → ostatni celny rzut (zdarzenie paska)
         int[] blkN = new int[b.nPlayers], stlN = new int[b.nPlayers];
         Map<String, Integer> teamBlkN = new HashMap<>(), teamStlN = new HashMap<>(); // cały mecz
         b.teamIds[0] = teamOrder[0]; b.teamIds[1] = teamOrder[1];
@@ -324,12 +331,24 @@ final class Pbp {
             if (perNo != curPeriod) { curPeriod = perNo; teamFouls.clear(); teamFoulsL2.clear(); bonusTeams.clear(); }
             if (p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
                 int sc = who.get(0);
-                ev.add(new String[]{b.pTeam[sc], b.pShort[sc] + "  +" + p.optInt("scoreValue")
+                String[] se = new String[]{b.pTeam[sc], b.pShort[sc] + "  +" + p.optInt("scoreValue")
                         + "  |  " + cur[sc * 4] + " PTS"
                         + (cur[sc * 4 + 2] >= 5 ? "  |  " + cur[sc * 4 + 2] + " AST" : "")   // asysty i zbiórki dopiero od 5
                         + (cur[sc * 4 + 1] >= 5 ? "  |  " + cur[sc * 4 + 1] + " REB" : "")
                         + (shotK >= 0 ? "  |  " + shotLine(shots, sc, shotK) : ""),
-                        b.pid[sc], String.valueOf(cur[sc * 4])});
+                        b.pid[sc], String.valueOf(cur[sc * 4]), "", "", ""};
+                // od 4.09 (średnie z sezonu): rodzaj rzutu, pierwszy/ostatni celny tego rodzaju w meczu, stan zawodnika w tej chwili
+                if (shotK >= 0) {
+                    String kind = shotK == 0 ? "1" : shotK == 2 ? "2" : "3";
+                    se[4] = kind;
+                    String mk = b.pid[sc] + "|" + kind;
+                    if (!lastMake.containsKey(mk)) se[5] = "F";
+                    lastMake.put(mk, se);
+                    int fgm = shots[sc * 6 + 2] + shots[sc * 6 + 4], fga = shots[sc * 6 + 3] + shots[sc * 6 + 5];
+                    se[6] = cur[sc * 4] + "," + cur[sc * 4 + 1] + "," + cur[sc * 4 + 2] + "," + fgm + "," + fga + ","
+                            + shots[sc * 6 + 4] + "," + shots[sc * 6 + 5] + "," + shots[sc * 6] + "," + shots[sc * 6 + 1];
+                }
+                ev.add(se);
             }
             if (shotK >= 0 && !p.optBoolean("scoringPlay") && !who.isEmpty() && who.get(0) >= 0) {
                 // pudło (tak jak w ESPN: kto spudłował i ewentualnie kto zablokował – bez miejsca rzutu)
@@ -423,6 +442,10 @@ final class Pbp {
             if (d >= LONG_GAP_MS || periodEnd && d >= PERIOD_GAP_MS) b.gaps.add(i);
         }
         b.completed = done;
+        b.seasonYear = sYear;
+        b.seasonType = sType;
+        // od 4.09: ostatnie celne rzuty danego rodzaju – wiadomo tylko w zakończonym meczu
+        if (done) for (String[] e : lastMake.values()) e[5] = e[5] + "L";
         return b;
     }
 

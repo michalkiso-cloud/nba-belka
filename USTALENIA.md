@@ -59,3 +59,9 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Podświetlenie zmiany zawodnika (13.12, 3.87): NIE w kolorze stroju (przy czarnych strojach obu drużyn było niewidoczne),
   tylko wspólny kolor piłki #EE6730 z prawie czarnym napisem (kontrast ok. 6:1; biały na tym pomarańczu tylko ok. 3:1).
   Punkty i faule zawodnika też ciemnieją na czas podświetlenia (niebieski/pomarańczowy znikały na tle).
+
+## Średnie z sezonu (4.09, 21.12.2026)
+- Michał ogląda głównie mecze zakończone – „ostatnie punkty” zawodnika da się wskazać tylko wtedy (ESPN ma cały przebieg); na żywo podsumowania nie ma.
+- Zbiórki/asysty na pasku „ostatnich punktów” są do tej chwili meczu, nie końcowe (końcowe zdradzałyby resztę meczu).
+- Średnie z meczów sprzed oglądanego (oglądanie po czasie – średnia ESPN „na dziś” zawierałaby ten i późniejsze mecze).
+- Błysk przy przebiciu średniej: Michał chciał BEZ napisu „powyżej średniej”.

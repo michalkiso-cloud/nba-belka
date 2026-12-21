@@ -111,6 +111,9 @@ final class Live {
                         final Espn.Lineup lu = Belka.get(ctx).lineup();
                         if (p.completed && p.finalPts != null && lu != null)
                             for (int q = 0; q < p.nPlayers; q++) if (p.finalPts[q] >= 20) Records.prefetch(gid, p.pid[q], lu.game.startMs);
+                        // od 4.09: średnie z sezonu sprzed meczu – dla wszystkich zawodników meczu (pasek przy pierwszych/ostatnich punktach)
+                        if (lu != null)
+                            for (int q = 0; q < p.nPlayers; q++) Averages.prefetch(gid, p.pid[q], p.seasonYear, p.seasonType == 3, lu.game.startMs);
                         h.post(() -> {
                             if (!gid.equals(loadingFor)) return;
                             pbp = p;
@@ -429,6 +432,7 @@ final class Live {
                     if (e.length == 3 && "M".equals(e[2]) && !Prefs.showMisses(ctx)) continue; // pudła – opcja
                     Espn.Team t = base.game.away.id.equals(e[0]) ? base.game.away : base.game.home;
                     String txt = e[1];
+                    if (e.length >= 7 && !e[4].isEmpty()) { avgEvent(b, t, e); continue; }
                     if (e.length >= 4) txt += Records.suffix(pbp.gameId, e[2], Integer.parseInt(e[3]));
                     b.event(t, txt);
                 }
@@ -440,6 +444,68 @@ final class Live {
         l.away = players(idx, base.game.away.id, base.away);
         l.home = players(idx, base.game.home.id, base.home);
         b.setLive(l, prev >= 0 && idx > prev && idx - prev <= 12);
+    }
+
+    // ---------------- od 4.09: średnie zawodnika z sezonu ----------------
+
+    /** Dodatkowy pasek ze średnimi najwyżej raz na 90 s (Michał, 21.12.2026). */
+    static final long AVG_GAP_MS = 90_000;
+    private long avgShownAt = -AVG_GAP_MS;
+
+    /**
+     * Kosz z rodzajem rzutu (e[4] = 1/2/3, e[5] = F pierwszy / L ostatni celny tego rodzaju w meczu, e[6] = stan zawodnika).
+     * Pierwszy celny: dodatkowy pasek ze średnimi. Ostatni (tylko mecz zakończony): zwykły pasek z sumami z meczu (do tej chwili),
+     * dodatkowy ze średnimi, po chwili na zielono to, co powyżej średniej. Gdy punkty pierwszy raz przebijają średnią – błysk.
+     */
+    private void avgEvent(Belka b, Espn.Team t, String[] e) {
+        String kind = e[4], fl = e[5];
+        int[] v = new int[9];
+        String[] parts = e[6].split(",");
+        for (int i = 0; i < 9 && i < parts.length; i++) v[i] = Integer.parseInt(parts[i]);
+        int pts = v[0], reb = v[1], ast = v[2];
+        int scored = "1".equals(kind) ? 1 : "2".equals(kind) ? 2 : 3;
+        String rec = Records.suffix(pbp.gameId, e[2], pts);
+        double[] a = Averages.get(pbp.gameId, e[2]);
+        if (a == null) { b.event(t, e[1] + rec); return; }
+        double avgPts = Averages.perGame(a, 1);
+        // błysk: te punkty pierwszy raz przebijają średnią (bez napisu – Michał, 21.12.2026)
+        String flash = pts > avgPts && pts - scored <= avgPts ? pts + " PTS" : null;
+        boolean first = fl.contains("F"), last = fl.contains("L");
+        long now = SystemClock.elapsedRealtime();
+        if ((!first && !last) || now - avgShownAt < AVG_GAP_MS) { b.event(t, e[1] + rec, null, null, flash); return; }
+        String lab = pbp.seasonType == 3 ? "PLAYOFF AVG  " : "SEASON AVG  ";
+        String extra;
+        java.util.List<String> hl = new java.util.ArrayList<>();
+        String name = e[1].substring(0, e[1].indexOf("  +"));
+        String main;
+        if ("2".equals(kind)) {
+            double fgPct = Averages.pct(a, 4);
+            extra = lab + Averages.f1(avgPts) + " PTS  |  " + (Double.isNaN(fgPct) ? "–" : Averages.f1(fgPct)) + " FG%  |  "
+                    + Averages.f1(Averages.perGame(a, 2)) + " REB  |  " + Averages.f1(Averages.perGame(a, 3)) + " AST";
+            if (last) {
+                String fg = "FG " + v[3] + "-" + v[4] + " (" + Math.round(100.0 * v[3] / Math.max(1, v[4])) + "%)";
+                main = name + "  +2  |  " + pts + " PTS  |  " + reb + " REB  |  " + ast + " AST  |  " + fg;
+                if (pts > avgPts) hl.add(pts + " PTS");
+                if (reb > Averages.perGame(a, 2)) hl.add(reb + " REB");
+                if (ast > Averages.perGame(a, 3)) hl.add(ast + " AST");
+                if (v[4] > 0 && !Double.isNaN(fgPct) && 100.0 * v[3] / v[4] > fgPct) hl.add(fg);
+            } else main = e[1];
+        } else {
+            boolean three = "3".equals(kind);
+            int made = three ? 6 : 8;
+            double pc = Averages.pct(a, made);
+            if (Double.isNaN(pc)) { b.event(t, e[1] + rec, null, null, flash); return; } // np. nigdy nie rzucał za 3
+            extra = lab + Averages.f1(pc) + (three ? " 3P%" : " FT%");
+            int m = three ? v[5] : v[7], at = three ? v[6] : v[8];
+            String sl = (three ? "3P " : "FT ") + m + "-" + at + " (" + Math.round(100.0 * m / Math.max(1, at)) + "%)";
+            if (last) {
+                main = name + "  +" + scored + "  |  " + pts + " PTS  |  " + sl;
+                if (at > 0 && 100.0 * m / at > pc) hl.add(sl);
+            } else main = e[1];
+        }
+        avgShownAt = now;
+        Recorder.log("avgBar", "pid", e[2], "kind", kind, "flags", fl);
+        b.event(t, main + rec, extra, last ? hl : null, flash);
     }
 
     /** Skład jak dotąd, ale w górnej części aktualna piątka na boisku (bez statystyk). */

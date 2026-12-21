@@ -1,5 +1,19 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.09 – 21.12.2026: średnie zawodnika z sezonu (pasek nad paskiem wydarzeń) + błysk
+- Michał: przy **pierwszych celnych 2 pkt** zawodnika w meczu nad paskiem drugi pasek „SEASON AVG” (w play-off „PLAYOFF AVG”, tylko mecze
+  play-off): PTS, FG%, REB, AST na mecz. **Pierwsza trójka / pierwszy wolny**: ten sam pasek z 3P% / FT%.
+- **Ostatnie celne 2 / 3 / 1 w meczu** (tylko mecz zakończony – wtedy ESPN zna cały przebieg): zwykły pasek pokazuje PTS, REB, AST
+  (też poniżej 5) i FG z meczu (przy 3/1: PTS i 3P/FT), dodatkowy pasek średnie, po ok. 3 s na zielono (#3DDC84, ciemny napis) to, co powyżej średniej.
+  REB/AST do tej chwili meczu (nie do końca – bez zdradzania przyszłości).
+- **Błysk** (Michał: bez napisu): gdy punkty zawodnika pierwszy raz przebijają średnią punktów z sezonu – „N PTS” na pasku dwa razy błyska na zielono.
+- Limit: dodatkowy pasek najwyżej raz na 90 s (`Live.AVG_GAP_MS`); pominięty → zwykły pasek. Zawodnik z < 5 meczami (w play-off: w play-off) – bez średnich.
+- Średnie = suma z dziennika meczów ESPN (`Averages.java`, ten sam endpoint co `Records`) tylko z meczów sprzed oglądanego; skuteczność = celne/oddane
+  z sumy (jak ESPN/NBA). Sezon i typ z `header.season` summary. Play-in nie liczy się ani do sezonu, ani do play-off.
+- Podgląd: `podglad-tv/srednie-4.09.html/.png`. Kod: `Pbp` (e[4] rodzaj, e[5] F/L, e[6] stan zawodnika), `Live.avgEvent`, `Belka.avgBar/greenParts`.
+- Sprawdzić na TV: czy pasek średnich się pojawia (format dziennika ESPN nie był sprawdzony z chmury – brak dostępu do ESPN; w nagraniu wpis `avgBar`),
+  czy nie zasłania, czy zielone podświetlenie i błysk są czytelne w stylu Michała.
+
 ## 4.08 – 20.12.2026: cofanie na żywo krótkimi ◀ po 10 s (bez próby 2 naciśnięć)
 - Michał: krótkie ◀ cofa o 10 s; przytrzymanie przewija 2x/4x/8x (jego „3× ◀ ≈ 157 s” z nagrania to było przytrzymanie). Domyślny krok 10 s
   z 4.06 był więc dobry – usunięte ograniczenie „najpierw 2 naciśnięcia” z 4.07. Próg zapasu 100 s z 4.07 zostaje.

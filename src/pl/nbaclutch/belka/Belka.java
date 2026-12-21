@@ -138,12 +138,18 @@ final class Belka {
     private boolean tickerBusy;
     private final Runnable nextEv = this::nextEvent;
 
-    void event(Espn.Team t, String text) {
-        Recorder.log("ticker", "team", t.abbr, "text", text);
+    void event(Espn.Team t, String text) { event(t, text, null, null, null); }
+
+    /**
+     * Od 4.09: extra = dodatkowy pasek ze średnimi z sezonu (nad paskiem; null = brak), hl = fragmenty tekstu podświetlane
+     * po chwili na zielono (powyżej średniej), flash = fragment, który krótko błyska (przebicie średniej punktów).
+     */
+    void event(Espn.Team t, String text, String extra, java.util.List<String> hl, String flash) {
+        Recorder.log("ticker", "team", t.abbr, "text", text, "extra", extra);
         main.post(() -> {
             if (!sessionAlive || !canOverlay()) return;
             while (events.size() > 4) events.poll(); // nie zalegaj – liczy się bieżąca akcja
-            events.add(new Object[]{t, text});
+            events.add(new Object[]{t, text, extra, hl, flash});
             if (!tickerBusy) nextEvent();
         });
     }
@@ -203,8 +209,71 @@ final class Belka {
             row.animate().cancel();
             row.animate().setListener(null).z(0).setStartDelay(0).setDuration(120).start();
         }
+        if (tag.length > 3 && tag[3] instanceof View) ((View) tag[3]).animate().alpha(0f).setDuration(150).start(); // 4.09: pasek średnich
         Tv.collapse(tx, () -> Tv.slideOut(badge, 0, dir, 0, end));
     }
+
+    // ---------- od 4.09: pasek średnich, podświetlenie i błysk ----------
+
+    static final int AVG_GREEN = 0xFF3DDC84, AVG_DARK = 0xFF0B1F12;
+
+    /** Pasek ze średnimi z sezonu nad (albo pod, gdy pasek u góry) zwykłym paskiem – w tym samym stylu, bez plakietki. */
+    private android.widget.TextView avgBar(String text, float s, boolean tv, float dens) {
+        boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx), pill = mat || glass;
+        android.widget.TextView ex = new android.widget.TextView(ctx);
+        int h = dp((pill ? 30 : 27) * s);
+        float rad = pill ? h / 2f : hc ? 0 : 3 * dens;
+        float[] cr = {rad, rad, rad, rad};
+        ex.setBackground(glass ? Tv.glassPanel(dens, cr, 0) : Tv.panel(ctx, 0xE6, dens, cr));
+        android.text.SpannableString sp = new android.text.SpannableString(text);
+        int cut = text.indexOf("  ");
+        if (cut > 0) {
+            sp.setSpan(new android.text.style.ForegroundColorSpan(pill || hc ? 0xFFCAC4D0 : 0xFF9FB4C8), 0, cut, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (tv && android.os.Build.VERSION.SDK_INT >= 28)
+                sp.setSpan(new android.text.style.TypefaceSpan(Tv.barFont(ctx, 700)), 0, cut, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        ex.setText(sp);
+        ex.setTextColor(Tv.nameColor(ctx));
+        ex.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16 * s * (tv ? Tv.TEXT_K : 1f));
+        int wgt = Prefs.tWeight(ctx);
+        if (tv) {
+            ex.setTypeface(Tv.barFont(ctx, hc ? (wgt == 2 ? 700 : 600) : wgt == 0 ? 400 : wgt == 1 ? 500 : 700));
+            ex.setFontFeatureSettings("tnum");
+            if (!mat && !hc) ex.setShadowLayer(3.5f * dens, 0, 2f * dens, 0xFF000000);
+        } else {
+            ex.setTypeface(wgt == 2 ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            if (!mat && !hc) ex.setShadowLayer(1, 0, dens, 0xFF000000);
+        }
+        ex.setGravity(Gravity.CENTER_VERTICAL);
+        ex.setMaxLines(1);
+        ex.setIncludeFontPadding(false);
+        ex.setPadding(dp((pill ? 16 : 13) * s), 0, dp((pill ? 16 : 15) * s), 0);
+        ex.setMinHeight(h);
+        ex.setHeight(h);
+        return ex;
+    }
+
+    /** Zielone tło pod fragmentami tekstu paska (on = false zdejmuje). */
+    private static void greenParts(android.widget.TextView tx, java.util.List<String> parts, boolean on) {
+        CharSequence cur = tx.getText();
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(cur);
+        if (!on) {
+            for (Object o : sb.getSpans(0, sb.length(), AvgSpan.class)) sb.removeSpan(o);
+            for (Object o : sb.getSpans(0, sb.length(), AvgFg.class)) sb.removeSpan(o);
+        } else {
+            String str = sb.toString();
+            for (String p : parts) {
+                int i = str.indexOf("  " + p);
+                if (i < 0) continue;
+                i += 2;
+                sb.setSpan(new AvgSpan(), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new AvgFg(), i, i + p.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        tx.setText(sb);
+    }
+    private static final class AvgSpan extends android.text.style.BackgroundColorSpan { AvgSpan() { super(AVG_GREEN); } }
+    private static final class AvgFg extends android.text.style.ForegroundColorSpan { AvgFg() { super(AVG_DARK); } }
 
     private void showEvent(Object[] e) {
         Espn.Team t = (Espn.Team) e[0];
@@ -280,18 +349,34 @@ final class Belka {
         int pos = Prefs.posFor(ctx, curFeed);
         int dir = pos == 0 ? -1 : 1; // pasek na górze wysuwa się z góry, na dole – z dołu
         View win = row;
+        // od 4.09: pasek średnich z sezonu – od strony środka ekranu, wyrównany do początku tekstu (za plakietką)
+        String extra = e.length > 2 ? (String) e[2] : null;
+        android.widget.TextView ex = null;
+        View content = row;
+        if (extra != null) {
+            ex = avgBar(extra, s, tv, dens);
+            android.widget.LinearLayout stack = new android.widget.LinearLayout(ctx);
+            stack.setOrientation(android.widget.LinearLayout.VERTICAL);
+            stack.setClipChildren(false);
+            android.widget.LinearLayout.LayoutParams elp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            elp.leftMargin = Math.round(badgeW);
+            if (pos == 0) { elp.topMargin = dp(4 * s); stack.addView(row); stack.addView(ex, elp); }
+            else { elp.bottomMargin = dp(4 * s); stack.addView(ex, elp); stack.addView(row); }
+            content = stack;
+            win = stack;
+        }
         if (tvB) {
             // B: cień pod paskiem – okno większe o margines na cień (od strony środka ekranu)
             Tv.shadow(row, rad, 0, false);
             android.widget.FrameLayout f = new android.widget.FrameLayout(ctx);
             f.setClipChildren(true);
             f.setPadding(dp(8), dir < 0 ? 0 : dp(8), dp(8), dir < 0 ? dp(8) : 0);
-            f.addView(row);
+            f.addView(content);
             win = f;
             final android.widget.LinearLayout r0 = row;
             row.postDelayed(() -> { if (!hidingRows.contains(r0)) r0.setElevation(4 * dens); }, 560);
         }
-        if (tv) win.setTag(new Object[]{badge, tx, dir});
+        if (tv) win.setTag(new Object[]{badge, tx, dir, ex});
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -309,14 +394,28 @@ final class Belka {
                 ticker = win;
                 Tv.slideIn(badge, 0, dir, 0, null);
                 Tv.reveal(tx, 170);
+                if (ex != null) Tv.reveal(ex, 330);
             } else {
-                row.setAlpha(0f);
-                wm.addView(row, lp);
-                ticker = row;
-                row.animate().alpha(1f).setDuration(250).start();
+                win.setAlpha(0f);
+                wm.addView(win, lp);
+                ticker = win;
+                win.animate().alpha(1f).setDuration(250).start();
             }
-        } catch (Exception ex) { tickerBusy = false; return; }
-        main.postDelayed(nextEv, events.isEmpty() ? 6000 : 3500);
+        } catch (Exception exc) { tickerBusy = false; return; }
+        // od 4.09: na końcu wyświetlania na zielono to, co powyżej średniej; błysk punktów przy przebiciu średniej (bez napisu)
+        @SuppressWarnings("unchecked") final java.util.List<String> hl = e.length > 3 ? (java.util.List<String>) e[3] : null;
+        final String flash = e.length > 4 ? (String) e[4] : null;
+        final View shownWin = win;
+        if (flash != null) {
+            java.util.List<String> one = java.util.Collections.singletonList(flash);
+            for (int k = 0; k < 4; k++) {
+                final boolean on = k % 2 == 0;
+                main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, one, on); }, 700 + k * 260L);
+            }
+        }
+        if (hl != null && !hl.isEmpty())
+            main.postDelayed(() -> { if (ticker == shownWin) greenParts(tx, hl, true); }, flash != null ? 2900 : 3000);
+        main.postDelayed(nextEv, extra != null ? (events.isEmpty() ? 8000 : 6000) : events.isEmpty() ? 6000 : 3500);
     }
 
     // ---------- tablica statystyk zespołów na przerwie ----------
