@@ -1,5 +1,10 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.21 – 22.12.2026: jednakowe pionowe kreski między statystykami
+- Michał (podgląd `podglad-tv/kreski-jasnosc.*`): zwykły pasek zamiast znaku „|” ma pionowe kreski jak belka ze średnimi; wszędzie kreski
+  2 dp, 50% bieli, od góry do dołu belki (`Belka.segBox`, `SEP_C/SEP_W`). Tekst w nagraniu (`ticker`) nadal z „|”.
+- Sprawdzić: długie paski (faule z BONUS, rekordy) – czy nic nie ucięte; wygląd w stylach dotychczasowy/kontrast.
+
 ## 4.20 – 21.12.2026: średnie pod wartościami, oddzielone cienką przezroczystą linią
 - Michał: „AVG” na końcu paska to za dużo tekstu – wracają kolumny. Zatwierdzony podgląd `podglad-tv/srednie-jedna-belka-linia.*`:
   jedna belka, plakietka na całą wysokość, u góry nazwisko i wartości z meczu w kolumnach, pod cienką przezroczystą linią (2 dp)

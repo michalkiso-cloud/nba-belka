@@ -216,6 +216,41 @@ final class Belka {
 
     static final int AVG_GREEN = 0xFF3DDC84, AVG_DARK = 0xFF0B1F12;
 
+    /** Od 4.21 (Michał 22.12.2026, podgląd kreski-jasnosc): pionowe kreski między statystykami – 2 dp, 50% bieli, na całą wysokość. */
+    static final int SEP_C = 0x80FFFFFF;
+    static int SEP_W(float dens) { return Math.max(2, Math.round(2 * dens)); }
+
+    /**
+     * Od 4.21: zwykły pasek – zamiast znaku „|” kawałki tekstu oddzielone pionowymi kreskami od góry do dołu belki.
+     * Zwraca pudełko o stałej szerokości (getMinimumWidth), styl tekstu jak tx.
+     */
+    private android.widget.LinearLayout segBox(android.widget.TextView tx, String text, float s, float dens, int barH) {
+        String[] parts = text.split("  \\|  ");
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        int pad = dp(12 * s), sepW = SEP_W(dens), total = 0;
+        float size = tx.getTextSize();
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                View sep = new View(ctx);
+                sep.setBackgroundColor(SEP_C);
+                box.addView(sep, new android.widget.LinearLayout.LayoutParams(sepW, barH));
+                total += sepW;
+            }
+            CharSequence cs = i == 0 && Tv.on(ctx) ? Tv.barText(ctx, parts[i]) : parts[i];
+            android.widget.TextView v = copyText(tx, cs, size);
+            v.setGravity(Gravity.CENTER_VERTICAL);
+            int pl = i == 0 ? tx.getPaddingLeft() : pad, pr = i == parts.length - 1 ? tx.getPaddingRight() : pad;
+            v.setPadding(pl, 0, pr, 0);
+            int w = (int) Math.ceil(android.text.Layout.getDesiredWidth(cs, v.getPaint())) + pl + pr + dp(2);
+            box.addView(v, new android.widget.LinearLayout.LayoutParams(w, barH));
+            total += w;
+        }
+        box.setMinimumWidth(total);
+        return box;
+    }
+
     /**
      * Od 4.20 (Michał 21.12.2026, podgląd srednie-jedna-belka-linia): część belki za plakietką w dwóch wierszach – u góry nazwisko
      * i wartości z meczu w kolumnach, pod cienką przezroczystą linią „SEASON AVG” i średnie z sezonu, każda pod swoją kolumną
@@ -231,8 +266,8 @@ final class Belka {
         int gap = Math.max(1, Math.round(2 * dens));
         int topH = Math.round((barH - gap) * 0.56f), botH = barH - gap - topH;
         float size = tx.getTextSize();
-        int colPad = dp(10 * s), inPad = dp(4 * s), sepW = Math.max(1, Math.round(dens)), endPad = dp(6 * s);
-        int sepC = pill || hc ? 0x40FFFFFF : 0x4DFFFFFF;
+        int colPad = dp(10 * s), inPad = dp(4 * s), sepW = SEP_W(dens), endPad = dp(6 * s);
+        int sepC = SEP_C; // 4.21: jednakowe kreski 2 dp, 50% bieli (Michał)
 
         android.widget.TextView name = copyText(tx, Tv.on(ctx) ? Tv.barText(ctx, (String) data[0]) : (String) data[0], size);
         android.widget.TextView lab = copyText(tx, label, size * 0.66f);
@@ -441,6 +476,20 @@ final class Belka {
                 bw = box.getMinimumWidth();
             }
             ptsView = (android.widget.TextView) box.getTag();
+            row.addView(box, new android.widget.LinearLayout.LayoutParams(bw, barH));
+            txv = box;
+        } else if (((String) e[1]).contains("  |  ")) {
+            // 4.21: kawałki z pionowymi kreskami na całą wysokość (zamiast „|”)
+            android.widget.LinearLayout box = segBox(tx, (String) e[1], s, dens, barH);
+            int bw = box.getMinimumWidth();
+            if (bw > maxText) {
+                tx.setTextSize(TypedValue.COMPLEX_UNIT_PX, tx.getTextSize() * maxText / (float) bw);
+                box = segBox(tx, (String) e[1], s * maxText / (float) bw, dens, barH);
+                bw = box.getMinimumWidth();
+            }
+            box.setBackground(tx.getBackground());
+            if (pill) ((PillRow) row).setPill(glass ? Tv.glassPanel(dens, new float[]{rad, rad, rad, rad}, 0)
+                    : Tv.flat(Tv.mSurf(ctx), new float[]{rad, rad, rad, rad}), badge, box);
             row.addView(box, new android.widget.LinearLayout.LayoutParams(bw, barH));
             txv = box;
         } else row.addView(tx, new android.widget.LinearLayout.LayoutParams((int) Math.ceil(tw), barH));
