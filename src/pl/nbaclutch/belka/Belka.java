@@ -217,7 +217,7 @@ final class Belka {
     static final int AVG_GREEN = 0xFF3DDC84, AVG_DARK = 0xFF0B1F12;
 
     /** Od 4.21 (Michał 22.12.2026, podgląd kreski-jasnosc): pionowe kreski między statystykami – 2 dp, 50% bieli, na całą wysokość. */
-    static final int SEP_C = 0x80FFFFFF;
+    static final int SEP_C = 0xB3FFFFFF; // 4.23: 70% bieli na próbę (Michał; 4.22 = 50%)
     static int SEP_W(float dens) { return Math.max(1, Math.round(dens)); } // 4.22: z powrotem 1 dp (Michał: cieńsze lepiej wyglądały)
 
     /**

@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.23 – 22.12.2026: kreski 70% bieli (na próbę)
+- Michał chce zobaczyć kreski 70% bieli na TV (1 dp jak w 4.22). Jeśli gorzej – wrócić do 4.22 (50%).
+
 ## 4.22 – 22.12.2026: kreski z powrotem cienkie (1 dp)
 - Michał: cieńsze kreski lepiej wyglądały – 1 dp; jasność 50% bieli i wysokość od góry do dołu zostają (z 4.21).
 
