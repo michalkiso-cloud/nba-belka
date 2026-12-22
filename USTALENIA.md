@@ -66,3 +66,9 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Średnie z meczów sprzed oglądanego (oglądanie po czasie – średnia ESPN „na dziś” zawierałaby ten i późniejsze mecze).
 - Błysk przy przebiciu średniej: Michał chciał BEZ napisu „powyżej średniej”.
 - 4.18: belka przy ostatniej akcji z punktami zawodnika odrzucona – zdradza, że zawodnik już nie zdobędzie punktów (Michał).
+
+## Nowy wygląd – temat zamknięty (22.12.2026)
+- Michał obejrzał podglądy i żadnego nie wybrał: nowe-pomysly (mini boisko, kreska do średniej, kropki rzutów, wiersz ze składu, koszulka),
+  nowe-style-statystyki (ukos, pełny kolor stroju, jasna karta, tablica diodowa), ukos-dwa-wiersze, belka-3d, material-3d, bez-belki.
+- Grafiki z transmisji NBA mu się nie podobają. Zostają obecne style. Nie wracać do tematu bez prośby Michała.
+- Propozycje nowych statystyk (seria drużyny, celne z rzędu, punkty w kwarcie, duet, odległość, koniec przestoju) – bez decyzji, nie wdrożone.
