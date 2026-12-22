@@ -1,5 +1,8 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.22 – 22.12.2026: kreski z powrotem cienkie (1 dp)
+- Michał: cieńsze kreski lepiej wyglądały – 1 dp; jasność 50% bieli i wysokość od góry do dołu zostają (z 4.21).
+
 ## 4.21 – 22.12.2026: jednakowe pionowe kreski między statystykami
 - Michał (podgląd `podglad-tv/kreski-jasnosc.*`): zwykły pasek zamiast znaku „|” ma pionowe kreski jak belka ze średnimi; wszędzie kreski
   2 dp, 50% bieli, od góry do dołu belki (`Belka.segBox`, `SEP_C/SEP_W`). Tekst w nagraniu (`ticker`) nadal z „|”.

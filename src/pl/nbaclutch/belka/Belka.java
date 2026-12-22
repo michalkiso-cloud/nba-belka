@@ -218,7 +218,7 @@ final class Belka {
 
     /** Od 4.21 (Michał 22.12.2026, podgląd kreski-jasnosc): pionowe kreski między statystykami – 2 dp, 50% bieli, na całą wysokość. */
     static final int SEP_C = 0x80FFFFFF;
-    static int SEP_W(float dens) { return Math.max(2, Math.round(2 * dens)); }
+    static int SEP_W(float dens) { return Math.max(1, Math.round(dens)); } // 4.22: z powrotem 1 dp (Michał: cieńsze lepiej wyglądały)
 
     /**
      * Od 4.21: zwykły pasek – zamiast znaku „|” kawałki tekstu oddzielone pionowymi kreskami od góry do dołu belki.
