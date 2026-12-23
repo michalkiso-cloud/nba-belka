@@ -1,6 +1,6 @@
 NBA LockerVision — stroje meczowe w sezonie zasadniczym 2026/27
 Źródło https://lockervision.nba.com/schedule
-Stan harmonogramu na 2026-12-13 (aktualizacja automatyczna)
+Stan harmonogramu na 2026-12-23 (aktualizacja automatyczna)
 1230 meczów od 20 października 2026 r. do 11 kwietnia 2027 r.
 Daty i godziny podano według czasu wschodniego USA (ET).
 Przypisania strojów w przyszłych meczach mogą się zmienić.
@@ -603,8 +603,8 @@ Data (ET) | Godzina (ET) | ID meczu | Goście | Strój gości | Gospodarze | Str
 2027-01-12 | 20:00 | 0022600573 | Dallas Mavericks | Association Edition | Memphis Grizzlies | Icon Edition | dallas-mavericks/DAL_association-edition.jpg | memphis-grizzlies/MEM_icon-edition.jpg
 2027-01-12 | 20:00 | 0022600574 | Denver Nuggets | Association Edition | Milwaukee Bucks | Icon Edition | denver-nuggets/DEN_association-edition.jpg | milwaukee-bucks/MIL_icon-edition.jpg
 2027-01-12 | 21:00 | 0022600575 | Chicago Bulls | Icon Edition | Utah Jazz | Association Edition | chicago-bulls/CHI_icon-edition.jpg | utah-jazz/UTA_association-edition.jpg
-2027-01-12 | 22:00 | 0022600576 | Orlando Magic | Icon Edition | Portland Trail Blazers | Association Edition | orlando-magic/ORL_icon-edition.jpg | portland-trail-blazers/POR_association-edition.jpg
-2027-01-12 | 23:00 | 0022600577 | Sacramento Kings | Statement Edition | Golden State Warriors | Association Edition | sacramento-kings/SAC_statement-edition.jpg | golden-state-warriors/GSW_association-edition.jpg
+2027-01-12 | 22:00 | 0022600577 | Sacramento Kings | Statement Edition | Golden State Warriors | Association Edition | sacramento-kings/SAC_statement-edition.jpg | golden-state-warriors/GSW_association-edition.jpg
+2027-01-12 | 23:00 | 0022600576 | Orlando Magic | Icon Edition | Portland Trail Blazers | Association Edition | orlando-magic/ORL_icon-edition.jpg | portland-trail-blazers/POR_association-edition.jpg
 2027-01-13 | 19:00 | 0022600578 | Cleveland Cavaliers | Statement Edition | Atlanta Hawks | Association Edition | cleveland-cavaliers/CLE_statement-edition.jpg | atlanta-hawks/ATL_association-edition.jpg
 2027-01-13 | 19:00 | 0022600579 | New York Knicks | Statement Edition | Boston Celtics | Icon Edition | new-york-knicks/NYK_statement-edition.jpg | boston-celtics/BOS_icon-edition.jpg
 2027-01-13 | 19:00 | 0022600580 | Milwaukee Bucks | Statement Edition | Indiana Pacers | Statement Edition | milwaukee-bucks/MIL_statement-edition.jpg | indiana-pacers/IND_statement-edition.jpg
