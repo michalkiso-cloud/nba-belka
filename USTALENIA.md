@@ -72,3 +72,12 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
   nowe-style-statystyki (ukos, pełny kolor stroju, jasna karta, tablica diodowa), ukos-dwa-wiersze, belka-3d, material-3d, bez-belki.
 - Grafiki z transmisji NBA mu się nie podobają. Zostają obecne style. Nie wracać do tematu bez prośby Michała.
 - Propozycje nowych statystyk (seria drużyny, celne z rzędu, punkty w kwarcie, duet, odległość, koniec przestoju) – bez decyzji, nie wdrożone.
+
+## Uwagi ChatGPT (26.12.2026) – co pominięte i dlaczego
+- Błędy z jego listy poprawione w 4.24. Pozostałe pomysły:
+- Kolejka paska z priorytetami i maksymalnym wiekiem: na razie nie – symulacja na 13 nagraniach (214 pasków): 14 czekało > 5 s, 1 > 10 s, żaden nie przepadł.
+- Ocena pewności synchronizacji: nie teraz – belka już odrzuca niepewne dopasowania i ponawia próbę.
+- Uczenie się opóźnienia transmisji: nie teraz – panel Stats ustawia czas od nowa po długich przerwach.
+- Tryb Clutch: odradzony – przy błędzie synchronizacji zdradzałby wyrównaną końcówkę.
+- Na później (4.25+): podgląd przykładowych pasków bez meczu; nie rysować składu od nowa, gdy piątka się nie zmieniła
+  (na żywo przy nazwiskach nie ma punktów ani fauli, więc aktualizacja pojedynczych liczb nie ma sensu).

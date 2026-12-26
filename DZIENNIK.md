@@ -1,5 +1,18 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.24 – 26.12.2026: poprawki błędów (uwagi ChatGPT sprawdzone w kodzie), wygląd bez zmian
+- Wyłącznik „Belka” zatrzymuje wszystko: składy nie wracają przy następnej akcji, bez synchronizacji, klawiszy, paska, tablic i nagrania;
+  Guide działa wtedy jak zwykły przycisk Sony. Po włączeniu belka od nowa odczytuje bieżący mecz (`BelkaService.resend`).
+- Strzałka w górę przy niewidocznych przyciskach odtwarzacza: najwyżej 3 razy z rzędu (wcześniej bez końca; w nagraniu 4.01 było 6 co 1,5 s).
+- Kroki na panelu zaplanowane przed zmianą meczu, przewinięciem w przerwie lub Guide już się nie wykonują (`Live.later/cancelOps`).
+- Przewinięcie (też na żywo) od razu usuwa pasek, kolejkę i tablicę (`clearScreenInfo`).
+- Zmiana meczu: znika tablica „KONIEC MECZU” i pasek poprzedniego; spóźniona odpowiedź ESPN o poprzednim meczu przepada także,
+  gdy nowy skład jest z pamięci; przytrzymanie Guide nie cofa do poprzedniego meczu.
+- Błąd pobierania przebiegu z ESPN: ponowienie po 5, 15, 30, potem co 60 s (wcześniej co sekundę).
+- Testy w symulatorze Androida (Robolectric, poza repo): 9 scenariuszy – w 4.24 wszystkie dobrze, w 4.23 żaden. Nie sprawdzone na TV.
+- Sprawdzić na TV: wyłączenie i włączenie belki w trakcie meczu, przewinięcie przy widocznym pasku i tablicy, przejście od razu do innego meczu,
+  czy panel Stats otwiera się jak dotąd (start meczu, przerwy, Guide).
+
 ## 4.23 – 22.12.2026: kreski 70% bieli (na próbę)
 - Michał chce zobaczyć kreski 70% bieli na TV (1 dp jak w 4.22). Jeśli gorzej – wrócić do 4.22 (50%).
 

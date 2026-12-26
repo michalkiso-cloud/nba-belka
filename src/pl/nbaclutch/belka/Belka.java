@@ -88,6 +88,7 @@ final class Belka {
     /** normal = zwykły bieg meczu (nie synchronizacja/przeskok) – tylko wtedy podświetlamy zmiany zawodników. */
     void setLive(Espn.Lineup l, boolean normal) {
         main.post(() -> {
+            if (!Prefs.enabled(ctx)) { liveLineup = null; return; } // wyłączona belka nie wraca przy następnej akcji (4.24)
             if (l != null) markSubs(liveLineup, l, normal && Tv.on(ctx));
             liveLineup = l;
             if (lineup == null || !sessionAlive) return;
@@ -147,7 +148,7 @@ final class Belka {
     void event(Espn.Team t, String text, Object cells, java.util.List<String> hl, String flash) {
         Recorder.log("ticker", "team", t.abbr, "text", text);
         main.post(() -> {
-            if (!sessionAlive || !canOverlay()) return;
+            if (!sessionAlive || !Prefs.enabled(ctx) || !canOverlay()) return;
             while (events.size() > 4) events.poll(); // nie zalegaj – liczy się bieżąca akcja
             events.add(new Object[]{t, text, cells, hl, flash});
             if (!tickerBusy) nextEvent();
@@ -576,7 +577,7 @@ final class Belka {
                    java.util.List<String> lineA, java.util.List<String> lineH, long ms, boolean compact) {
         Recorder.log("board", "title", title);
         main.post(() -> {
-            if (!sessionAlive || !canOverlay()) return;
+            if (!sessionAlive || !Prefs.enabled(ctx) || !canOverlay()) return;
             hideBreakStats();
             float sd = ctx.getResources().getDisplayMetrics().density;
             int st = Tv.style(ctx); boardStyle = st;
@@ -726,6 +727,12 @@ final class Belka {
         if (ticker != null) { try { wm.removeView(ticker); } catch (Exception ignored) { } ticker = null; }
     }
 
+    /** Pasek zdarzeń z kolejką i tablica statystyk znikają od razu (przewinięcie nagrania, od 4.24). */
+    void clearInfo() {
+        clearTicker();
+        hideBreakStats();
+    }
+
     private Espn.Lineup shown() {
         return liveLineup != null && lineup != null && liveLineup.game == lineup.game ? liveLineup : lineup;
     }
@@ -779,6 +786,7 @@ final class Belka {
                 lineup = null;
                 wasPlaying = false;
                 hideBar();
+                clearInfo(); // tablica „KONIEC MECZU” / pasek poprzedniego meczu (4.24)
                 main.removeCallbacks(noMetadata);
                 resolve(key, title, subtitle);
             }
@@ -794,7 +802,7 @@ final class Belka {
     }
 
     private void updateVisibility() {
-        if (lineup == null || !sessionAlive) return;
+        if (lineup == null || !sessionAlive || !Prefs.enabled(ctx)) return;
         boolean playing = isPlaying(curState);
         int secs = Prefs.MODE_SECONDS[Prefs.mode(ctx)];
         if (liveLineup != null && shown() == liveLineup) {
@@ -817,9 +825,9 @@ final class Belka {
     // ================== rozpoznanie meczu ==================
 
     private void resolve(String key, String title, String subtitle) {
+        final int gen = ++generation; // przed pamięcią podręczną: spóźniona odpowiedź o poprzednim meczu przepada (4.24)
         Espn.Lineup cached = cache.get(key);
         if (cached != null) { setLineup(cached); return; }
-        final int gen = ++generation;
         final LocalDate date = Espn.parseDate(subtitle) != null ? Espn.parseDate(subtitle) : LocalDate.now();
         int at = title.indexOf(" @ ");
         if (at < 0) at = title.indexOf(" at ");
@@ -888,6 +896,7 @@ final class Belka {
 
     /** fromApp = wywołane z ekranu aplikacji (podgląd), a nie przez brak dopasowania. */
     void openPicker(LocalDate date, boolean fromApp) {
+        if (!fromApp && !Prefs.enabled(ctx)) return;
         if (!canOverlay()) { status = "Brak zgody na nakładkę (SYSTEM_ALERT_WINDOW)"; return; }
         closePicker();
         final int gen = generation;
@@ -1137,7 +1146,13 @@ final class Belka {
     }
 
     void disable() {
-        main.post(() -> { hideBar(); closePicker(); });
+        main.post(() -> {
+            main.removeCallbacks(noMetadata);
+            liveLineup = null;
+            clearInfo();
+            hideBar();
+            closePicker();
+        });
     }
 
     boolean canOverlay() { return Settings.canDrawOverlays(ctx); }

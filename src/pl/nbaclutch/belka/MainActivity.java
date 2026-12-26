@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
         bEnabled = button(v -> {
             boolean now = !Prefs.enabled(this);
             Prefs.setEnabled(this, now);
-            if (!now) Belka.get(this).disable();
+            if (!now) Belka.get(this).disable(); else BelkaService.resend();
             refresh();
         });
         bMode = button(v -> { Prefs.cycle(this, "mode", Prefs.MODE_LABELS.length); refresh(); });
