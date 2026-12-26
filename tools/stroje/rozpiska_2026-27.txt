@@ -1,6 +1,6 @@
 NBA LockerVision — stroje meczowe w sezonie zasadniczym 2026/27
 Źródło https://lockervision.nba.com/schedule
-Stan harmonogramu na 2026-12-23 (aktualizacja automatyczna)
+Stan harmonogramu na 2026-12-26 (aktualizacja automatyczna)
 1230 meczów od 20 października 2026 r. do 11 kwietnia 2027 r.
 Daty i godziny podano według czasu wschodniego USA (ET).
 Przypisania strojów w przyszłych meczach mogą się zmienić.
@@ -623,7 +623,7 @@ Data (ET) | Godzina (ET) | ID meczu | Goście | Strój gości | Gospodarze | Str
 2027-01-14 | 22:00 | 0022600592 | Los Angeles Clippers | Association Edition | Sacramento Kings | Icon Edition | los-angeles-clippers/LAC_association-edition.jpg | sacramento-kings/SAC_icon-edition.jpg
 2027-01-15 | 19:00 | 0022600593 | Golden State Warriors | Association Edition | Atlanta Hawks | Statement Edition | golden-state-warriors/GSW_association-edition.jpg | atlanta-hawks/ATL_statement-edition.jpg
 2027-01-15 | 19:00 | 0022600594 | Phoenix Suns | Statement Edition | Indiana Pacers | Statement Edition | phoenix-suns/PHX_statement-edition.jpg | indiana-pacers/IND_statement-edition.jpg
-2027-01-15 | 19:30 | 0022600595 | Miami Heat | Association Edition | Toronto Raptors | Statement Edition | miami-heat/MIA_association-edition.jpg | toronto-raptors/TOR_statement-edition.jpg
+2027-01-15 | 19:30 | 0022600595 | Miami Heat | Association Edition | Toronto Raptors | City Edition | miami-heat/MIA_association-edition.jpg | toronto-raptors/TOR_city-edition.jpg
 2027-01-15 | 20:00 | 0022600596 | Cleveland Cavaliers | Association Edition | Milwaukee Bucks | Statement Edition | cleveland-cavaliers/CLE_association-edition.jpg | milwaukee-bucks/MIL_statement-edition.jpg
 2027-01-15 | 20:00 | 0022600597 | Utah Jazz | Association Edition | Oklahoma City Thunder | City Edition | utah-jazz/UTA_association-edition.jpg | oklahoma-city-thunder/OKC_city-edition.jpg
 2027-01-15 | 20:30 | 0022600598 | Washington Wizards | Statement Edition | Houston Rockets | City Edition | washington-wizards/WAS_statement-edition.jpg | houston-rockets/HOU_city-edition.jpg
