@@ -76,6 +76,15 @@ def sklep():
     return {k: v['bg'] for k, v in json.load(open(f, encoding='utf-8')).items() if not k.startswith('_')}
 
 
+def sprany(lv, zm):
+    """Pomiar ze zdjęcia „sprany”: ciemny, mocny kolor wyszedł szarawy (odblask na materiale).
+    Ten sam odcień co LV (±30°), ale nasycenie niższe o > 0,2 i kolor ciemny (V < 0,5) – np. PHX Icon
+    zmierzony #3f3b60 zamiast fioletu Suns. Takie pomiary pomijamy i bierzemy norm() ×1,5 (Michał, 27.12.2026)."""
+    (h1, s1, v1), (h2, s2, v2) = [colorsys.rgb_to_hsv(*[int(x[i:i + 2], 16) / 255 for i in (0, 2, 4)]) for x in (lv, zm)]
+    dh = abs(h1 - h2) * 360
+    return s1 >= 0.3 and v2 < 0.5 and s1 - s2 > 0.2 and min(dh, 360 - dh) <= 30
+
+
 def _lab(h):
     """sRGB 'rrggbb' → CIE Lab (D65)."""
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -135,10 +144,14 @@ def main():
     if img_dir:
         json.dump(raw, open(os.path.join(HERE, 'colors.json'), 'w'), indent=0)
     shop = sklep()
+    odrz = {k for k, v in raw.items() if k in shop and sprany(v['bg'], shop[k])}
+    for k in sorted(odrz):
+        print('pomiar odrzucony (sprany):', k, raw[k]['bg'], '->', shop[k], '; zamiast tego ×1,5:', norm(raw[k]['bg']))
+    shop = {k: v for k, v in shop.items() if k not in odrz}
     # białe zawsze czysta biel f4f4f4, także gdy pomiar sklepu wyszedł lekko niebieskawy (decyzja Michała 20.12.2026)
     # bez pomiaru: przewidywanie z par LV→zdjęcie (z_pomiarow), a gdy par za mało – dawne norm() ×1,5
     pary = [(_lab(v['bg']), _lab(shop[k])) for k, v in raw.items() if k in shop and norm(v['bg']) != 'f4f4f4']
-    cols = {k: {'bg': 'f4f4f4' if norm(v['bg']) == 'f4f4f4' else (shop.get(k) or z_pomiarow(v['bg'], pary)), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
+    cols = {k: {'bg': 'f4f4f4' if norm(v['bg']) == 'f4f4f4' else (shop.get(k) or (norm(v['bg']) if k in odrz else z_pomiarow(v['bg'], pary))), 'fg': norm(v['fg'], True) if v['fg'] else None} for k, v in raw.items()}
     json.dump(cols, open(os.path.join(HERE, 'colors_norm.json'), 'w'), indent=0)
     lines, missing = [], set()
     for ln in open(plan, encoding='utf-8'):

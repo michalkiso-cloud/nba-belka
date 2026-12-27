@@ -1,5 +1,11 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## Stroje: odrzucone „sprane” pomiary – 27.12.2026 (bez nowego APK)
+- Michał: PHX Icon na belce nie ma koloru koszulki. Pomiar ze zdjęcia dał #3f3b60 (szary fiolet), ×1,5 z LV daje #1d1352 ≈ fiolet Suns #1d1160.
+- `generuj_stroje.py`: `sprany()` pomija pomiar, gdy ten sam odcień co LV (±30°), nasycenie niższe o > 0,2 i kolor ciemny (V < 0,5);
+  wtedy norm() ×1,5. Odrzucone 9: CHA Statement, DAL Statement, LAC Icon, LAL Statement, LAL Specter, MEM City, PHX Icon, UTA Icon, WAS Statement.
+- Sprawdzić na TV (przycisk „Pobierz stroje teraz”): fiolety PHX/CHA/LAL/UTA i granaty DAL/LAC/MEM/WAS.
+
 ## 4.23 – 22.12.2026: kreski 70% bieli (na próbę)
 - Michał chce zobaczyć kreski 70% bieli na TV (1 dp jak w 4.22). Jeśli gorzej – wrócić do 4.22 (50%).
 

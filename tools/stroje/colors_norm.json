@@ -72,7 +72,7 @@
 "fg": "f4f4f4"
 },
 "CHA_statement-edition": {
-"bg": "3d3461",
+"bg": "1d1352",
 "fg": "f4f4f4"
 },
 "CHI_association-edition": {
@@ -120,7 +120,7 @@
 "fg": "ccd3f4"
 },
 "DAL_statement-edition": {
-"bg": "232637",
+"bg": "072349",
 "fg": "f4f4f4"
 },
 "DEN_association-edition": {
@@ -228,7 +228,7 @@
 "fg": "ffd8d0"
 },
 "LAC_icon-edition": {
-"bg": "282b39",
+"bg": "072349",
 "fg": "ff3155"
 },
 "LAC_statement-edition": {
@@ -248,11 +248,11 @@
 "fg": "a376c1"
 },
 "LAL_nba-specter-edition": {
-"bg": "323033",
+"bg": "352358",
 "fg": "ffc42b"
 },
 "LAL_statement-edition": {
-"bg": "442b70",
+"bg": "350082",
 "fg": "fff0cb"
 },
 "MEM_association-edition": {
@@ -260,7 +260,7 @@
 "fg": "5e6988"
 },
 "MEM_city-edition": {
-"bg": "282b3c",
+"bg": "07244c",
 "fg": "f4f4f4"
 },
 "MEM_icon-edition": {
@@ -416,7 +416,7 @@
 "fg": "ffa062"
 },
 "PHX_icon-edition": {
-"bg": "3f3b60",
+"bg": "1d1352",
 "fg": "f4f4f4"
 },
 "PHX_statement-edition": {
@@ -504,7 +504,7 @@
 "fg": "f4f4f4"
 },
 "UTA_icon-edition": {
-"bg": "44256a",
+"bg": "350081",
 "fg": "e2ccff"
 },
 "UTA_statement-edition": {
@@ -524,7 +524,7 @@
 "fg": "f4f4f4"
 },
 "WAS_statement-edition": {
-"bg": "1f2434",
+"bg": "002f6a",
 "fg": "ff2a4e"
 }
 }

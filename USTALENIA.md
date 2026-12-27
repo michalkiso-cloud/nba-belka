@@ -46,6 +46,8 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
   (`tools/stroje/kolory_sklep.json`), dla pozostałych `z_pomiarow()` (od 20.12.2026; analiza 82 par LV→zdjęcie: odcień LV zachowany, jasność i nasycenie zaniżone nierówno, LV daje ten sam kolor różnym strojom – brak jednego „filtra”; kNN ΔE 5,4 vs ×1,5 12,3). Od sezonu 2027-28 mierzyć WSZYSTKIE stroje (też białe i czarne).
   Sklep NBA blokuje automat z GitHub Actions („Access Denied”, 20.12) – nie obchodzić; workflow i skrypt pomiaru w Actions usunięte.
   Przeglądarka w chmurze Claude bywa niedostępna w zadaniach zaplanowanych – mierzyć w Chrome Michała (z Polski nbastore.eu).
+  27.12: zdjęcia ciemnych, mocnych kolorów (fiolety, granaty) potrafią wyjść „sprane” (PHX Icon #3f3b60 zamiast fioletu) –
+  generator pomija takie pomiary (`sprany()`) i bierze ×1,5. Przy nowych pomiarach porównywać nasycenie z LV.
 
 ## Pomysły odrzucone przez Michała
 - Polski komentarz z polskiej TV nałożony na League Pass – niewykonalne w praktyce.
