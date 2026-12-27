@@ -1,4 +1,4 @@
-# NBA Belka – podsumowanie projektu (stan: 22.12.2026, wersja 4.23)
+# NBA Belka – podsumowanie projektu (stan: 26.12.2026, wersja 4.24)
 
 Do wiedzy projektu „Belka NBA”. Kod jest w publicznym repozytorium **github.com/michalkiso-cloud/nba-belka**
 (gałąź `main`) – nie wklejać plików do czatu; w nowym czacie poprosić Claude o dołączenie repozytorium.
@@ -39,6 +39,8 @@ Tylko dane z ESPN – bez przybliżeń i własnych wyliczeń.
 - Challenge / analiza sędziów: faul i pudło z tego momentu nie pokazują się; kosz dopiero po wznowieniu.
 - **Guide** na pilocie: w przerwie = „gra ruszyła” (przytrzymanie cofa); poza przerwą = otwórz panel
   i zsynchronizuj. Ręczne otwarcie panelu pilotem też wymusza synchronizację.
+- Od 4.24: wyłącznik „Belka” zatrzymuje też synchronizację i klawisze; przewinięcie i zmiana meczu usuwają pasek i tablicę, a kroki
+  zaplanowane na panelu są kasowane (nowe opóźnione kroki w `Live` zawsze przez `later()`, nie `h.postDelayed`).
 - Nieudana próba w przerwie: ponowienie po 15 s, 1 min, 3 min, potem stop.
 - **Mecz w trakcie** (lub pełna transmisja do ok. 30 min po meczu – rozpoznawana po długości nagrania):
   odświeżanie ESPN co 15 s, przerwy bez panelu; odtwarzacz podaje pozycję 0 → własny zegar

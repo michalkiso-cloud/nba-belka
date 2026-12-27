@@ -36,7 +36,7 @@ public class GuideKeys extends AccessibilityService {
             return false; // klawisz działa normalnie
         }
         // tylko gdy w League Pass trwa mecz – poza tym Guide działa normalnie (przewodnik Sony)
-        if (!Belka.get(this).sessionAlive()) return false;
+        if (!Belka.get(this).sessionAlive() || !Prefs.enabled(this)) return false; // 4.24: ani przy wyłączonej belce
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             if (e.getRepeatCount() == 0) { downT = SystemClock.elapsedRealtime(); longFired = false; }
             else if (!longFired && SystemClock.elapsedRealtime() - downT >= 800) {

@@ -127,6 +127,12 @@ public class BelkaService extends NotificationListenerService
         push();
     }
 
+    /** Po ponownym włączeniu belki: podaj jej jeszcze raz bieżący mecz (mógł się zmienić, gdy była wyłączona) – od 4.24. */
+    static void resend() {
+        BelkaService s = inst;
+        if (s != null) s.push();
+    }
+
     private void push() {
         MediaController c = current;
         if (c == null) return;

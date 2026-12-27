@@ -27,6 +27,11 @@ final class Live {
     private Mode mode = Mode.TRACK;
     private Pbp pbp;
     private String loadingFor;
+    // od 4.24: po błędzie ESPN coraz rzadsze próby (wcześniej nawet co sekundę)
+    static final long[] LOAD_RETRY_MS = {5000, 15000, 30000, 60000};
+    private String loadFailedFor;
+    private int loadFails;
+    private long loadRetryAt;
     private long anchorPos = -1, anchorWall;
     private int anchorIdx;
     private long lastPos = -1, lastPosT;
@@ -72,12 +77,42 @@ final class Live {
 
     void start() { if (!running) { running = true; h.post(tick); } }
 
+    // od 4.24: numer bieżącej operacji na panelu – kroki zaplanowane przed cancelOps() już się nie wykonają
+    private int opGen;
+
+    private void later(Runnable r, long ms) {
+        final int g = opGen;
+        h.postDelayed(() -> { if (g == opGen) r.run(); }, ms);
+    }
+
+    /** Przerwij zaplanowane kroki (otwieranie panelu, klawisze, odczyty) – od 4.24. */
+    private void cancelOps() {
+        opGen++;
+        if (pollR != null) h.removeCallbacks(pollR);
+        pending.clear();
+        refining = false;
+        preGame = false;
+        userAbort = false;
+        switching = false;
+        panelGoneSince = 0;
+    }
+
+    /** Po przewinięciu: pasek, kolejka i tablica dotyczą innego miejsca nagrania – ukryj od razu (od 4.24). */
+    private void clearScreenInfo() {
+        boardUntil = 0;
+        finalShown = false;
+        Belka.get(ctx).clearInfo();
+    }
+
     /** Koniec sesji / zmiana meczu. */
     void reset() {
+        cancelOps();
+        closePanel();
+        undoIdx = null; undoPos = null; // Guide nie może cofnąć do stanu poprzedniego meczu (4.24)
+        boardUntil = 0; boardShownFor = -9;
         anchorPos = -1; mode = Mode.TRACK; shownIdx = -2; breakIdx = -1; lastPos = -1;
         nextSyncAt = 0;
         fails = 0;
-        refining = false;
         finalShown = false;
         rwPending = false; rwGaveUp = false;
         stableSince = SystemClock.elapsedRealtime();
@@ -86,7 +121,14 @@ final class Live {
 
     private void step() {
         Belka b = Belka.get(ctx);
-        if (!Prefs.live(ctx)) { if (!"wyłączony".equals(status)) { status = "wyłączony"; reset(); } return; }
+        if (!Prefs.live(ctx) || !Prefs.enabled(ctx)) { // od 4.24 także główny przełącznik „Belka”
+            if (!"wyłączony".equals(status)) {
+                status = "wyłączony";
+                reset();
+                if (Recorder.active()) { Recorder.log("disabled"); Recorder.stop(); }
+            }
+            return;
+        }
         Espn.Lineup lineup = b.lineup();
         if (lineup == null || !b.sessionAlive()) {
             if (Recorder.active()) { Recorder.log("sessionEnd"); Recorder.stop(); }
@@ -98,7 +140,8 @@ final class Live {
             return;
         }
         if (pbp == null || !pbp.gameId.equals(lineup.game.id)) {
-            if (!lineup.game.id.equals(loadingFor)) {
+            boolean waitRetry = lineup.game.id.equals(loadFailedFor) && SystemClock.elapsedRealtime() < loadRetryAt;
+            if (!lineup.game.id.equals(loadingFor) && !waitRetry) {
                 loadingFor = lineup.game.id;
                 pbp = null;
                 reset();
@@ -117,6 +160,7 @@ final class Live {
                         h.post(() -> {
                             if (!gid.equals(loadingFor)) return;
                             pbp = p;
+                            loadFailedFor = null; loadFails = 0;
                             // bez wyciętych przerw: mecz trwa albo odtwarzacz ma pełną transmisję (dostępną
                             // do ok. 30 min po meczu, zanim pojawi się „Full game” z wyciętymi przerwami)
                             long dur = BelkaService.durationMs();
@@ -129,7 +173,14 @@ final class Live {
                             Recorder.log("streamKind", "durationMs", dur, "gameSpanMs", span, "completed", p.completed, "uncut", liveSession);
                         });
                     } catch (Exception e) {
-                        h.post(() -> { status = "brak przebiegu meczu: " + e.getMessage(); loadingFor = null; nextSyncAt = SystemClock.elapsedRealtime() + 60000; });
+                        h.post(() -> {
+                            if (!gid.equals(loadingFor)) return; // spóźniony błąd innego meczu
+                            if (!gid.equals(loadFailedFor)) { loadFailedFor = gid; loadFails = 0; }
+                            long d = LOAD_RETRY_MS[Math.min(loadFails++, LOAD_RETRY_MS.length - 1)];
+                            loadRetryAt = SystemClock.elapsedRealtime() + d;
+                            loadingFor = null;
+                            status = "brak przebiegu meczu: " + e.getMessage() + " – ponowię za " + d / 1000 + " s";
+                        });
                     }
                 });
             }
@@ -156,7 +207,7 @@ final class Live {
                     BelkaService.setVirtual(true);
                     Recorder.log("virtualClock");
                     lastPos = -1; anchorPos = -1; nextSyncAt = 0;
-                    if (mode != Mode.TRACK) { closePanel(); pending.clear(); refining = false; mode = Mode.TRACK; }
+                    if (mode != Mode.TRACK) { cancelOps(); closePanel(); mode = Mode.TRACK; }
                     handledSeekKeyT = Keys.lastSeekKeyT;
                 }
             } else rawZeroSince = 0;
@@ -171,6 +222,7 @@ final class Live {
                 anchorPos = -1; fails = 0; nextSyncAt = now + 2500;
                 status = "przewinięto – ponowna synchronizacja";
                 Recorder.log("virtualSeek");
+                clearScreenInfo();
             }
         }
 
@@ -183,13 +235,12 @@ final class Live {
             } else if (Math.abs(jump) > 4000) {
                 lastPosJump = true;
                 Recorder.log("jump", "ms", jump, "mode", String.valueOf(mode));
+                clearScreenInfo();
                 if (mode == Mode.SYNC && !preGame) {
                     // trwa otwieranie panelu – dokończy się samo, potem ewentualnie ponowimy
                 } else if (mode == Mode.BREAK || mode == Mode.SYNC) {
                     // przewinięto w trakcie przerwy/synchronizacji/czekania na rzut sędziowski – od nowa
-                    preGame = false;
-                    refining = false;
-                    pending.clear();
+                    cancelOps();
                     closePanel();
                     mode = Mode.TRACK;
                     anchorPos = -1;
@@ -356,6 +407,7 @@ final class Live {
         rwPending = true; rwLagBefore = lag; rwPresses = n; rwKey = key;
         anchorPos = -1; fails = 0; nextSyncAt = now + dur + 2000;
         stableSince = now + dur;
+        clearScreenInfo();
         Recorder.log("liveRewind", "lagMs", lag, "backMs", back, "presses", n, "key", key, "stepMs", step);
         status = "za blisko transmisji na żywo – cofam o ok. " + Math.round(n * step / 1000.0) + " s";
     }
@@ -607,7 +659,12 @@ final class Live {
     // 7 = jak człowiek: strzałkami na „Stats” i OK
     private static final int[] VARIANTS = {7, 2, 1, 3, 0, 4, 5, 6};
 
+    /** Ile razy z rzędu pokazujemy przyciski odtwarzacza bez skutku, zanim uznamy próbę za nieudaną (4.24; wcześniej bez końca). */
+    static final int MAX_REVEALS = 3;
+    private int reveals;
+
     private void openPanel(int attempt, Done done) {
+        reveals = 0;
         PanelA11y a = PanelA11y.instance;
         if (a == null) { done.run(false); return; }
         if (a.isPanelOpen()) { done.run(true); return; } // np. otwarty ręcznie – czytamy od razu
@@ -618,7 +675,7 @@ final class Live {
     }
 
     private void waitControls(int n, int attempt, Done done) {
-        h.postDelayed(() -> {
+        later(() -> {
             PanelA11y b = PanelA11y.instance;
             if (b != null && b.controlsVisible()) tryVariants(0, attempt, done);
             else if (n < 6) waitControls(n + 1, attempt, done);
@@ -639,11 +696,15 @@ final class Live {
         if (k >= order.size()) { status = "nie udało się otworzyć „Stats” żadnym sposobem"; done.run(false); return; }
         int v = order.get(k);
         if (!a.controlsVisible()) {
+            if (a.isPanelOpen()) { done.run(true); return; } // panel otworzył się z opóźnieniem
+            if (reveals >= MAX_REVEALS) { status = "przyciski odtwarzacza się nie pokazują"; done.run(false); return; }
+            reveals++;
             // przyciski schowały się – pokaż je ponownie i kontynuuj od tego samego sposobu
             Keys.press(ctx, 19);
-            h.postDelayed(() -> tryVariants(k, attempt, done), 1500);
+            later(() -> tryVariants(k, attempt, done), 1500);
             return;
         }
+        reveals = 0;
         if (v == 7) {
             final int vv7 = v;
             status = "otwieram panel (pilotem)";
@@ -673,7 +734,7 @@ final class Live {
         if (userBusy()) { userAbort = true; done.run(false); return; } // nie walczymy z pilotem
         android.graphics.Rect st = a.rectOf(label), f = a.focusedRect();
         if (st == null) { done.run(false); return; }
-        if (f == null) { Keys.press(ctx, 19); h.postDelayed(() -> navigateTo(label, step + 1, done), 900); return; }
+        if (f == null) { Keys.press(ctx, 19); later(() -> navigateTo(label, step + 1, done), 900); return; }
         boolean small = f.width() < 900 && f.height() < 500; // nie cały ekran / cały panel
         if (small && f.contains(st.centerX(), st.centerY())) {
             Keys.press(ctx, 23);
@@ -687,7 +748,7 @@ final class Live {
         else if (f.centerX() < st.centerX()) key = 22; // w prawo
         else key = 21;                                // w lewo
         Keys.press(ctx, key);
-        h.postDelayed(() -> navigateTo(label, step + 1, done), 900);
+        later(() -> navigateTo(label, step + 1, done), 900);
     }
 
     /** Przełącza zakładkę drużyny: najpierw kliknięciem, a gdy nie zadziała – pilotem. Sprawdza efekt. */
@@ -695,13 +756,13 @@ final class Live {
         PanelA11y a = PanelA11y.instance;
         if (a == null) { done.run(false); return; }
         a.click(tab);
-        h.postDelayed(() -> {
+        later(() -> {
             if (switched(fromTeam)) { done.run(true); return; }
-            h.postDelayed(() -> {
+            later(() -> {
             if (switched(fromTeam)) { done.run(true); return; }
             navigateTo(tab, 0, ok -> {
                 if (!ok) { done.run(false); return; }
-                h.postDelayed(() -> done.run(switched(fromTeam)), 1200);
+                later(() -> done.run(switched(fromTeam)), 1200);
             });
             }, 700);
         }, 600);
@@ -716,7 +777,7 @@ final class Live {
     }
 
     private void waitOpen(int n, Runnable ok, Runnable fail) {
-        h.postDelayed(() -> {
+        later(() -> {
             PanelA11y a = PanelA11y.instance;
             if (a != null && a.isPanelOpen()) ok.run(); // pusty panel (przed meczem) też się liczy
             else if (n < 5) waitOpen(n + 1, ok, fail);
@@ -814,7 +875,7 @@ final class Live {
                 // mecz już trwał (coś było na belce) – panel po otwarciu bywa chwilę pusty, zanim się
                 // wczyta; to nie jest studio przed meczem (NOP–LAL 15.12: Guide → „czeka na rzut sędziowski”)
                 status = "czekam, aż panel się wczyta…";
-                h.postDelayed(() -> afterOpen(gap, tries + 1), 1000);
+                later(() -> afterOpen(gap, tries + 1), 1000);
                 return;
             }
             if (gap < 0 && pa != null && pa.read() == null) {
@@ -825,7 +886,7 @@ final class Live {
                     lastEmpty = searchStart;
                     firstFull = -1;
                     status = "szukam rzutu sędziowskiego…";
-                    h.postDelayed(() -> probe(searchStart + SEARCH_STEP), 1500);
+                    later(() -> probe(searchStart + SEARCH_STEP), 1500);
                     return;
                 }
                 waitTipoff();
@@ -871,7 +932,7 @@ final class Live {
         if (!BelkaService.seekTo(pos)) { endSearch(searchStart, "nie mogę przewinąć nagrania"); return; }
         status = "szukam rzutu sędziowskiego… (" + pos / 60000 + " min)";
         // panel zostaje otwarty – przewijanie przez odtwarzacz działa także przy nim
-        h.postDelayed(() -> {
+        later(() -> {
             PanelA11y a0 = PanelA11y.instance;
             final boolean[] rechecked = {false};
             final Runnable[] self = new Runnable[1];
@@ -883,7 +944,7 @@ final class Live {
                 if (!full && !rechecked[0]) {
                     // pusto – sprawdź jeszcze raz za chwilę, panel czasem wczytuje się dłużej
                     rechecked[0] = true;
-                    h.postDelayed(self[0], 1500);
+                    later(self[0], 1500);
                     return;
                 }
                 if (firstFull < 0) {
@@ -908,9 +969,9 @@ final class Live {
                     probe(back);
                 }
             };
-            Runnable check = () -> h.postDelayed(self[0], 3000); // panel potrzebuje chwili na wczytanie po przewinięciu
+            Runnable check = () -> later(self[0], 3000); // panel potrzebuje chwili na wczytanie po przewinięciu
             if (a0 != null && a0.isPanelOpen()) check.run();
-            else openPanel(0, ok -> { if (ok) h.postDelayed(check, 2000); else endSearch(lastEmpty, "nie udało się otworzyć panelu"); });
+            else openPanel(0, ok -> { if (ok) later(check, 2000); else endSearch(lastEmpty, "nie udało się otworzyć panelu"); });
         }, 3000);
     }
 
@@ -919,7 +980,7 @@ final class Live {
         ownSeekT = SystemClock.elapsedRealtime();
         BelkaService.seekTo(pos);
         status = msg;
-        h.postDelayed(() -> {
+        later(() -> {
             PanelA11y a = PanelA11y.instance;
             if (a != null && a.isPanelOpen()) { waitTipoff(); return; }
             closePanel();
@@ -952,7 +1013,7 @@ final class Live {
                 if (s == null) sawEmpty[0] = true;
                 if (s == null) {
                     if (SystemClock.elapsedRealtime() - start > 20 * 60000) { closePanel(); mode = Mode.TRACK; anchorPos = -1; nextSyncAt = SystemClock.elapsedRealtime() + 60000; return; }
-                    h.postDelayed(this, 700);
+                    later(this, 700);
                     return;
                 }
                 long pos = BelkaService.positionMs();
@@ -967,7 +1028,7 @@ final class Live {
                 status = "zsynchronizowano na rzucie sędziowskim";
             }
         };
-        h.postDelayed(r, 700);
+        later(r, 700);
     }
 
     /** Czy po akcji idx nikt nie ma jeszcze żadnej statystyki (początek meczu). */
@@ -1351,8 +1412,7 @@ final class Live {
                 if (i > g + 1 && pbp.wall[i] - pbp.wall[g + 1] > 20000) { r = i; break; }
             }
             if (r < 0) r = Math.min(g + 1, pbp.nPlays - 1);
-            pending.clear();
-            refining = false;
+            cancelOps();
             boardUntil = 0;
             Belka.get(ctx).hideBreakStats();
             closePanel();
@@ -1397,6 +1457,7 @@ final class Live {
             anchorPos = undoPos[1];
             int g = undoIdx[1];
             undoIdx = null;
+            if (g >= pbp.nPlays || anchorIdx >= pbp.nPlays) { anchorPos = -1; nextSyncAt = 0; guideMsg = "Guide: nie ma czego cofać"; return; }
             shownIdx = -2;
             show(g);
             startBreak(g);
