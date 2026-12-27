@@ -621,7 +621,7 @@
 2027-01-15|WSH|HOU|002f6a|ffffff||f4f4f4|10223a||Statement|City
 2027-01-15|SAC|POR|16181e|ffffff|3ca1ff|f2e3ce|10223a||City|City
 2027-01-15|ORL|LAC|f4f4f4|10223a||4184b8|ffffff||City|City
-2027-01-16|MIN|PHI|222326|ffffff|d7ffeb|f4f4f4|10223a||Statement|City
+2027-01-16|MIN|PHI|f4f4f4|10223a||233266|ffffff||Association|Icon
 2027-01-16|BKN|BOS|f4f4f4|10223a||202125|ffffff|8bc4a0|Association|Statement
 2027-01-16|DAL|NY|f4f4f4|10223a||232527|ffffff|ff9376|Association|City
 2027-01-16|CLE|MEM|f4f4f4|10223a||07244c|ffffff|f4f4f4|Association|City

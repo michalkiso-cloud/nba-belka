@@ -1,6 +1,6 @@
 NBA LockerVision — stroje meczowe w sezonie zasadniczym 2026/27
 Źródło https://lockervision.nba.com/schedule
-Stan harmonogramu na 2026-12-26 (aktualizacja automatyczna)
+Stan harmonogramu na 2026-12-27 (aktualizacja automatyczna)
 1230 meczów od 20 października 2026 r. do 11 kwietnia 2027 r.
 Daty i godziny podano według czasu wschodniego USA (ET).
 Przypisania strojów w przyszłych meczach mogą się zmienić.
@@ -629,7 +629,7 @@ Data (ET) | Godzina (ET) | ID meczu | Goście | Strój gości | Gospodarze | Str
 2027-01-15 | 20:30 | 0022600598 | Washington Wizards | Statement Edition | Houston Rockets | City Edition | washington-wizards/WAS_statement-edition.jpg | houston-rockets/HOU_city-edition.jpg
 2027-01-15 | 22:00 | 0022600599 | Sacramento Kings | City Edition | Portland Trail Blazers | City Edition | sacramento-kings/SAC_city-edition.jpg | portland-trail-blazers/POR_city-edition.jpg
 2027-01-15 | 22:30 | 0022600600 | Orlando Magic | City Edition | Los Angeles Clippers | City Edition | orlando-magic/ORL_city-edition.jpg | los-angeles-clippers/LAC_city-edition.jpg
-2027-01-16 | 12:30 | 0022600601 | Minnesota Timberwolves | Statement Edition | Philadelphia 76ers | City Edition | minnesota-timberwolves/MIN_statement-edition.jpg | philadelphia-76ers/PHI_city-edition.jpg
+2027-01-16 | 12:30 | 0022600601 | Minnesota Timberwolves | Association Edition | Philadelphia 76ers | Icon Edition | minnesota-timberwolves/MIN_association-edition.jpg | philadelphia-76ers/PHI_icon-edition.jpg
 2027-01-16 | 19:00 | 0022600602 | Brooklyn Nets | Association Edition | Boston Celtics | Statement Edition | brooklyn-nets/BKN_association-edition.jpg | boston-celtics/BOS_statement-edition.jpg
 2027-01-16 | 19:30 | 0022600603 | Dallas Mavericks | Association Edition | New York Knicks | City Edition | dallas-mavericks/DAL_association-edition.jpg | new-york-knicks/NYK_city-edition.jpg
 2027-01-16 | 20:00 | 0022600604 | Cleveland Cavaliers | Association Edition | Memphis Grizzlies | City Edition | cleveland-cavaliers/CLE_association-edition.jpg | memphis-grizzlies/MEM_city-edition.jpg
