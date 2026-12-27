@@ -9,7 +9,7 @@
 - Zmiana meczu: znika tablica „KONIEC MECZU” i pasek poprzedniego; spóźniona odpowiedź ESPN o poprzednim meczu przepada także,
   gdy nowy skład jest z pamięci; przytrzymanie Guide nie cofa do poprzedniego meczu.
 - Błąd pobierania przebiegu z ESPN: ponowienie po 5, 15, 30, potem co 60 s (wcześniej co sekundę).
-- Testy w symulatorze Androida (Robolectric, poza repo): 9 scenariuszy – w 4.24 wszystkie dobrze, w 4.23 żaden. Nie sprawdzone na TV.
+- Testy w symulatorze Androida (Robolectric, poza repo): 9 scenariuszy – w 4.24 wszystkie dobrze, w 4.23 żaden. Michał na TV (27.12): „działa”.
 - Sprawdzić na TV: wyłączenie i włączenie belki w trakcie meczu, przewinięcie przy widocznym pasku i tablicy, przejście od razu do innego meczu,
   czy panel Stats otwiera się jak dotąd (start meczu, przerwy, Guide).
 

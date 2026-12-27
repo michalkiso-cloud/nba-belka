@@ -94,7 +94,6 @@ Pliki wysyłać bez otwierania (mogą zawierać wynik). Instalacja APK:
 - Aktualizacje APK ręcznie przez Termux (bez automatycznych).
 
 ## Do sprawdzenia / zrobienia
-- 4.24: sprawdzić na TV (lista w DZIENNIK.md).
 - 3.77: czy pasek po rzucie sędziowskim trafia w czas (nagranie od początku meczu).
 - Wersje 3.74 (własny zegar na żywo) i 3.75 (czas gwizdka przy przerwach) – sprawdzić na nagraniach.
 - Czy przerwy < 2:55 bywają wycinane (wtedy Guide; ew. korekta progu).
