@@ -28,8 +28,8 @@ final class BarView {
         float sd = scale * density;
         int rowH = (int) (16.5f * sd);
         boolean tv = Tv.on(c), tvB = Tv.b(c);
-        EntriesView.tvStyle = tv;
-        float textPx = 12f * sd * (tv ? Tv.LINEUP_K : 1f);
+        EntriesView.setStyle(c);
+        float textPx = 12f * sd * (tv ? Tv.LINEUP_K : 1f) * Tv.lineK(c);
         int badgeW = (int) (46 * sd);
         int divW = Math.max(1, (int) sd);
 
@@ -121,7 +121,7 @@ final class BarView {
         badge.setText(team.abbr);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * 0.95f);
         badge.setTextColor(team.textColor);
-        badge.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
+        badge.setTypeface(Tv.lineFont(c, 2));
         badge.setGravity(Gravity.CENTER);
         badge.setSingleLine(true);
         badge.setIncludeFontPadding(false);
@@ -156,8 +156,8 @@ final class BarView {
         float sd = scale * density;
         int rowH = (int) (17 * sd);
         boolean tv = Tv.on(c);
-        EntriesView.tvStyle = tv;
-        float textPx = 12f * sd * (tv ? Tv.LINEUP_K : 1f);
+        EntriesView.setStyle(c);
+        float textPx = 12f * sd * (tv ? Tv.LINEUP_K : 1f) * Tv.lineK(c);
 
         FrameLayout root = new FrameLayout(c);
         View left = column(c, l.game.away, l.away, split, sd, rowH, textPx, density, -1);
@@ -183,7 +183,7 @@ final class BarView {
         head.setText(team.abbr);
         head.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * 1.05f);
         head.setTextColor(team.textColor);
-        head.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
+        head.setTypeface(Tv.lineFont(c, 2));
         head.setGravity(Gravity.CENTER);
         head.setIncludeFontPadding(false);
         int headH = (int) (rowH * (rnd ? 1.3f : 1.15f));
@@ -205,8 +205,8 @@ final class BarView {
 
         // stała szerokość kolumny numerów, żeby nazwiska stały w jednej linii
         android.graphics.Paint bp = new android.graphics.Paint();
-        bp.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
-        if (tv) bp.setFontFeatureSettings("tnum");
+        bp.setTypeface(Tv.lineFont(c, 2));
+        if (tv || Tv.m2(c)) bp.setFontFeatureSettings("tnum");
         bp.setTextSize(textPx);
         float numW = 0;
         for (Espn.Player p : players) numW = Math.max(numW, bp.measureText(p.jersey == null ? "" : p.jersey));
@@ -246,8 +246,8 @@ final class BarView {
         n.setText(p.jersey == null ? "" : p.jersey);
         n.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
         n.setTextColor(Tv.numColor(c, team));
-        n.setTypeface(tv ? Tv.cond(2) : Typeface.DEFAULT_BOLD);
-        if (tv) n.setFontFeatureSettings("tnum");
+        n.setTypeface(Tv.lineFont(c, 2));
+        if (tv || Tv.m2(c)) n.setFontFeatureSettings("tnum");
         n.setIncludeFontPadding(false);
         n.setSingleLine(true);
         if (mat) {
@@ -269,7 +269,7 @@ final class BarView {
         name.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
         name.setTextColor(Tv.nameColor(c));
         if (!mat && !hc) name.setShadowLayer(1, 0, c.getResources().getDisplayMetrics().density, 0xFF000000);
-        if (tv) name.setTypeface(Tv.cond(1));
+        if (tv || Tv.m2(c)) name.setTypeface(Tv.lineFont(c, 1));
         if (hc) name.setTypeface(tv ? Tv.barFont(c, 600) : Typeface.DEFAULT_BOLD);
         if (Tv.glass(c)) name.setShadowLayer(3 * c.getResources().getDisplayMetrics().density, 0, c.getResources().getDisplayMetrics().density, 0xC0000000); // szkło: mocniejszy cień
         name.setIncludeFontPadding(false);

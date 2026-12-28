@@ -1,5 +1,15 @@
 # Dziennik zmian NBA Belki (krótko: wersja, co zmieniono, co sprawdzić)
 
+## 4.25 – 28.12.2026: nowy styl „Material 2”
+- Michał (podglądy `podglad-tv/material-czcionki.*`, `material-2-wielkosc.*`): szósta pozycja w „Styl”; pozostałe style bez zmian.
+- Tło, kształt, kreski i kolory jak Material. Czcionka Figtree (`assets/fonts/Figtree.ttf`, OFL): duża gruba liczba, mały szary skrót
+  (#CFD0D4) i procent, średnie #E2E3E6; pasek w wielkości „+1” (tekst 18, skrót 13,5, plakietka 19, ze średnimi 21 – razy rozmiar z ustawień).
+- Składy: ta sama czcionka, wielkość jak na pierwszym podglądzie (×0,94). Tablica w przerwie i po meczu też Figtree (tego nie było na podglądzie).
+- Czcionka i jej grubość w Material 2 nie zależą od ustawień „Animacja” i „Pasek punktów – czcionka”; rozmiar paska – tak.
+- Kod: `Tv.m2/partText/lineFont`, `EntriesView.setStyle`.
+- Testy w symulatorze (Robolectric, poza repo): podział tekstu, kolor na pomarańczowym tle, wszystkie 6 stylów × animacje × położenia bez błędu.
+- Sprawdzić na TV: czytelność szarych skrótów, pasek ze średnimi, składy, tablicę w przerwie (czy nic nie jest ucięte).
+
 ## Stroje: odrzucone „sprane” pomiary – 27.12.2026 (bez nowego APK)
 - Michał: PHX Icon na belce nie ma koloru koszulki. Pomiar ze zdjęcia dał #3f3b60 (szary fiolet), ×1,5 z LV daje #1d1352 ≈ fiolet Suns #1d1160.
 - `generuj_stroje.py`: `sprany()` pomija pomiar, gdy ten sam odcień co LV (±30°), nasycenie niższe o > 0,2 i kolor ciemny (V < 0,5);

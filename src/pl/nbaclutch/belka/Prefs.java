@@ -86,7 +86,7 @@ final class Prefs {
 
     /** Styl belki i paska (od 3.93, podgląd trendy-3.92): 0 = dotychczasowy, 1 = Material, 2 = kontrast. */
     static final String[] STYLE_LABELS = {"dotychczasowy (fazowany)", "Material (zaokrąglony)", "kontrast (czarny)",
-            "Material z lustrem", "szkło (półprzezroczyste)"}; // od 4.00: 3 = Material + lustro, 4 = szkło
+            "Material z lustrem", "szkło (półprzezroczyste)", "Material 2 (nowe czcionki)"}; // od 4.00: 3 = Material + lustro, 4 = szkło; od 4.25: 5 = Material 2
     static int style(Context c) { return Math.min(sp(c).getInt("style", 0), STYLE_LABELS.length - 1); }
 
     /** Lustro (jaśniejsza góra / ciemniejszy dół) na plakietkach drużyn, od 3.99: 0 = jak w stylu (tylko dotychczasowy), 1 = zawsze, 2 = nigdy. */
