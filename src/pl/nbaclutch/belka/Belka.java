@@ -403,7 +403,7 @@ final class Belka {
         badge.setTextColor(t.textColor);
         badge.setTypeface(tv || m2 ? Tv.barFont(ctx, 800) : android.graphics.Typeface.DEFAULT_BOLD);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
-        if (m2) badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, (e.length > 2 && e[2] instanceof Object[] ? 20 : 18) * s); // Figtree szersza od Roboto Condensed
+        if (m2) badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, (e.length > 2 && e[2] instanceof Object[] ? 21 : 19) * s); // Figtree szersza od Roboto Condensed
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
         boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx), pill = mat || glass, plain = Tv.style(ctx) == 0;
@@ -451,7 +451,7 @@ final class Belka {
         if (m2) { // Material 2 (4.25): własny układ czcionek, niezależny od ustawień „Animacja” i „czcionka”
             tx.setTypeface(Tv.barFont(ctx, 800));
             tx.setFontFeatureSettings("tnum");
-            tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17 * s);
+            tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s);
             tx.setText(Tv.partText(ctx, (String) e[1], true));
         }
         tx.setMaxLines(1);

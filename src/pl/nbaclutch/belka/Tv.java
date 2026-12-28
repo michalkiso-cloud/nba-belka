@@ -175,7 +175,7 @@ final class Tv {
 
     private static final java.util.regex.Pattern STAT_NUM = java.util.regex.Pattern.compile("^\\d+( [A-Z]+)$"),
             STAT_SHOT = java.util.regex.Pattern.compile("^((?:FG|3P|FT|TEAM:) )[^( ]+( \\(.*\\))?$");
-    static final float LABEL_K = 12.5f / 17f;
+    static final float LABEL_K = 13.5f / 18f;
     /** Szare skróty i podpis, prawie białe średnie – jak na podglądzie (Michał, 28.12.2026). */
     static final int M2_LABEL = 0xFFCFD0D4, M2_AVG = 0xFFE2E3E6;
 

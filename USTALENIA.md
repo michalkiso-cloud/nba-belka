@@ -83,4 +83,4 @@ Przed proponowaniem nowego źródła czasu / danych: przeczytać tę listę.
 - Tryb Clutch: odradzony – przy błędzie synchronizacji zdradzałby wyrównaną końcówkę.
 - Na później (4.25+): podgląd przykładowych pasków bez meczu; nie rysować składu od nowa, gdy piątka się nie zmieniła
   (na żywo przy nazwiskach nie ma punktów ani fauli, więc aktualizacja pojedynczych liczb nie ma sensu).
-- Styl „Grafit” (wariant 3 z obrazka od ChatGPT, podgląd `podglad-tv/styl-grafit.*`): Michał obejrzał i zrezygnował (26.12). Zostają obecne style.
+- Styl „Grafit” (wariant 3 z obrazka od ChatGPT, podgląd `podglad-tv/styl-grafit.*`): Michał obejrzał i zrezygnował z belek (26.12); sam układ czcionek wszedł jako styl „Material 2” (4.25).
