@@ -239,7 +239,7 @@ final class Belka {
                 box.addView(sep, new android.widget.LinearLayout.LayoutParams(sepW, barH));
                 total += sepW;
             }
-            CharSequence cs = i == 0 && Tv.on(ctx) ? Tv.barText(ctx, parts[i]) : parts[i];
+            CharSequence cs = Tv.partText(ctx, parts[i], i == 0);
             android.widget.TextView v = copyText(tx, cs, size);
             v.setGravity(Gravity.CENTER_VERTICAL);
             int pl = i == 0 ? tx.getPaddingLeft() : pad, pr = i == parts.length - 1 ? tx.getPaddingRight() : pad;
@@ -270,10 +270,10 @@ final class Belka {
         int colPad = dp(10 * s), inPad = dp(4 * s), sepW = SEP_W(dens), endPad = dp(6 * s);
         int sepC = SEP_C; // 4.21: jednakowe kreski 2 dp, 50% bieli (Michał)
 
-        android.widget.TextView name = copyText(tx, Tv.on(ctx) ? Tv.barText(ctx, (String) data[0]) : (String) data[0], size);
+        android.widget.TextView name = copyText(tx, Tv.partText(ctx, (String) data[0], true), size);
         android.widget.TextView lab = copyText(tx, label, size * 0.66f);
-        lab.setTextColor(pill || hc ? 0xFFCAC4D0 : 0xFF9FB4C8);
-        lab.setTypeface(Tv.on(ctx) ? Tv.barFont(ctx, 700) : android.graphics.Typeface.DEFAULT_BOLD);
+        lab.setTextColor(Tv.m2(ctx) ? Tv.M2_LABEL : pill || hc ? 0xFFCAC4D0 : 0xFF9FB4C8);
+        lab.setTypeface(Tv.m2(ctx) ? Tv.barFont(ctx, 600) : Tv.on(ctx) ? Tv.barFont(ctx, 700) : android.graphics.Typeface.DEFAULT_BOLD);
         lab.setLetterSpacing(0.04f);
         int nameW = (int) Math.ceil(Math.max(android.text.Layout.getDesiredWidth(name.getText(), name.getPaint()),
                 lab.getPaint().measureText(label))) + tx.getPaddingLeft() + dp(8 * s);
@@ -297,13 +297,14 @@ final class Belka {
         android.widget.TextView mark = null;
         for (int i = 0; i < cells.size(); i++) {
             String[] c = cells.get(i);
-            android.widget.TextView v = copyText(tx, c[0], size);
+            android.widget.TextView v = copyText(tx, Tv.partText(ctx, c[0], false), size);
             v.setPadding(inPad, 0, inPad, 0);
             String avgText = c.length > 1 && c[1] != null ? c[1] : "";
             android.widget.TextView a = copyText(tx, avgText, size * 0.85f);
-            a.setTypeface(Tv.on(ctx) ? Tv.barFont(ctx, 600) : android.graphics.Typeface.DEFAULT_BOLD);
+            a.setTypeface(Tv.m2(ctx) ? Tv.barFont(ctx, 500) : Tv.on(ctx) ? Tv.barFont(ctx, 600) : android.graphics.Typeface.DEFAULT_BOLD);
+            if (Tv.m2(ctx)) a.setTextColor(Tv.M2_AVG);
             a.setGravity(Gravity.CENTER);
-            int w = (int) Math.ceil(Math.max(v.getPaint().measureText(c[0]) + 2 * inPad, a.getPaint().measureText(avgText))) + 2 * colPad;
+            int w = (int) Math.ceil(Math.max(android.text.Layout.getDesiredWidth(v.getText(), v.getPaint()) + 2 * inPad, a.getPaint().measureText(avgText))) + 2 * colPad;
             for (android.widget.LinearLayout r : new android.widget.LinearLayout[]{top, bot}) {
                 View sep = new View(ctx);
                 sep.setBackgroundColor(sepC);
@@ -393,15 +394,16 @@ final class Belka {
 
     private void showEvent(Object[] e) {
         Espn.Team t = (Espn.Team) e[0];
-        boolean tv = Tv.on(ctx), tvB = Tv.b(ctx);
+        boolean tv = Tv.on(ctx), tvB = Tv.b(ctx), m2 = Tv.m2(ctx);
         float s = Prefs.TSIZE_SCALE[Prefs.tSize(ctx)];
         android.widget.LinearLayout row = Tv.round(ctx) && !Tv.hc(ctx) ? new PillRow(ctx) : new android.widget.LinearLayout(ctx); // 4.01: pastylka jednym tłem
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         android.widget.TextView badge = new android.widget.TextView(ctx);
         badge.setText(t.abbr);
         badge.setTextColor(t.textColor);
-        badge.setTypeface(tv ? Tv.barFont(ctx, 800) : android.graphics.Typeface.DEFAULT_BOLD);
+        badge.setTypeface(tv || m2 ? Tv.barFont(ctx, 800) : android.graphics.Typeface.DEFAULT_BOLD);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * s * (tv ? Tv.TEXT_K : 1f));
+        if (m2) badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, (e.length > 2 && e[2] instanceof Object[] ? 20 : 18) * s); // Figtree szersza od Roboto Condensed
         badge.setGravity(Gravity.CENTER);
         float dens = ctx.getResources().getDisplayMetrics().density;
         boolean mat = Tv.mat(ctx), hc = Tv.hc(ctx), glass = Tv.glass(ctx), pill = mat || glass, plain = Tv.style(ctx) == 0;
@@ -445,6 +447,12 @@ final class Belka {
             tx.setText(Tv.barText(ctx, (String) e[1]));
             if (hc) tx.setTypeface(Tv.barFont(ctx, wgt == 2 ? 700 : 600)); // kontrast: o stopień grubsza
             if (!mat && !hc) tx.setShadowLayer(3.5f * dens, 0, 2f * dens, 0xFF000000); // od 3.83 (3.82: 2,5/1,5): wyraźniejszy cień (Michał: „jakby go nie było”)
+        }
+        if (m2) { // Material 2 (4.25): własny układ czcionek, niezależny od ustawień „Animacja” i „czcionka”
+            tx.setTypeface(Tv.barFont(ctx, 800));
+            tx.setFontFeatureSettings("tnum");
+            tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17 * s);
+            tx.setText(Tv.partText(ctx, (String) e[1], true));
         }
         tx.setMaxLines(1);
         tx.setHorizontallyScrolling(false);

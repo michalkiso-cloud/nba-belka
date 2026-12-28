@@ -27,7 +27,9 @@ final class Tv {
 
     // ---------------- styl (od 3.93): 0 dotychczasowy, 1 Material, 2 kontrast ----------------
     /** Rodzaj wyglądu: 0 dotychczasowy, 1 Material (też „Material z lustrem”), 2 kontrast, 3 szkło. */
-    static int style(Context c) { int s = Prefs.style(c); return s == 3 ? 1 : s == 4 ? 3 : s; }
+    static int style(Context c) { int s = Prefs.style(c); return s == 3 || s == 5 ? 1 : s == 4 ? 3 : s; }
+    /** Od 4.25 „Material 2”: wygląd Material, ale czcionka Figtree i układ „duża gruba liczba + mały skrót” (podgląd material-czcionki). */
+    static boolean m2(Context c) { return Prefs.style(c) == 5; }
     static boolean mat(Context c) { return style(c) == 1; }
     static boolean hc(Context c) { return style(c) == 2; }
     static boolean glass(Context c) { return style(c) == 3; }
@@ -137,15 +139,67 @@ final class Tv {
      * bo w systemie TV brakuje grubości 500 i tekst wychodził cieńszy niż na podglądzie. wght: 400/500/700.
      */
     static Typeface barFont(Context c, int wght) {
-        Typeface t = BAR_FONTS.get(wght);
+        boolean fig = m2(c);
+        int key = fig ? 10000 + wght : wght;
+        Typeface t = BAR_FONTS.get(key);
         if (t != null) return t;
         try {
-            t = new Typeface.Builder(c.getAssets(), "fonts/RobotoCondensed.ttf")
+            t = new Typeface.Builder(c.getAssets(), fig ? "fonts/Figtree.ttf" : "fonts/RobotoCondensed.ttf")
                     .setFontVariationSettings("'wght' " + wght).setWeight(wght).build();
         } catch (Exception e) { t = null; }
         if (t == null) t = cond(wght >= 700 ? 2 : wght >= 500 ? 1 : 0);
-        BAR_FONTS.put(wght, t);
+        BAR_FONTS.put(key, t);
         return t;
+    }
+
+    /** Czcionka składów: weight 1 = nazwisko, 2 = numer/skrót (Material 2: Figtree 600/800, inaczej jak dotąd). */
+    static Typeface lineFont(Context c, int weight) {
+        if (m2(c)) return barFont(c, weight == 2 ? 800 : 600);
+        return on(c) ? cond(weight) : weight == 2 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+    }
+    /** Material 2: Figtree jest szersza od Roboto Condensed – litery w składach trochę mniejsze. */
+    static float lineK(Context c) { return m2(c) ? 0.94f * (on(c) ? 1f : LINEUP_K) : 1f; }
+
+    /** Fragment tekstu inną grubością i wielkością (Material 2). */
+    private static final class FontSpan extends android.text.style.MetricAffectingSpan {
+        private final Typeface t;
+        private final float k;
+        private final int color; // 0 = kolor widoku; inaczej tylko na zwykłym (białym) tekście – na pomarańczowym tle zostaje ciemny
+        FontSpan(Typeface t, float k, int color) { this.t = t; this.k = k; this.color = color; }
+        @Override public void updateMeasureState(android.text.TextPaint p) { p.setTypeface(t); p.setTextSize(p.getTextSize() * k); }
+        @Override public void updateDrawState(android.text.TextPaint p) {
+            updateMeasureState(p);
+            if (color != 0 && p.getColor() == 0xFFFFFFFF) p.setColor(color);
+        }
+    }
+
+    private static final java.util.regex.Pattern STAT_NUM = java.util.regex.Pattern.compile("^\\d+( [A-Z]+)$"),
+            STAT_SHOT = java.util.regex.Pattern.compile("^((?:FG|3P|FT|TEAM:) )[^( ]+( \\(.*\\))?$");
+    static final float LABEL_K = 12.5f / 17f;
+    /** Szare skróty i podpis, prawie białe średnie – jak na podglądzie (Michał, 28.12.2026). */
+    static final int M2_LABEL = 0xFFCFD0D4, M2_AVG = 0xFFE2E3E6;
+
+    /**
+     * Kawałek paska: pierwszy = nazwisko z dopiskiem („K. Wrona  +2”), kolejne = statystyki.
+     * Material 2: „32 PTS”, „FG 12-21 (57%)” – liczba gruba (czcionka widoku), skrót i procent mniejsze, cieńsze i szare.
+     */
+    static CharSequence partText(Context c, String text, boolean first) {
+        if (!m2(c)) return first && on(c) ? barText(c, text) : text;
+        android.text.SpannableString sp = new android.text.SpannableString(text);
+        int fl = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
+        if (first) {
+            int cut = text.indexOf("  ");
+            if (cut <= 0) cut = text.length();
+            sp.setSpan(new FontSpan(barFont(c, 700), 1f, 0), 0, cut, fl);
+            if (cut < text.length()) sp.setSpan(new FontSpan(barFont(c, 600), 1f, 0), cut, text.length(), fl);
+            return sp;
+        }
+        java.util.regex.Matcher m = STAT_NUM.matcher(text);
+        if (!m.matches()) m = STAT_SHOT.matcher(text);
+        if (!m.matches()) return text;
+        for (int i = 1; i <= m.groupCount(); i++)
+            if (m.start(i) >= 0) sp.setSpan(new FontSpan(barFont(c, 500), LABEL_K, M2_LABEL), m.start(i), m.end(i), fl);
+        return sp;
     }
 
     /** Tekst paska: nazwisko (do pierwszej podwójnej spacji) pogrubione, reszta wg ustawienia grubości. */

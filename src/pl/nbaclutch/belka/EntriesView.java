@@ -32,6 +32,15 @@ class EntriesView extends View {
     private float scale = 1f;
     /** Wygląd „telewizyjny” A/B (od 3.79): wąska czcionka, podświetlenie zmiany zawodnika. */
     static volatile boolean tvStyle;
+    /** Czcionki ustalane przy budowie belki (setStyle); null = zwykłe systemowe (od 4.25, wcześniej tylko A/B). */
+    private static volatile Typeface numFace, nameFace;
+
+    static void setStyle(Context c) {
+        tvStyle = Tv.on(c);
+        boolean own = tvStyle || Tv.m2(c);
+        numFace = own ? Tv.lineFont(c, 2) : null;
+        nameFace = own ? Tv.lineFont(c, 1) : null;
+    }
     private final boolean tv;
     private final Espn.Team team;
     private final Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -72,11 +81,12 @@ class EntriesView extends View {
         // cień pod napisami – pasuje do fazowanej tabliczki (od 3.78)
         float sh = c.getResources().getDisplayMetrics().density;
         for (Paint p : new Paint[]{num, name, pts, pf}) p.setShadowLayer(1, 0, sh, 0xFF000000);
-        if (tv) {
-            num.setTypeface(Tv.cond(2));
-            name.setTypeface(Tv.cond(1));
-            pts.setTypeface(Tv.cond(2));
-            pf.setTypeface(Tv.cond(2));
+        final Typeface nf = numFace, mf = nameFace;
+        if (nf != null && mf != null) {
+            num.setTypeface(nf);
+            name.setTypeface(mf);
+            pts.setTypeface(nf);
+            pf.setTypeface(nf);
             for (Paint p : new Paint[]{num, name, pts, pf}) p.setFontFeatureSettings("tnum");
         }
         setSize(textPx);
@@ -104,8 +114,8 @@ class EntriesView extends View {
     static float natural(List<Espn.Player> list, float textPx) {
         Paint n = new Paint(Paint.ANTI_ALIAS_FLAG), b = new Paint(Paint.ANTI_ALIAS_FLAG);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        boolean tvs = tvStyle;
-        if (tvs) { n.setTypeface(Tv.cond(1)); b.setTypeface(Tv.cond(2)); n.setFontFeatureSettings("tnum"); b.setFontFeatureSettings("tnum"); }
+        final Typeface nf = numFace, mf = nameFace;
+        if (nf != null && mf != null) { n.setTypeface(mf); b.setTypeface(nf); n.setFontFeatureSettings("tnum"); b.setFontFeatureSettings("tnum"); }
         n.setTextSize(textPx);
         b.setTextSize(textPx);
         float w = 2 * textPx * 0.6f + 2;
